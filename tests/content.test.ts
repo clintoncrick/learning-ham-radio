@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { lesson, course } from "../src/content/course";
+import { lessons, course } from "../src/content/course";
 import {
   selectPool,
   pool,
@@ -57,11 +57,14 @@ test("US Element 2 uses inclusive exam dates and refuses unsupported pools", () 
   assert.equal(selectPool(pool.effective, "US", 3), undefined);
 });
 test("all lesson references resolve and each has a teaching explanation", () => {
-  assert.ok(course.lessons.includes(lesson.id));
-  assert.equal(new Set(questions.map((q) => q.id)).size, 4);
+  assert.deepEqual(
+    course.lessons,
+    lessons.map((l) => l.id),
+  );
+  assert.equal(new Set(questions.map((q) => q.id)).size, questions.length);
   for (const q of questions) {
-    assert.equal(q.group, "T4B");
-    assert.ok(q.why && lesson.concepts.includes(q.concept));
+    assert.ok(q.prompt);
+    assert.ok(q.why && lessons.some((l) => l.concepts.includes(q.concept)));
   }
   console.log(
     "Technician coverage: " + questions.length + "/" + pool.items.length,
@@ -69,7 +72,8 @@ test("all lesson references resolve and each has a teaching explanation", () => 
 });
 test("restore rejects duplicate events, stale revisions and premature progression", () => {
   const edit = event({ type: "edit", patch: { seconds: 50 } });
-  const replay = (events: unknown[]) => restore({ version: 1, events });
+  const replay = (events: unknown[]) =>
+    restore({ version: 1, events }).records[initial.id];
   assert.equal(replay([edit]).step, 0);
   assert.deepEqual(progress(replay([edit])), progress(initial));
   assert.throws(() => replay([edit, edit]));

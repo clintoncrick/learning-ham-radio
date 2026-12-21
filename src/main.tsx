@@ -20,13 +20,14 @@ import {
 import "@fontsource-variable/manrope/index.css";
 import "@fontsource-variable/public-sans/index.css";
 import "./style.css";
-import source from "./content/01.md?raw";
-import { lesson } from "./content/course";
+import { copy, Catalog, summary } from "./Catalog";
+import { lessons, byId } from "./content/course";
 import {
   event,
+  reviewQueue,
   restore,
-  reduce,
-  initial,
+  apply,
+  emptyCourse,
   current,
   progress,
   questions,
@@ -35,16 +36,9 @@ import {
   ready,
   correct,
   type Draft,
-  type State,
 } from "./domain/study";
 import { read, write, importFile, download } from "./storage";
 
-const [, predict, learn, phone, radio, check, finish] = source
-  .trim()
-  .split(/^##? .+$/m)
-  .slice(1)
-  .map((s) => s.trim());
-const heading = source.split("\n")[0].slice(2);
 const tabs = [
   { name: "Today", Icon: Sun },
   { name: "Learn", Icon: BookOpen },
@@ -52,8 +46,18 @@ const tabs = [
 ];
 const offline = "serviceWorker" in navigator && import.meta.env.PROD;
 function App() {
-  const [s, set] = useState(initial);
-  const state = useRef<State>(initial);
+  const [course, set] = useState(emptyCourse);
+  const state = useRef(emptyCourse);
+  const s = course.records[course.active],
+    lesson = byId(s.id);
+  const { heading, predict, learn, phone, radio, check, finish } = copy(
+    lesson.number,
+  );
+  const following = lessons[lessons.indexOf(lesson) + 1];
+  const totals = summary(course),
+    queue = reviewQueue(course),
+    inRound = course.round.length > 0;
+  const first = lesson === lessons[0];
   const [loaded, load] = useState(false),
     [error, fail] = useState(""),
     [notice, notify] = useState("");
@@ -84,10 +88,11 @@ function App() {
         .then(() => cache(true))
         .catch(() => notify("Offline setup failed. Reload while connected."));
   }, []);
-  function send(action: Parameters<typeof event>[0]) {
+  function send(action: Parameters<typeof event>[0], id = s.id) {
     if (busy || error) return;
-    const e = event(action);
-    set((state.current = reduce(state.current, e)));
+    if (id !== state.current.active && action.type !== "open") return;
+    const e = event(action, id);
+    set((state.current = apply(state.current, e)));
     save((n) => n + 1);
     write([e], length.current++)
       .catch(() =>
@@ -97,6 +102,29 @@ function App() {
       )
       .finally(() => save((n) => n - 1));
   }
+  function roundAction(type: "round-start" | "round-stop" | "round-next") {
+    audio.current?.pause();
+    toggle(false);
+    send(type === "round-start" ? { type, ids: queue } : { type });
+    open("Today");
+    focus();
+  }
+  function choose(id: string) {
+    audio.current?.pause();
+    toggle(false);
+    send({ type: "open" }, id);
+    open("Today");
+    window.scrollTo(0, 0);
+  }
+  useEffect(() => {
+    if (!loaded || tab !== "Today" || s.complete || s.review || busy || error)
+      return;
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible")
+        edit({ elapsed: state.current.records[s.id].elapsed + 10 });
+    }, 10000);
+    return () => clearInterval(timer);
+  }, [loaded, tab, s.id, s.complete, s.review, busy, error]);
   function edit(patch: Partial<Draft>) {
     send({ type: "edit", patch });
   }
@@ -159,7 +187,15 @@ function App() {
     return (
       <>
         <small>
-          {s.review ? "Review" : "Question " + (s.index + 1) + " of 4"} · {q.id}
+          {inRound
+            ? "Review · " + course.round.length + " left"
+            : s.review
+              ? "Review"
+              : "Question " +
+                (s.index + 1) +
+                " of " +
+                lesson.checks.length}{" "}
+          · {q.id}
         </small>
         <h2>{q.prompt}</h2>
         {options(
@@ -187,12 +223,22 @@ function App() {
               <p>{q.why}</p>
               {(a.guess || !correct(a)) && "Saved for review."}
             </div>
-            {s.review
-              ? next("Return to lesson", true, () => {
-                  send({ type: "return" });
-                  focus();
-                })
-              : next(s.index === 3 ? "Reflect" : "Next question")}
+            {inRound
+              ? next(
+                  course.round.length > 1 ? "Next review" : "End review",
+                  true,
+                  () => roundAction("round-next"),
+                )
+              : s.review
+                ? next("Return to lesson", true, () => {
+                    send({ type: "return" });
+                    focus();
+                  })
+                : next(
+                    s.index === lesson.checks.length - 1
+                      ? "Reflect"
+                      : "Next question",
+                  )}
           </>
         ) : (
           next("Check answer", !!s.choice, () =>
@@ -207,7 +253,13 @@ function App() {
           )
         )}
         {!s.feedback && s.review && (
-          <button onClick={() => send({ type: "return" })}>Leave review</button>
+          <button
+            onClick={() =>
+              inRound ? roundAction("round-stop") : send({ type: "return" })
+            }
+          >
+            Leave review
+          </button>
         )}
       </>
     );
@@ -229,19 +281,44 @@ function App() {
             onClick={() => edit({ activity: "radio" })}
           >
             <RadioTower />
-            Two radios
+            {first ? "Two radios" : "With a radio"}
           </button>
         </div>
         {s.activity === "radio" && (
           <>
             <p>{radio}</p>
-            <h3>What happened?</h3>
+            <h3>{first ? "What happened?" : "What did you notice?"}</h3>
             {options(lesson.observations, s.observation, (i) =>
               edit({ observation: i }),
             )}
           </>
         )}
-        {s.activity === "phone" && (
+        {s.activity === "phone" && !first && (
+          <>
+            <p>{phone}</p>
+            {options(
+              lesson.choices,
+              s.high === "" ? -1 : Number(s.high),
+              (i) => edit({ high: String(i) }),
+              s.revealed,
+            )}
+            {s.revealed ? (
+              <div className="note" role="status">
+                <strong>
+                  {Number(s.high) === lesson.solution
+                    ? "Exactly."
+                    : "Compare your prediction."}
+                </strong>{" "}
+                {check}
+              </div>
+            ) : (
+              next("Reveal result", s.high !== "", () =>
+                edit({ revealed: true }),
+              )
+            )}
+          </>
+        )}
+        {first && s.activity === "phone" && (
           <>
             <p>{phone}</p>
             <div className="meters" aria-hidden="true">
@@ -351,11 +428,25 @@ function App() {
         return (
           <>
             <small>
-              {s.prediction === 1 ? "You got it" : "Your prediction"}
+              {s.prediction === lesson.answer
+                ? "You got it"
+                : "Your prediction"}
             </small>
-            <h2>Try lowering the squelch.</h2>
+            <h2>{lesson.takeaway}</h2>
             <p>{learn}</p>
-            <div className="note">{check}</div>
+            {first && (
+              <>
+                <div className="note">{check}</div>
+                <details>
+                  <summary>Go deeper · Why leave a little noise?</summary>
+                  <p>
+                    A slightly lower threshold may let through a burst of hiss,
+                    but it can also save a faint voice. Compare both settings in
+                    the experiment.
+                  </p>
+                </details>
+              </>
+            )}
             {next("Try it out")}
           </>
         );
@@ -364,12 +455,18 @@ function App() {
       default:
         return (
           <>
-            <small>Lesson 01</small>
+            <small>Lesson {lesson.number}</small>
             <h2>{s.complete ? "Lesson complete" : "Bring it together"}</h2>
             {recap()}
             {s.complete ? (
               <>
-                <p>{s.reflection}</p>
+                {s.reflection && <p>{s.reflection}</p>}
+                {s.correction && <p>{s.correction}</p>}
+                {following
+                  ? next("Next lesson · " + following.number, true, () =>
+                      choose(following.id),
+                    )
+                  : next("See course", true, () => open("Learn"))}
                 <button onClick={() => open("Progress")}>View progress</button>
               </>
             ) : (
@@ -404,6 +501,36 @@ function App() {
     return (
       <>
         <h2>Your progress</h2>
+        <div className="totals">
+          {[
+            [totals.done + "/" + lessons.length, "Lessons"],
+            [totals.count, "Unique items"],
+            [totals.minutes, "Study min"],
+            [totals.pending.length, "To review"],
+          ].map(([value, label]) => (
+            <div key={label}>
+              <b>{value}</b>
+              {label}
+            </div>
+          ))}
+        </div>
+        {!inRound && queue.length > 0 && (
+          <button
+            className="primary"
+            onClick={() => roundAction("round-start")}
+          >
+            Quick review · {queue.length}
+          </button>
+        )}
+        {!inRound && totals.pending.length > 0 && (
+          <p>
+            Up to five misses and guesses from finished checks. Return to your
+            lesson when you are done.
+          </p>
+        )}
+        <h3>
+          {lesson.number} · {heading}
+        </h3>
         <p>
           Guest · {s.goal} goal ·{" "}
           {s.complete ? "Complete" : lesson.steps[s.step]}
@@ -457,6 +584,7 @@ function App() {
                 )
                   return;
                 audio.current?.pause();
+                toggle(false);
                 lock(true);
                 try {
                   const restored = await importFile(file, length.current);
@@ -513,7 +641,7 @@ function App() {
           <>
             <section className="hero">
               <small>
-                US Technician <span>/</span> Lesson 01
+                US Technician <span>/</span> Lesson {lesson.number}
               </small>
               <h1>{heading}</h1>
               <div className="meta">
@@ -539,7 +667,10 @@ function App() {
                 <audio
                   controls
                   ref={audio}
-                  src="/lesson.mp3"
+                  key={s.id}
+                  src={
+                    first ? "/lesson.mp3" : "/lesson-" + lesson.number + ".mp3"
+                  }
                   onLoadedMetadata={(e) => {
                     e.currentTarget.currentTime = s.seconds;
                   }}
@@ -579,33 +710,24 @@ function App() {
             <article
               ref={card}
               tabIndex={-1}
-              key={tab + s.step + s.index + s.review}
+              key={tab + s.id + s.step + s.index + s.review}
             >
               {tab === "Today" ? (
                 today()
               ) : tab === "Progress" ? (
                 report()
-              ) : (
+              ) : inRound ? (
                 <>
-                  <small>Technician course</small>
-                  <h2>01 · {heading}</h2>
-                  <p>{learn}</p>
-                  <p>{check}</p>
-                  <details>
-                    <summary>Go deeper · Why leave a little noise?</summary>
-                    <p>
-                      A threshold set just above the background noise keeps a
-                      quiet channel comfortable. An occasional burst of hiss can
-                      be a fair trade for hearing a faint caller. Compare both
-                      settings in the experiment.
-                    </p>
-                  </details>
-                  {next(
-                    s.complete ? "View completed lesson" : "Resume lesson",
-                    true,
-                    () => open("Today"),
-                  )}
+                  <h2>Review in progress</h2>
+                  <button onClick={() => open("Today")}>
+                    Resume review
+                  </button>{" "}
+                  <button onClick={() => roundAction("round-stop")}>
+                    Leave review
+                  </button>
                 </>
+              ) : (
+                <Catalog course={course} choose={choose} />
               )}
             </article>
             <footer>

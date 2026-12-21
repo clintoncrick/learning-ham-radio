@@ -1,4 +1,4 @@
-import { course, lesson, pools } from "../content/course";
+import { course, lessons, byId, pools } from "../content/course";
 export function selectPool(
   date: string,
   jurisdiction: string,
@@ -18,11 +18,13 @@ export function selectPool(
       date <= p.expires,
   );
 }
-export const pool = pools.find((p) => p.revision === lesson.pool)!;
-export const questions = lesson.checks.map((c) => ({
-  ...pool.items.find((q) => q.id === c.id)!,
-  ...c,
-}));
+export const pool = pools.find((p) => p.revision === lessons[0].pool)!;
+export const questions = lessons
+  .flatMap((unit) => unit.checks)
+  .map((c) => ({
+    ...pool.items.find((q) => q.id === c.id)!,
+    ...c,
+  }));
 export const letters = "ABCD";
 export type Activity = "phone" | "radio";
 export type Draft = {
@@ -37,6 +39,7 @@ export type Draft = {
   reflection: string;
   correction: string;
   seconds: number;
+  elapsed: number;
 };
 export type Attempt = {
   type: "attempt";
@@ -46,25 +49,31 @@ export type Attempt = {
   choice: string;
   guess: boolean;
 };
-type Action =
+export type LessonAction =
+  | { type: "open" }
   | Attempt
   | { type: "edit"; patch: Partial<Draft> }
   | { type: "next" }
   | { type: "review"; question: string }
   | { type: "return" };
+type PracticeAction =
+  | { type: "round-start"; ids: string[] }
+  | { type: "round-next" }
+  | { type: "round-stop" };
+export type Action = LessonAction | PracticeAction;
 export type StudyEvent = Action & {
   id: string;
   at: string;
   enrollment: string;
   lesson: string;
 };
-export function event(action: Action): StudyEvent {
+export function event(action: Action, id = lessons[0].id): StudyEvent {
   return {
     ...action,
     id: crypto.randomUUID(),
     at: new Date().toISOString(),
     enrollment: "guest:" + course.id,
-    lesson: lesson.id,
+    lesson: id,
   };
 }
 const draft: Draft = {
@@ -79,9 +88,11 @@ const draft: Draft = {
   reflection: "",
   correction: "",
   seconds: 0,
+  elapsed: 0,
 };
 export const initial = {
   ...draft,
+  id: lessons[0].id,
   heldLicense: null,
   goal: course.goal,
   step: 0,
@@ -93,7 +104,8 @@ export const initial = {
 };
 export type State = typeof initial;
 export function current(s: State) {
-  return questions.find((q) => q.id === s.review) ?? questions[s.index];
+  const id = s.review || byId(s.id).checks[s.index].id;
+  return questions.find((q) => q.id === id)!;
 }
 export function correct(a: Attempt) {
   return (
@@ -105,8 +117,8 @@ export function progress(s: State) {
   const latest = new Map(s.attempts.map((a) => [a.question, a]));
   const attempts = s.attempts.filter((a) => a.mode === "lesson");
   const pending = [...latest.values()].filter((a) => a.guess || !correct(a));
-  const mastery = lesson.concepts.map((concept) => {
-    const checks = questions.filter((q) => q.concept === concept);
+  const mastery = byId(s.id).concepts.map((concept) => {
+    const checks = byId(s.id).checks.filter((q) => q.concept === concept);
     return {
       concept,
       total: checks.length,
@@ -146,7 +158,7 @@ export function ready(s: State) {
 function check(value: unknown): asserts value {
   if (!value) throw Error("Invalid or incompatible progress file.");
 }
-function validateDraft(d: Draft) {
+function validateDraft(d: Draft, id: string) {
   for (const k of [
     "choice",
     "high",
@@ -167,26 +179,33 @@ function validateDraft(d: Draft) {
   check(
     typeof d.guess === "boolean" &&
       typeof d.revealed === "boolean" &&
-      (!d.revealed || !!(d.high && d.low)) &&
+      (!d.revealed ||
+        (id === initial.id
+          ? !!(d.high && d.low)
+          : ["0", "1", "2"].includes(d.high))) &&
+      Number.isSafeInteger(d.elapsed) &&
+      d.elapsed >= 0 &&
       Number.isFinite(d.seconds) &&
       d.seconds >= 0,
   );
 }
 const clear = { choice: "", guess: false, feedback: false };
-export function reduce(s: State, e: StudyEvent): State {
+export function reduce(s: State, e: StudyEvent & LessonAction): State {
   check(
     e.enrollment === "guest:" + course.id &&
-      e.lesson === lesson.id &&
+      e.lesson === s.id &&
       typeof e.id === "string" &&
       e.id.length > 0 &&
       typeof e.at === "string" &&
       Number.isFinite(Date.parse(e.at)),
   );
   switch (e.type) {
+    case "open":
+      return s;
     case "edit": {
       check(Object.keys(e.patch).every((k) => Object.hasOwn(draft, k)));
       const result = { ...s, ...e.patch };
-      validateDraft(result);
+      validateDraft(result, s.id);
       return result;
     }
     case "attempt":
@@ -203,7 +222,9 @@ export function reduce(s: State, e: StudyEvent): State {
       return { ...s, feedback: true, attempts: [...s.attempts, e] };
     case "review":
       check(
-        s.step === 4 && !s.review && questions.some((q) => q.id === e.question),
+        s.step === 4 &&
+          !s.review &&
+          byId(s.id).checks.some((q) => q.id === e.question),
       );
       return { ...s, ...clear, review: e.question };
     case "return":
@@ -212,22 +233,101 @@ export function reduce(s: State, e: StudyEvent): State {
     case "next":
       check(!s.review && ready(s));
       if (s.step === 4) return { ...s, complete: true };
-      if (s.step === 3 && s.index < questions.length - 1)
+      if (s.step === 3 && s.index < byId(s.id).checks.length - 1)
         return { ...s, ...clear, index: s.index + 1 };
       return { ...s, ...clear, step: s.step + 1 };
     default:
       throw Error("Unknown progress event.");
   }
 }
+export const emptyCourse = {
+  active: initial.id,
+  round: [] as string[],
+  origin: "",
+  records: Object.fromEntries(
+    lessons.map((l) => [l.id, { ...initial, id: l.id }]),
+  ),
+};
+export type CourseState = typeof emptyCourse;
+export function reviewQueue(state: CourseState) {
+  return Object.values(state.records)
+    .filter((s) => s.step === 4 && !s.review)
+    .flatMap((s) => progress(s).pending)
+    .sort((a, b) => a.at.localeCompare(b.at))
+    .slice(0, 5)
+    .map((a) => a.question);
+}
+export function apply(state: CourseState, e: StudyEvent): CourseState {
+  const id = byId(e.lesson).id;
+  check(e.type === "open" || state.active === id);
+  const s = state.records[id];
+  if (
+    e.type === "round-start" ||
+    e.type === "round-next" ||
+    e.type === "round-stop"
+  ) {
+    let records = state.records,
+      origin = state.origin,
+      round = state.round;
+    if (e.type === "round-start") {
+      check(
+        !round.length &&
+          Array.isArray(e.ids) &&
+          e.ids.length > 0 &&
+          e.ids.length <= 5 &&
+          new Set(e.ids).size === e.ids.length,
+      );
+      check(
+        e.ids.every((q) =>
+          Object.values(records).some(
+            (r) =>
+              !r.review &&
+              r.step === 4 &&
+              progress(r).pending.some((a) => a.question === q),
+          ),
+        ),
+      );
+      round = e.ids;
+      origin = id;
+    } else {
+      check(round.length && (e.type === "round-stop" || s.feedback));
+      records = { ...records, [id]: reduce(s, { ...e, type: "return" }) };
+      round = e.type === "round-stop" ? [] : round.slice(1);
+    }
+    if (!round.length)
+      return { ...state, records, active: origin, origin: "", round };
+    const question = round[0],
+      target = lessons.find((l) => l.checks.some((q) => q.id === question))!.id;
+    const reviewed = reduce(records[target], {
+      ...e,
+      type: "review",
+      question,
+      lesson: target,
+    });
+    return {
+      ...state,
+      records: { ...records, [target]: reviewed },
+      active: target,
+      origin,
+      round,
+    };
+  }
+  check(!state.round.length || e.type === "edit" || e.type === "attempt");
+  return {
+    ...state,
+    active: id,
+    records: { ...state.records, [id]: reduce(s, e) },
+  };
+}
 export function restore(data: unknown) {
   const file = data as { version: number; events: StudyEvent[] };
   check(file.version === 1 && Array.isArray(file.events));
   const ids = new Set<string>();
-  let state = initial;
+  let state = emptyCourse;
   for (const e of file.events) {
     check(!ids.has(e.id));
     ids.add(e.id);
-    state = reduce(state, e);
+    state = apply(state, e);
   }
   return state;
 }

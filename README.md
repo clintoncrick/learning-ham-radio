@@ -1,6 +1,6 @@
 # Learning Ham Radio
 
-**Learn. Listen. Transmit.** An independent, receive-only introduction to US Technician study. The v0.1 local pilot teaches volume and squelch in about 15 minutes. No account, radio or keys required.
+**Learn. Listen. Transmit.** An independent, receive-only introduction to US Technician study. The v0.2 pilot offers ten lessons of about 15 minutes each. No account, radio or keys required.
 
 ## Quick start
 
@@ -36,17 +36,24 @@ Local end-to-end tests use installed Google Chrome. CI uses Playwright Chromium.
 
 ## Structure
 
-- `src/content` holds readable lessons, stable course and activity metadata, explanations and the corrected 409-item pool. Four T4B items are taught. The demo pins that revision. The domain selector resolves supported dates, jurisdiction and element.
+- `src/content` holds readable lessons, stable course and activity metadata, explanations and the corrected 409-item pool. The first two weeks cover 41 unique questions with original explanations. The demo pins that revision. The domain selector resolves supported dates, jurisdiction and element.
 - `src/domain` contains framework-independent transitions and projections. The ordered IndexedDB event log in `src/storage.ts` records unique IDs and question revisions. Keep version 1 backups readable when adding migrations.
 - `src/main.tsx` renders Today, Learn and Progress. Vite builds a versioned cache from local assets using `worker/offline.js`. Close old tabs to activate an updated worker.
 - `worker/index.ts` serves an optional same-origin health endpoint at `/api/health`. Guest mode is entirely static. The Worker configuration is for later hosting. No deployment, D1, sign-in, reminders, practice exam or sync is configured.
 
-## First week
+Open Learn to switch lessons. Each saves its own step, choices and listening position. Finish prompts are optional. Progress includes approximate foreground study minutes sampled every ten seconds, unique question coverage and a quick review of up to five missed or guessed items from finished checks. Time alone cannot advance the course.
+
+## First two weeks
 
 1. [Why is my radio silent?](src/content/01.md) — interactive
 2. [Where does a voice come from?](src/content/02.md) — reading draft
 3. [Channel or frequency?](src/content/03.md) — reading draft
 4. [How long is a wave?](src/content/04.md) — reading draft
-5. [Why did the signal fade?](src/content/05.md) — reading draft
+5. [Why did the signal fade?](src/content/05.md)
+6. [Which way should I hold it?](src/content/06.md)
+7. [How far can I hear?](src/content/07.md)
+8. [Where does the audio go?](src/content/08.md)
+9. [FM or single sideband?](src/content/09.md)
+10. [Which filter fits the voice?](src/content/10.md) — reading draft
 
 See [contributing](CONTRIBUTING.md), [security](SECURITY.md), [MIT code license](LICENSE), [CC BY teaching materials](CONTENT-LICENSE.md) and [source credits](ATTRIBUTION.md).

@@ -1,11 +1,16 @@
-import pool from "./e2-2026.json";
+import { units } from "./units";
+import pool from "./e2-2026.json" with { type: "json" };
 export const pools = [pool];
 export const course = {
   id: "us-tech",
   goal: "Technician",
-  lessons: ["silent-radio"],
+  lessons: ["silent-radio", ...units.map((u) => u.id)],
 };
-export const lesson = {
+const first = {
+  answer: 1,
+  takeaway: "Try lowering the squelch.",
+  choices: [] as string[],
+  solution: -1,
   id: "silent-radio",
   number: "01",
   minutes: 15,
@@ -47,4 +52,23 @@ export const lesson = {
       why: "Scan steps through frequencies looking for activity. A high squelch threshold may cause the scanner to skip a weak voice.",
     },
   ],
-} as const;
+};
+export const lessons = [
+  first,
+  ...units.map((unit) => ({
+    ...first,
+    ...unit,
+    concepts: [...new Set(unit.checks.map((c) => c.concept))],
+    observations: [
+      "I noticed a difference",
+      "No change",
+      "My radio lacks this feature",
+      "No signal",
+    ],
+  })),
+];
+export function byId(id: string) {
+  const unit = lessons.find((l) => l.id === id);
+  if (!unit) throw Error("Unavailable lesson");
+  return unit;
+}

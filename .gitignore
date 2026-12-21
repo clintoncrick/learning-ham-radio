@@ -1,0 +1,14 @@
+/LHR-HANDOFF.md
+node_modules/
+dist/
+.local/
+.env*
+.dev.vars*
+.wrangler/
+playwright-report/
+test-results/
+*.log
+lhr-progress*.json
+*.pem
+*.key
+.DS_Store

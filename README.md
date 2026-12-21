@@ -1,0 +1,52 @@
+# Learning Ham Radio
+
+**Learn. Listen. Transmit.** An independent, receive-only introduction to US Technician study. The v0.1 local pilot teaches volume and squelch in about 15 minutes. No account, radio or keys required.
+
+## Quick start
+
+Use Node 24.24.0 and npm 11. From a clean checkout run
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the localhost URL Vite prints. Development uses live reload. For offline use and installation run
+
+```sh
+npm run build
+npm run preview
+```
+
+Visit the preview URL, wait for **Ready offline**, then reopen the same URL in the same browser profile. Use the browser’s install or Add to Home Screen command where supported. A physical phone needs a secure origin such as HTTPS or device-local localhost. Plain HTTP on a laptop LAN address cannot provide the offline experience.
+
+Use one lesson tab. Each scheme, hostname and port has separate storage. To move from development to preview or a new profile, use **Progress → Export JSON**, then **Progress → Restore JSON**. Make a backup before replacing data. Reopening Today resumes even after missed study days. Choose Listen for audio and transcript. Playback and answer review never finish a lesson.
+
+## Verification
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+```
+
+Local end-to-end tests use installed Google Chrome. CI uses Playwright Chromium. The suite launches a production preview on 127.0.0.1 port 4193. It checks keyboard activation, narrow and wide screens, axe accessibility scans, offline reopening, time changes, audio position and transfer between profiles. Check a physical phone, actual audio, installation and receiver behavior before release.
+
+## Structure
+
+- `src/content` holds readable lessons, stable course and activity metadata, explanations and the corrected 409-item pool. Four T4B items are taught. The demo pins that revision. The domain selector resolves supported dates, jurisdiction and element.
+- `src/domain` contains framework-independent transitions and projections. The ordered IndexedDB event log in `src/storage.ts` records unique IDs and question revisions. Keep version 1 backups readable when adding migrations.
+- `src/main.tsx` renders Today, Learn and Progress. Vite builds a versioned cache from local assets using `worker/offline.js`. Close old tabs to activate an updated worker.
+- `worker/index.ts` serves an optional same-origin health endpoint at `/api/health`. Guest mode is entirely static. The Worker configuration is for later hosting. No deployment, D1, sign-in, reminders, practice exam or sync is configured.
+
+## First week
+
+1. [Why is my radio silent?](src/content/01.md) — interactive
+2. [Where does a voice come from?](src/content/02.md) — reading draft
+3. [Channel or frequency?](src/content/03.md) — reading draft
+4. [How long is a wave?](src/content/04.md) — reading draft
+5. [Why did the signal fade?](src/content/05.md) — reading draft
+
+See [contributing](CONTRIBUTING.md), [security](SECURITY.md), [MIT code license](LICENSE), [CC BY teaching materials](CONTENT-LICENSE.md) and [source credits](ATTRIBUTION.md).

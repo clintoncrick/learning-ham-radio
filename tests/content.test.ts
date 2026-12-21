@@ -1,0 +1,109 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { lesson, course } from "../src/content/course";
+import {
+  selectPool,
+  pool,
+  questions,
+  letters,
+  restore,
+  event,
+  initial,
+  progress,
+} from "../src/domain/study";
+import worker from "../worker/index";
+test("corrected public release and figure coverage", () => {
+  const data = readFileSync("src/content/e2-2026.json", "utf8").replaceAll(
+    "\r\n",
+    "\n",
+  );
+  assert.equal(
+    createHash("sha256").update(data).digest("hex"),
+    "903b3cf6edbc11f0928eaf6133ab1e3c3b58ad1e6d03ddf8b083f4d895711223",
+  );
+  assert.equal(pool.items.length, 409);
+  assert.equal(new Set(pool.items.map((q) => q.id)).size, 409);
+  assert.deepEqual(
+    [...new Set(pool.items.map((q) => q.group))].sort(),
+    pool.groups,
+  );
+  assert.equal(pool.groups.length, 35);
+  for (const q of pool.items) {
+    assert.match(q.id, /^T\d[A-Z]\d{2}$/);
+    assert.equal(q.group, q.id.slice(0, 3));
+    assert.equal(q.options.length, 4);
+    assert.ok(q.options.every((o) => o.trim()));
+    assert.equal(q.key.length, 1);
+    assert.ok(letters.includes(q.key));
+    assert.equal(q.figure, q.prompt.match(/figure (T-\d)/i)?.[1] ?? null);
+  }
+  assert.deepEqual(
+    [
+      ...new Set(pool.items.flatMap((q) => (q.figure ? [q.figure] : []))),
+    ].sort(),
+    ["T-1", "T-2", "T-3"],
+  );
+  for (const path of Object.values(pool.figures))
+    assert.equal(readFileSync("public" + path).readUInt16BE(0), 0xffd8);
+});
+test("US Element 2 uses inclusive exam dates and refuses unsupported pools", () => {
+  for (const date of [pool.effective, pool.expires])
+    assert.equal(selectPool(date, "US", 2), pool);
+  for (const date of ["2026-06-30", "2030-07-01", "2027-02-30"])
+    assert.equal(selectPool(date, "US", 2), undefined);
+  assert.equal(selectPool(pool.effective, "CA", 2), undefined);
+  assert.equal(selectPool(pool.effective, "US", 3), undefined);
+});
+test("all lesson references resolve and each has a teaching explanation", () => {
+  assert.ok(course.lessons.includes(lesson.id));
+  assert.equal(new Set(questions.map((q) => q.id)).size, 4);
+  for (const q of questions) {
+    assert.equal(q.group, "T4B");
+    assert.ok(q.why && lesson.concepts.includes(q.concept));
+  }
+  console.log(
+    "Technician coverage: " + questions.length + "/" + pool.items.length,
+  );
+});
+test("restore rejects duplicate events, stale revisions and premature progression", () => {
+  const edit = event({ type: "edit", patch: { seconds: 50 } });
+  const replay = (events: unknown[]) => restore({ version: 1, events });
+  assert.equal(replay([edit]).step, 0);
+  assert.deepEqual(progress(replay([edit])), progress(initial));
+  assert.throws(() => replay([edit, edit]));
+  assert.throws(() => replay([event({ type: "next" })]));
+  assert.throws(() => replay([{ ...edit, patch: { complete: true } }]));
+  const events = [
+    event({ type: "edit", patch: { prediction: 0 } }),
+    event({ type: "next" }),
+    event({ type: "next" }),
+    event({ type: "edit", patch: { activity: "radio", observation: 3 } }),
+    event({ type: "next" }),
+    event({ type: "edit", patch: { choice: "A", guess: true } }),
+  ];
+  const answer = event({
+    type: "attempt",
+    mode: "lesson",
+    question: "T4B02",
+    revision: pool.revision,
+    choice: "A",
+    guess: true,
+  });
+  assert.throws(() => replay([...events, { ...answer, revision: "old" }]));
+  const result = progress(replay([...events, answer]));
+  assert.equal(result.right, 1);
+  assert.equal(result.pending.length, 1);
+  assert.equal(result.guesses, 1);
+});
+test("optional Worker health and unknown endpoint", async () => {
+  assert.deepEqual(
+    await worker.fetch(new Request("https://example.org/api/health")).json(),
+    { ok: true, mode: "guest" },
+  );
+  assert.equal(
+    worker.fetch(new Request("https://example.org/api/private")).status,
+    404,
+  );
+});

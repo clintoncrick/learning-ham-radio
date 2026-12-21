@@ -1,9 +1,12 @@
+import { Lab } from "./Lab";
+import { Bank } from "./Bank";
 import { Exam } from "./Exam";
 import { createRoot } from "react-dom/client";
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import {
   Radio,
   ClipboardCheck,
+  AudioLines,
   BookOpen,
   ChartNoAxesColumn,
   Sun,
@@ -44,6 +47,7 @@ import { read, write, importFile, download } from "./storage";
 const tabs = [
   { name: "Today", Icon: Sun },
   { name: "Learn", Icon: BookOpen },
+  { name: "Lab", Icon: AudioLines },
   { name: "Exam", Icon: ClipboardCheck },
   { name: "Progress", Icon: ChartNoAxesColumn },
 ];
@@ -67,6 +71,7 @@ function App() {
   const [cached, cache] = useState(false),
     [tab, open] = useState("Today"),
     [listen, toggle] = useState(false);
+  const [bankMode, viewBank] = useState(false);
   const [busy, lock] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const card = useRef<HTMLElement>(null);
@@ -622,7 +627,8 @@ function App() {
                 key={name}
                 aria-current={tab === name ? "page" : undefined}
                 onClick={() => {
-                  if (name === "Exam") {
+                  if (name === "Learn") viewBank(false);
+                  if (name === "Exam" || name === "Lab") {
                     audio.current?.pause();
                     toggle(false);
                   }
@@ -646,7 +652,7 @@ function App() {
         {notice && <p role="status">{notice}</p>}
         {loaded ? (
           <>
-            {tab !== "Exam" && (
+            {tab !== "Lab" && tab !== "Exam" && (
               <section className="hero">
                 <small>
                   US Technician <span>/</span> Lesson {lesson.number}
@@ -667,7 +673,7 @@ function App() {
                 </div>
               </section>
             )}
-            {listen && tab !== "Exam" && (
+            {listen && tab !== "Lab" && tab !== "Exam" && (
               <section className="player">
                 <p>
                   If driving, start before leaving. Wait until parked to
@@ -721,7 +727,9 @@ function App() {
               tabIndex={-1}
               key={tab + s.id + s.step + s.index + s.review}
             >
-              {tab === "Exam" ? (
+              {tab === "Lab" ? (
+                <Lab />
+              ) : tab === "Exam" ? (
                 <Exam
                   exams={course.exams}
                   dispatch={(action) => send({ type: "exam", action })}
@@ -741,8 +749,35 @@ function App() {
                     Leave review
                   </button>
                 </>
+              ) : bankMode && !course.exams.active ? (
+                <Bank
+                  drills={course.drills}
+                  dispatch={(action) => {
+                    send({ type: "drill", action });
+                    if (action.op === "open" || action.op === "close") focus();
+                  }}
+                  back={() => viewBank(false)}
+                />
               ) : (
-                <Catalog course={course} choose={choose} />
+                <>
+                  {course.exams.active ? (
+                    <p>Finish your exam to reopen question bank practice.</p>
+                  ) : (
+                    <button
+                      className="bank-link"
+                      onClick={() => {
+                        viewBank(true);
+                        focus();
+                      }}
+                    >
+                      {course.drills.draft
+                        ? "Resume bank practice"
+                        : "Practice question bank"}
+                      <ArrowRight size={18} />
+                    </button>
+                  )}
+                  <Catalog course={course} choose={choose} />
+                </>
               )}
             </article>
             <footer>

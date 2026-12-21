@@ -1,3 +1,4 @@
+import { emptyDrills, practice, type DrillAction } from "./drill";
 import { emptyExams, updateExam, type ExamAction } from "./exam";
 import { course, lessons, byId, pools } from "../content/course";
 export function selectPool(
@@ -62,7 +63,10 @@ type PracticeAction =
   | { type: "round-next" }
   | { type: "round-stop" };
 export type Action =
-  LessonAction | PracticeAction | { type: "exam"; action: ExamAction };
+  | LessonAction
+  | PracticeAction
+  | { type: "drill"; action: DrillAction }
+  | { type: "exam"; action: ExamAction };
 export type StudyEvent = Action & {
   id: string;
   at: string;
@@ -244,6 +248,7 @@ export function reduce(s: State, e: StudyEvent & LessonAction): State {
 }
 export const emptyCourse = {
   exams: emptyExams,
+  drills: emptyDrills,
   active: initial.id,
   round: [] as string[],
   origin: "",
@@ -263,7 +268,7 @@ export function reviewQueue(state: CourseState) {
 export function apply(state: CourseState, e: StudyEvent): CourseState {
   const id = byId(e.lesson).id;
   check(e.type === "open" || state.active === id);
-  if (e.type === "exam") {
+  if (e.type === "exam" || e.type === "drill") {
     check(
       e.enrollment === "guest:" + course.id &&
         typeof e.id === "string" &&
@@ -271,6 +276,10 @@ export function apply(state: CourseState, e: StudyEvent): CourseState {
         typeof e.at === "string" &&
         Number.isFinite(Date.parse(e.at)),
     );
+    if (e.type === "drill") {
+      check(!state.exams.active);
+      return { ...state, drills: practice(state.drills, e.action, e.id, e.at) };
+    }
     if (e.action.op === "start")
       check(selectPool(e.action.date, "US", 2)?.revision === e.action.revision);
     return { ...state, exams: updateExam(state.exams, e.action, e.id, e.at) };

@@ -1,0 +1,31 @@
+# Pilot review
+
+Review these milestones in the current app. You can jump to any lesson under Learn. If you already finished the first lesson, try a new one for the blank-answer check. Keep your original browser profile and export a guest backup before testing a restore.
+
+## Feedback fixes · 28379ed
+
+- [ ] On a fresh question, no answer is selected and Check answer is disabled. Pick A and check it.
+- [ ] On the next question, pick B, mark a guess and reload. Only your actual choice should return.
+- [ ] Leave the writing prompts blank and complete a lesson even after a miss.
+
+## v0.2 · 8f5d390
+
+- [ ] Open Learn and try lesson 2. Switch to lesson 4 midway, then return to lesson 2.
+- [ ] Choose a phone experiment, predict before revealing the answer, then try the receiver path in another lesson. No signal is a valid observation.
+- [ ] Play a narration, pause, reload and reopen Listen. Compare it with the transcript.
+- [ ] Once a check is finished with guesses or misses, open Quick review under Progress. Try up to five items. Confirm the lesson still requires explicit completion.
+- [ ] Compare the approximate study minutes with a real session. The display samples foreground lesson time, including idle reading.
+
+## v0.3 · a719601
+
+- [ ] In Exam choose a supported date. Answer, flag, pause and reopen. Check that feedback stays hidden.
+- [ ] Submit 35 answers. Compare your score and flags with the answer review. Try another exam and inspect the history.
+
+## v0.4 · Lab and practice bank
+
+- [ ] Play the tones at low volume. Raise volume, then lower squelch. Compare which tones pass.
+- [ ] Change 150 MHz to 450 MHz. The two-meter plot should now fit three cycles.
+- [ ] Under Learn, open the question bank and search T6C02. Inspect the figure. Mark a guess and check your answer. Find it under Only mistakes and guesses.
+- [ ] After Ready offline appears, reopen without a connection. Verify the Lab, bank and your saved lesson still work.
+
+Use a separate profile for restore tests. A real phone installation, listening quality and hands-on radio observations still need human review.

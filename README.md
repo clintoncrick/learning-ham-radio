@@ -1,10 +1,10 @@
 # Learning Ham Radio
 
-**Learn. Listen. Transmit.** An independent, receive-only introduction to US Technician study. The v0.3 pilot offers ten lessons of about 15 minutes each. No account, radio or keys required.
+**Learn. Listen. Transmit.** An independent, receive-only introduction to US Technician study. The v0.4 pilot offers ten lessons of about 15 minutes each. No account, radio or keys required.
 
 ## Quick start
 
-Use Node 24.24.0 and npm 11. From a clean checkout run
+Use Node 24.24.0 and npm 10 or 11. From a clean checkout run
 
 ```sh
 npm ci
@@ -21,6 +21,10 @@ npm run preview
 Visit the preview URL, wait for **Ready offline**, then reopen the same URL in the same browser profile. Use the browser’s install or Add to Home Screen command where supported. A physical phone needs a secure origin such as HTTPS or device-local localhost. Plain HTTP on a laptop LAN address cannot provide the offline experience.
 
 Use one lesson tab. Each scheme, hostname and port has separate storage. To move from development to preview or a new profile, use **Progress → Export JSON**, then **Progress → Restore JSON**. Make a backup before replacing data. Reopening Today resumes even after missed study days. Choose Listen for audio and transcript. Playback and answer review never finish a lesson.
+
+## Independent practice
+
+Choose Learn and then Practice question bank to search all 409 prompts by ID, text or group. Check an answer, mark guesses and revisit misses using the review filter. Bank practice is unavailable during an active exam. Lab lets you adjust squelch and volume against four timed signals, compare wavelengths and look up a local receive-only exercise. Lab controls reset on leaving. Only explicit lesson completion changes course completion.
 
 ## Technician exam
 

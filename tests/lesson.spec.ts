@@ -29,6 +29,9 @@ for (const mobile of [true, false]) {
         else await target.press("Enter");
       };
       const choose = async (i: number) => {
+        await expect(
+          page.locator('.options [aria-pressed="true"]'),
+        ).toHaveCount(0);
         const target = page.locator(".options button").nth(i);
         if (mobile) await target.click();
         else await target.press("Enter");
@@ -98,12 +101,14 @@ for (const mobile of [true, false]) {
       await choose(0);
       await act("Check answer");
       await act("Return to lesson");
-      await expect(button(page, "Complete lesson")).toBeDisabled();
-      await page.locator("textarea").first().fill("The VFO knob tunes.");
-      await page
-        .locator("textarea")
-        .last()
-        .fill("Squelch already muted the words.");
+      await expect(button(page, "Complete lesson")).toBeEnabled();
+      if (!mobile) {
+        await page.locator("textarea").first().fill("The VFO knob tunes.");
+        await page
+          .locator("textarea")
+          .last()
+          .fill("Squelch already muted the words.");
+      }
       await act("Complete lesson");
       await expect(page.locator("footer")).toContainText("Saved");
       await page.reload();

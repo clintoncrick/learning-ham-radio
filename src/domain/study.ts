@@ -138,11 +138,7 @@ export function ready(s: State) {
     case 3:
       return s.feedback;
     case 4:
-      return (
-        !s.complete &&
-        !!s.reflection.trim() &&
-        (progress(s).attempts.every(correct) || !!s.correction.trim())
-      );
+      return !s.complete;
     default:
       return false;
   }

@@ -164,7 +164,7 @@ function App() {
         <h2>{q.prompt}</h2>
         {options(
           q.options,
-          letters.indexOf(s.choice),
+          s.choice ? letters.indexOf(s.choice) : -1,
           (i) => edit({ choice: letters[i] }),
           s.feedback,
         )}
@@ -377,6 +377,7 @@ function App() {
                 {p.right < p.attempts.length && (
                   <label>
                     Pick a missed answer above. What would you change and why?
+                    (Optional)
                     <textarea
                       value={s.correction}
                       maxLength={2000}
@@ -385,7 +386,7 @@ function App() {
                   </label>
                 )}
                 <label>
-                  {finish}
+                  {finish} (Optional)
                   <textarea
                     value={s.reflection}
                     maxLength={2000}

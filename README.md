@@ -1,6 +1,6 @@
 # Learning Ham Radio
 
-**Learn. Listen. Transmit.** An independent, receive-only introduction to US Technician study. The v0.2 pilot offers ten lessons of about 15 minutes each. No account, radio or keys required.
+**Learn. Listen. Transmit.** An independent, receive-only introduction to US Technician study. The v0.3 pilot offers ten lessons of about 15 minutes each. No account, radio or keys required.
 
 ## Quick start
 
@@ -22,6 +22,10 @@ Visit the preview URL, wait for **Ready offline**, then reopen the same URL in t
 
 Use one lesson tab. Each scheme, hostname and port has separate storage. To move from development to preview or a new profile, use **Progress → Export JSON**, then **Progress → Restore JSON**. Make a backup before replacing data. Reopening Today resumes even after missed study days. Choose Listen for audio and transcript. Playback and answer review never finish a lesson.
 
+## Technician exam
+
+Open Exam and select a date covered by the installed pool. Each test samples 35 questions, one per group, avoiding the previous exam's questions. Flag uncertain answers and use the number grid to revisit them. Leave the tab or pause to return later via Exam. Answer all 35 before submitting. The score history tracks passes at 26/35 and the personal target of three consecutive scores of 30 or more. Course completion and lesson scores are independent. Exam history is included in guest backups.
+
 ## Verification
 
 ```sh
@@ -39,7 +43,7 @@ Local end-to-end tests use installed Google Chrome. CI uses Playwright Chromium.
 - `src/content` holds readable lessons, stable course and activity metadata, explanations and the corrected 409-item pool. The first two weeks cover 41 unique questions with original explanations. The demo pins that revision. The domain selector resolves supported dates, jurisdiction and element.
 - `src/domain` contains framework-independent transitions and projections. The ordered IndexedDB event log in `src/storage.ts` records unique IDs and question revisions. Keep version 1 backups readable when adding migrations.
 - `src/main.tsx` renders Today, Learn and Progress. Vite builds a versioned cache from local assets using `worker/offline.js`. Close old tabs to activate an updated worker.
-- `worker/index.ts` serves an optional same-origin health endpoint at `/api/health`. Guest mode is entirely static. The Worker configuration is for later hosting. No deployment, D1, sign-in, reminders, practice exam or sync is configured.
+- `worker/index.ts` serves an optional same-origin health endpoint at `/api/health`. Guest mode is entirely static. The Worker configuration is for later hosting. No deployment, D1, sign-in, reminders or sync is configured.
 
 Open Learn to switch lessons. Each saves its own step, choices and listening position. Finish prompts are optional. Progress includes approximate foreground study minutes sampled every ten seconds, unique question coverage and a quick review of up to five missed or guessed items from finished checks. Time alone cannot advance the course.
 

@@ -1,3 +1,4 @@
+import { emptyExams, updateExam, type ExamAction } from "./exam";
 import { course, lessons, byId, pools } from "../content/course";
 export function selectPool(
   date: string,
@@ -60,7 +61,8 @@ type PracticeAction =
   | { type: "round-start"; ids: string[] }
   | { type: "round-next" }
   | { type: "round-stop" };
-export type Action = LessonAction | PracticeAction;
+export type Action =
+  LessonAction | PracticeAction | { type: "exam"; action: ExamAction };
 export type StudyEvent = Action & {
   id: string;
   at: string;
@@ -241,6 +243,7 @@ export function reduce(s: State, e: StudyEvent & LessonAction): State {
   }
 }
 export const emptyCourse = {
+  exams: emptyExams,
   active: initial.id,
   round: [] as string[],
   origin: "",
@@ -260,6 +263,18 @@ export function reviewQueue(state: CourseState) {
 export function apply(state: CourseState, e: StudyEvent): CourseState {
   const id = byId(e.lesson).id;
   check(e.type === "open" || state.active === id);
+  if (e.type === "exam") {
+    check(
+      e.enrollment === "guest:" + course.id &&
+        typeof e.id === "string" &&
+        e.id.length &&
+        typeof e.at === "string" &&
+        Number.isFinite(Date.parse(e.at)),
+    );
+    if (e.action.op === "start")
+      check(selectPool(e.action.date, "US", 2)?.revision === e.action.revision);
+    return { ...state, exams: updateExam(state.exams, e.action, e.id, e.at) };
+  }
   const s = state.records[id];
   if (
     e.type === "round-start" ||

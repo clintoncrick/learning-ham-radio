@@ -111,3 +111,47 @@ test("optional Worker health and unknown endpoint", async () => {
     404,
   );
 });
+
+test("exam selection, scoring, revisions and all three figures", async () => {
+  const { sample, updateExam, emptyExams, bank, score, streak } =
+    await import("../src/domain/exam");
+  const first = sample([], () => 0);
+  const second = sample(first, () => 0);
+  assert.equal(first.length, 35);
+  assert.ok(second.every((id) => !first.includes(id)));
+  for (const figure of Object.keys(pool.figures)) {
+    const ids = pool.groups.map(
+      (group) =>
+        pool.items.find((q) => q.group === group && q.figure === figure)?.id ??
+        first[pool.groups.indexOf(group)],
+    );
+    const start = {
+      op: "start" as const,
+      date: pool.effective,
+      revision: pool.revision,
+      ids,
+    };
+    const apply = (action: Parameters<typeof updateExam>[1]) =>
+      updateExam(emptyExams, action, "trial", "2026-12-21");
+    assert.throws(() => apply({ ...start, ids: ids.slice(1) }));
+    assert.throws(() => apply({ ...start, revision: "unknown" }));
+    const s = apply(start);
+    assert.ok(s.active!.ids.some((id) => bank.get(id)?.figure === figure));
+    assert.throws(() => updateExam(s, { op: "submit" }, "bad", "2026-12-21"));
+    const paper = {
+      ...s.active!,
+      answers: Object.fromEntries(
+        ids.slice(0, 26).map((id) => [id, bank.get(id)!.key]),
+      ),
+    };
+    assert.equal(score(paper), 26);
+    const full = {
+      ...paper,
+      answers: Object.fromEntries(ids.map((id) => [id, bank.get(id)!.key])),
+    };
+    assert.equal(
+      streak({ active: null, history: [full, full, full, paper, full] }),
+      3,
+    );
+  }
+});

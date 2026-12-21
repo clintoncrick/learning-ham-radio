@@ -1,7 +1,9 @@
+import { Exam } from "./Exam";
 import { createRoot } from "react-dom/client";
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import {
   Radio,
+  ClipboardCheck,
   BookOpen,
   ChartNoAxesColumn,
   Sun,
@@ -42,6 +44,7 @@ import { read, write, importFile, download } from "./storage";
 const tabs = [
   { name: "Today", Icon: Sun },
   { name: "Learn", Icon: BookOpen },
+  { name: "Exam", Icon: ClipboardCheck },
   { name: "Progress", Icon: ChartNoAxesColumn },
 ];
 const offline = "serviceWorker" in navigator && import.meta.env.PROD;
@@ -619,6 +622,10 @@ function App() {
                 key={name}
                 aria-current={tab === name ? "page" : undefined}
                 onClick={() => {
+                  if (name === "Exam") {
+                    audio.current?.pause();
+                    toggle(false);
+                  }
                   open(name);
                   window.scrollTo(0, 0);
                 }}
@@ -639,26 +646,28 @@ function App() {
         {notice && <p role="status">{notice}</p>}
         {loaded ? (
           <>
-            <section className="hero">
-              <small>
-                US Technician <span>/</span> Lesson {lesson.number}
-              </small>
-              <h1>{heading}</h1>
-              <div className="meta">
-                <Clock3 size={17} /> {lesson.minutes} min{" "}
-                <button
-                  aria-expanded={listen}
-                  onClick={() => {
-                    if (listen) audio.current?.pause();
-                    toggle(!listen);
-                  }}
-                >
-                  <Headphones size={18} />
-                  Listen
-                </button>
-              </div>
-            </section>
-            {listen && (
+            {tab !== "Exam" && (
+              <section className="hero">
+                <small>
+                  US Technician <span>/</span> Lesson {lesson.number}
+                </small>
+                <h1>{heading}</h1>
+                <div className="meta">
+                  <Clock3 size={17} /> {lesson.minutes} min{" "}
+                  <button
+                    aria-expanded={listen}
+                    onClick={() => {
+                      if (listen) audio.current?.pause();
+                      toggle(!listen);
+                    }}
+                  >
+                    <Headphones size={18} />
+                    Listen
+                  </button>
+                </div>
+              </section>
+            )}
+            {listen && tab !== "Exam" && (
               <section className="player">
                 <p>
                   If driving, start before leaving. Wait until parked to
@@ -712,7 +721,13 @@ function App() {
               tabIndex={-1}
               key={tab + s.id + s.step + s.index + s.review}
             >
-              {tab === "Today" ? (
+              {tab === "Exam" ? (
+                <Exam
+                  exams={course.exams}
+                  dispatch={(action) => send({ type: "exam", action })}
+                  focus={focus}
+                />
+              ) : tab === "Today" ? (
                 today()
               ) : tab === "Progress" ? (
                 report()

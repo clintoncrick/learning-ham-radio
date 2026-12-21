@@ -5,7 +5,7 @@ export default defineConfig({
   timeout: 60000,
   use: {
     baseURL: "http://127.0.0.1:4193",
-    channel: process.env.CI ? undefined : "chrome",
+    channel: "chrome",
   },
   webServer: {
     command:

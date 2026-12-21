@@ -40,7 +40,7 @@ npm run build
 npm run test:e2e
 ```
 
-Local end-to-end tests use installed Google Chrome. CI uses Playwright Chromium. The suite launches a production preview on 127.0.0.1 port 4193. It checks keyboard activation, narrow and wide screens, axe accessibility scans, offline reopening, time changes, audio position and transfer between profiles. Check a physical phone, actual audio, installation and receiver behavior before release.
+Local and CI end-to-end tests use Playwright with installed Google Chrome. The suite launches a production preview on 127.0.0.1 port 4193. It checks keyboard activation, narrow and wide screens, axe accessibility scans, offline reopening, time changes, audio position and transfer between profiles. Check a physical phone, actual audio, installation and receiver behavior before release.
 
 ## Structure
 

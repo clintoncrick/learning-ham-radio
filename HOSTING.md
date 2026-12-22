@@ -11,6 +11,18 @@ The pilot uses a single HTTPS address for the Worker and its static assets. No a
 5. Verify the GitHub Check workflow is green and protect main with required checks before enabling automatic production updates. Trigger the first app build through Workers Builds. Confirm the deployed revision and save the stable production URL.
 6. Repeat the anonymous test for the home page, `/lesson.mp3` and `/api/health`. Verify all three require sign-in. From an authorized browser, confirm the footer says Ready offline, the audio plays, and the health endpoint reports guest mode.
 
+## Private pilot releases
+
+The [pilot](https://learning-ham-radio.clint-crick.workers.dev/) uses Cloudflare account sign-in. Under Domains, verify that production has an Access policy and preview URLs are off. Under Security, check that the policy covers all traffic and requires both account membership and the pilot owner's email.
+
+GitHub branch protection is unavailable on this private repository's current plan. Keep automatic releases disabled. For a release, verify the full main commit SHA against the successful GitHub Check workflow. In the production build command, replace VERIFIED_SHA with that exact hash before retrying its Workers Build.
+
+```sh
+test "$(git rev-parse HEAD)" = VERIFIED_SHA && npm run build
+```
+
+Keep preview builds off. Disable builds between releases because dependency installation can run before the build command. The revision check alone cannot protect the account-wide build credential from untrusted code. Recheck the deployed revision, access controls and offline behavior after every release.
+
 ## Transfer your place
 
 1. On the laptop, open the **original** address where you studied, typically [localhost](http://localhost:4173/). Wait for Saved on this device. Choose Progress → Export JSON.

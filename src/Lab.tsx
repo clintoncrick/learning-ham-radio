@@ -1,7 +1,34 @@
 import { useEffect, useRef, useState } from "react";
 import { Play, Square, RotateCcw } from "lucide-react";
+import { Net, Repeater } from "./OperatingLab";
 const levels = [2, 5, 2, 5];
 export function Lab() {
+  const [topic, select] = useState("Signals");
+  return (
+    <>
+      <small>Radio Lab · Independent practice</small>
+      <div role="group" aria-label="Lab exercises" className="lab-topics">
+        {["Signals", "Repeater", "Net check-in"].map((name) => (
+          <button
+            key={name}
+            aria-pressed={topic === name}
+            onClick={() => select(name)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      {topic === "Signals" ? (
+        <Signals />
+      ) : topic === "Repeater" ? (
+        <Repeater />
+      ) : (
+        <Net />
+      )}
+    </>
+  );
+}
+function Signals() {
   const [threshold, setThreshold] = useState(4),
     [volume, setVolume] = useState(3);
   const [index, mark] = useState(-1),
@@ -56,7 +83,6 @@ export function Lab() {
   const valid = mhz >= 1 && mhz <= 1000;
   return (
     <>
-      <small>Radio Lab · Independent practice</small>
       <h1 className="exam-title">Can you hear all four tones?</h1>
       <p>
         Try turning up volume first. Then lower squelch. Each bar represents one

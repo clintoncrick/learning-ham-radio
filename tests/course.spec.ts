@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { lessons } from "../src/content/course";
-test("two weeks offline, independent positions and five-item review", async ({
+test("three weeks offline, independent positions and five-item review", async ({
   page,
   context,
 }) => {
@@ -52,7 +52,7 @@ test("two weeks offline, independent positions and five-item review", async ({
       await click(i === l.checks.length - 1 ? "Reflect" : "Next question");
     }
     await click("Complete lesson");
-    if (l.number !== "10")
+    if (l !== lessons.at(-1))
       await click(
         "Next lesson · " + String(Number(l.number) + 1).padStart(2, "0"),
       );
@@ -67,9 +67,9 @@ test("two weeks offline, independent positions and five-item review", async ({
     await click("Check answer");
     await click(i > 1 ? "Next review" : "End review");
   }
-  await expect(page.locator(".hero small")).toContainText("10");
+  await expect(page.locator(".hero small")).toContainText("15");
   await click("Learn");
-  await expect(page.getByText("9 of 10 lessons complete")).toBeVisible();
+  await expect(page.getByText("14 of 15 lessons complete")).toBeVisible();
   await page.locator(".unit").first().click();
   await expect(page.locator(".options button").first()).toHaveAttribute(
     "aria-pressed",

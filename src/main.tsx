@@ -1,6 +1,7 @@
 import { Lab } from "./Lab";
 import { Bank } from "./Bank";
 import { Exam } from "./Exam";
+import { version } from "../package.json";
 import { createRoot } from "react-dom/client";
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import {
@@ -42,7 +43,14 @@ import {
   correct,
   type Draft,
 } from "./domain/study";
-import { read, write, importFile, download } from "./storage";
+import {
+  read,
+  write,
+  importFile,
+  download,
+  observeProgress,
+  StaleProgress,
+} from "./storage";
 
 const tabs = [
   { name: "Today", Icon: Sun },
@@ -73,15 +81,28 @@ function App() {
     [listen, toggle] = useState(false);
   const [bankMode, viewBank] = useState(false);
   const [busy, lock] = useState(false);
+  const [updateReady, showUpdate] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const card = useRef<HTMLElement>(null);
   const [saving, save] = useState(0);
-  const length = useRef(0);
+  const tail = useRef<string | null>(null);
+  const [refresh, requestRefresh] = useState(0);
+  const refreshed = useRef(-1);
+  useEffect(() => observeProgress(() => requestRefresh((n) => n + 1)), []);
   useEffect(() => {
+    if (busy || saving || error || refresh === refreshed.current) return;
+    let cancelled = false;
+    const expected = tail.current;
     read()
       .then((events) => {
-        length.current = events.length;
-        set((state.current = restore({ version: 1, events })));
+        if (cancelled || expected !== tail.current) return;
+        refreshed.current = refresh;
+        const latest = events.at(-1)?.id ?? null;
+        if (loaded && latest === expected) return;
+        const restored = restore({ version: 1, events });
+        if (loaded && restored.active !== state.current.active) toggle(false);
+        tail.current = latest;
+        set((state.current = restored));
         load(true);
       })
       .catch(() =>
@@ -89,25 +110,58 @@ function App() {
           "Cannot open guest progress. Check browser storage access and reload.",
         ),
       );
+    return () => {
+      cancelled = true;
+    };
+  }, [refresh, busy, saving, error, loaded]);
+  useEffect(() => {
     if (offline)
       navigator.serviceWorker
         .register("/sw.js")
-        .then(() => navigator.serviceWorker.ready)
+        .then((registration) => {
+          if (registration.waiting) showUpdate(true);
+          function watch() {
+            const installing = registration.installing;
+            installing?.addEventListener("statechange", () => {
+              if (
+                installing.state === "installed" &&
+                navigator.serviceWorker.controller
+              )
+                showUpdate(true);
+            });
+          }
+          watch();
+          registration.addEventListener("updatefound", watch);
+          return navigator.serviceWorker.ready;
+        })
         .then(() => cache(true))
         .catch(() => notify("Offline setup failed. Reload while connected."));
   }, []);
   function send(action: Parameters<typeof event>[0], id = s.id) {
     if (busy || error) return;
     if (id !== state.current.active && action.type !== "open") return;
+    if (
+      action.type !== "edit" ||
+      !("elapsed" in action.patch || "seconds" in action.patch)
+    )
+      notify("");
     const e = event(action, id);
     set((state.current = apply(state.current, e)));
     save((n) => n + 1);
-    write([e], length.current++)
-      .catch(() =>
-        fail(
-          "Could not save changes. Check for another open tab or full storage. Reload to see saved progress.",
-        ),
-      )
+    const expected = tail.current;
+    tail.current = e.id;
+    write([e], expected)
+      .catch((err) => {
+        if (err instanceof StaleProgress) {
+          notify(
+            "Another tab saved first. Your last change was not saved. Check the latest step and try again.",
+          );
+          requestRefresh((n) => n + 1);
+        } else
+          fail(
+            "Could not save changes. Check available browser storage. Reload to see saved progress.",
+          );
+      })
       .finally(() => save((n) => n - 1));
   }
   function roundAction(type: "round-start" | "round-stop" | "round-next") {
@@ -599,8 +653,8 @@ function App() {
                 toggle(false);
                 lock(true);
                 try {
-                  const restored = await importFile(file, length.current);
-                  length.current = restored.count;
+                  const restored = await importFile(file, tail.current);
+                  tail.current = restored.tail;
                   set((state.current = restored.state));
                   notify("Progress restored.");
                 } catch {
@@ -652,6 +706,12 @@ function App() {
         </div>
       </header>
       <main>
+        {updateReady && (
+          <p className="note" role="status">
+            An update is ready. Once your work is saved, close all Learning Ham
+            Radio tabs and reopen the app.
+          </p>
+        )}
         {error && <p role="alert">{error}</p>}
         {notice && <p role="status">{notice}</p>}
         {loaded ? (
@@ -792,6 +852,7 @@ function App() {
                   ? "Saving…"
                   : "Saved on this device"}
               {cached ? " · Ready offline" : ""}
+              <span>v{version}</span>
             </footer>
           </>
         ) : (

@@ -1,4 +1,17 @@
 import { restore, type StudyEvent } from "./domain/study";
+export class StaleProgress extends Error {}
+const changes =
+  typeof BroadcastChannel === "function"
+    ? new BroadcastChannel("lhr-guest-changes")
+    : null;
+export function observeProgress(refresh: () => void) {
+  changes?.addEventListener("message", refresh);
+  window.addEventListener("focus", refresh);
+  return () => {
+    changes?.removeEventListener("message", refresh);
+    window.removeEventListener("focus", refresh);
+  };
+}
 const db = new Promise<IDBDatabase>((resolve, reject) => {
   const open = indexedDB.open("lhr-guest", 1);
   open.onupgradeneeded = () =>
@@ -18,32 +31,37 @@ export async function read() {
 }
 export async function write(
   events: StudyEvent[],
-  expected: number,
+  expected: string | null,
   replace = false,
 ) {
   const database = await db;
   return new Promise<void>((resolve, reject) => {
     const tx = database.transaction("events", "readwrite");
     const store = tx.objectStore("events");
-    // Check and append in the same transaction so a stale tab cannot corrupt replay.
-    const count = store.count();
-    count.onsuccess = () => {
-      if (count.result !== expected) {
+    // A restore may replace a log with one of equal length. Compare event IDs.
+    let stale = false;
+    const last = store.openCursor(null, "prev");
+    last.onsuccess = () => {
+      if ((last.result?.value.id ?? null) !== expected) {
+        stale = true;
         tx.abort();
         return;
       }
       if (replace) store.clear();
       for (const e of events) store.add(e);
     };
-    tx.oncomplete = () => resolve();
-    tx.onabort = () => reject(tx.error);
+    tx.oncomplete = () => {
+      changes?.postMessage("changed");
+      resolve();
+    };
+    tx.onabort = () => reject(stale ? new StaleProgress() : tx.error);
   });
 }
-export async function importFile(file: File, expected: number) {
+export async function importFile(file: File, expected: string | null) {
   const data = JSON.parse(await file.text());
   const state = restore(data);
   await write(data.events, expected, true);
-  return { state, count: data.events.length };
+  return { state, tail: data.events.at(-1)?.id ?? null };
 }
 export async function download() {
   const events = await read();

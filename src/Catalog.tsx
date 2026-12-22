@@ -1,5 +1,5 @@
 import { ChevronRight, Check } from "lucide-react";
-import { lessons } from "./content/course";
+import { lessons, weekTitles } from "./content/course";
 import { progress, type CourseState } from "./domain/study";
 const files = import.meta.glob("./content/*.md", {
   query: "?raw",
@@ -42,7 +42,7 @@ export function Catalog({
   const { done } = summary(course);
   return (
     <>
-      <small>US Technician · First two weeks</small>
+      <small>US Technician · {weekTitles.length} weeks</small>
       <h2>
         {done} of {lessons.length} lessons complete
       </h2>
@@ -58,8 +58,7 @@ export function Catalog({
           <div key={l.id}>
             {i % 5 === 0 && (
               <h3>
-                Week {i / 5 + 1} ·{" "}
-                {i === 0 ? "Listening basics" : "Signals and stations"}
+                Week {i / 5 + 1} · {weekTitles[i / 5]}
               </h3>
             )}
             <button className="unit" onClick={() => choose(l.id)}>

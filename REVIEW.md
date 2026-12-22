@@ -28,4 +28,11 @@ Review these milestones in the current app. You can jump to any lesson under Lea
 - [ ] Under Learn, open the question bank and search T6C02. Inspect the figure. Mark a guess and check your answer. Find it under Only mistakes and guesses.
 - [ ] After Ready offline appears, reopen without a connection. Verify the Lab, bank and your saved lesson still work.
 
+## v0.5 · Repeaters and nets
+
+- [ ] Check the footer for v0.5.0. Open Learn and find Week 3. Try lesson 12 and compare the listing with Lab → Repeater.
+- [ ] Choose a wrong frequency, then the right frequency with a wrong tone. Look for two different explanations. Match both settings to relay the voice.
+- [ ] Open Lab → Net check-in. Try checking in too early, then follow the invitation through the phonetic spelling exercise. Return to Today and check that your course step is unchanged.
+- [ ] Open the same preview in two tabs. Make a prediction in one tab and confirm the other picks up your choice. Continue in the second tab.
+
 Use a separate profile for restore tests. A real phone installation, listening quality and hands-on radio observations still need human review.

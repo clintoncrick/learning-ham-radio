@@ -1,5 +1,23 @@
-import { units } from "./units";
+import { units as earlyUnits } from "./units";
+import { week3 } from "./week3";
 import pool from "./e2-2026.json" with { type: "json" };
+const units = [
+  ...earlyUnits.map((unit) => ({
+    ...unit,
+    observations: [
+      "I noticed a difference",
+      "No change",
+      "My radio lacks this feature",
+      "No signal",
+    ],
+  })),
+  ...week3,
+];
+export const weekTitles = [
+  "Listening basics",
+  "Signals and stations",
+  "Repeaters and nets",
+];
 export const pools = [pool];
 export const course = {
   id: "us-tech",
@@ -59,12 +77,6 @@ export const lessons = [
     ...first,
     ...unit,
     concepts: [...new Set(unit.checks.map((c) => c.concept))],
-    observations: [
-      "I noticed a difference",
-      "No change",
-      "My radio lacks this feature",
-      "No signal",
-    ],
   })),
 ];
 export function byId(id: string) {

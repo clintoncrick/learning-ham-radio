@@ -62,6 +62,25 @@ test("all lesson references resolve and each has a teaching explanation", () => 
     lessons.map((l) => l.id),
   );
   assert.equal(new Set(questions.map((q) => q.id)).size, questions.length);
+  assert.equal(new Set(course.lessons).size, lessons.length);
+  for (const l of lessons) {
+    assert.ok(l.predictions[l.answer]);
+    if (l.number !== "01") assert.ok(l.choices[l.solution]);
+    assert.equal(l.observations.length, 4);
+    const source = readFileSync("src/content/" + l.number + ".md", "utf8");
+    assert.deepEqual(
+      [...source.matchAll(/^## (.+)$/gm)].map((m) => m[1]),
+      [
+        "Predict",
+        "Learn",
+        "Phone experiment",
+        "Radio experiment",
+        "Check",
+        "Finish",
+        "Sources",
+      ],
+    );
+  }
   for (const q of questions) {
     assert.ok(q.prompt);
     assert.ok(q.why && lessons.some((l) => l.concepts.includes(q.concept)));

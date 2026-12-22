@@ -37,6 +37,11 @@ for (const mobile of [true, false]) {
         else await target.press("Enter");
       };
       await expect(page.locator("footer")).toContainText("Ready offline");
+      const shell = await page.evaluate(async () => {
+        const response = await caches.match("/");
+        return { status: response?.status, redirected: response?.redirected };
+      });
+      expect(shell).toEqual({ status: 200, redirected: false });
       await audit(page);
       await choose(1);
       await act("Continue");

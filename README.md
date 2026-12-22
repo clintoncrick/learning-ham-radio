@@ -4,6 +4,8 @@
 
 ## Quick start
 
+For a phone away from the laptop, see the [private hosting and progress transfer guide](HOSTING.md).
+
 Use Node 24.24.0 and npm 10 or 11. From a clean checkout run
 
 ```sh

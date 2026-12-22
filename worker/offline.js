@@ -25,7 +25,7 @@ self.addEventListener("fetch", (event) => {
     (async () => {
       const cache = await caches.open(name);
       const response = await cache.match(
-        url.pathname === "/" ? "/index.html" : url.pathname,
+        url.pathname === "/index.html" ? "/" : url.pathname,
       );
       if (!response) return fetch(request);
       const range = request.headers.get("Range")?.match(/^bytes=(\d+)-(\d*)$/);

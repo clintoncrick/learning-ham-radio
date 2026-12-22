@@ -23,12 +23,14 @@ export default defineConfig({
         for (const path of paths)
           hash.update(path).update(readFileSync("dist" + path));
         const version = hash.update(template).digest("hex").slice(0, 16);
+        // Workers redirects /index.html to /. Cache the final navigation URL.
+        const urls = paths.map((path) => (path === "/index.html" ? "/" : path));
         writeFileSync(
           "dist/sw.js",
           template
             .replace(
               "addAll(ASSET_LIST)",
-              "addAll(" + JSON.stringify(paths) + ")",
+              "addAll(" + JSON.stringify(urls) + ")",
             )
             .replace("BUILD_ID", version),
         );

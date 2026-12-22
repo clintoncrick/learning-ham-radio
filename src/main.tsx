@@ -180,13 +180,19 @@ function App() {
       </div>
     );
   }
-  function next(label: string, enabled = ready(s), click = advance) {
+  function next(
+    label: string,
+    enabled = ready(s),
+    click = advance,
+    leaveReview?: () => void,
+  ) {
     return (
       <div className="actions">
         <button className="primary" disabled={!enabled} onClick={click}>
           {label}
           <ArrowRight size={19} />
         </button>
+        {leaveReview && <button onClick={leaveReview}>Leave review</button>}
       </div>
     );
   }
@@ -249,25 +255,23 @@ function App() {
                   )}
           </>
         ) : (
-          next("Check answer", !!s.choice, () =>
-            send({
-              type: "attempt",
-              mode: s.review ? "review" : "lesson",
-              choice: s.choice,
-              guess: s.guess,
-              question: q.id,
-              revision: pool.revision,
-            }),
+          next(
+            "Check answer",
+            !!s.choice,
+            () =>
+              send({
+                type: "attempt",
+                mode: s.review ? "review" : "lesson",
+                choice: s.choice,
+                guess: s.guess,
+                question: q.id,
+                revision: pool.revision,
+              }),
+            s.review
+              ? () =>
+                  inRound ? roundAction("round-stop") : send({ type: "return" })
+              : undefined,
           )
-        )}
-        {!s.feedback && s.review && (
-          <button
-            onClick={() =>
-              inRound ? roundAction("round-stop") : send({ type: "return" })
-            }
-          >
-            Leave review
-          </button>
         )}
       </>
     );

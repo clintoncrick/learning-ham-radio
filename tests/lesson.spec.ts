@@ -99,6 +99,16 @@ for (const mobile of [true, false]) {
       await act("Reflect");
       await act("Review T4B02");
       await choose(0);
+      const check = (await button(page, "Check answer").boundingBox())!;
+      const leave = (await button(page, "Leave review").boundingBox())!;
+      if (mobile) {
+        expect(leave.y - check.y - check.height).toBeGreaterThanOrEqual(15);
+        expect(leave.width).toBe(check.width);
+      } else {
+        expect(leave.y).toBe(check.y);
+        expect(leave.height).toBe(check.height);
+        expect(leave.x + leave.width).toBeLessThan(check.x);
+      }
       await act("Check answer");
       await act("Return to lesson");
       await expect(button(page, "Complete lesson")).toBeEnabled();

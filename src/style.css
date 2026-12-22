@@ -255,7 +255,9 @@ h3 {
 .actions {
   margin-top: 22px;
   display: flex;
-  justify-content: end;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  gap: 16px;
 }
 .primary {
   background: var(--teal);
@@ -497,6 +499,7 @@ audio {
   }
   .actions {
     margin-top: 17px;
+    flex-direction: column;
   }
   .primary {
     width: 100%;

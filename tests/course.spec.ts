@@ -38,6 +38,11 @@ test("ten weeks offline, independent positions and five-item review", async ({
     await click("Listen");
     await choose();
     await click("Continue");
+    if (l.number === "16") {
+      await page.getByText("Try another example", { exact: true }).click();
+      await page.getByText("Show reasoning", { exact: true }).click();
+      await expect(page.getByText(/ARES registration records/)).toBeVisible();
+    }
     await expect(page.locator("article figure")).toHaveCount(l.diagrams.length);
     await click("Try it out");
     if (Number(l.number) % 2 === 0) {
@@ -70,6 +75,13 @@ test("ten weeks offline, independent positions and five-item review", async ({
       await choose();
       await page.getByRole("checkbox").check();
       await click("Check answer");
+      if (q.id === "T1A01") {
+        await expect(page.getByText("Why A misses")).toBeVisible();
+        await page.getByText("Compare the other choices").click();
+        await expect(
+          page.getByText(/Contesting is one activity/),
+        ).toBeVisible();
+      }
       await expect(page.getByText(q.why, { exact: true })).toBeVisible();
       await click(i === l.checks.length - 1 ? "Reflect" : "Next question");
     }
@@ -80,6 +92,10 @@ test("ten weeks offline, independent positions and five-item review", async ({
       );
   }
   await click("Progress");
+  await page.getByText("Progress by week").click();
+  await expect(
+    page.getByRole("progressbar", { name: "Week 10 sessions complete" }),
+  ).toHaveAttribute("value", "5");
   await click("Quick review · 5");
   await expect(page.locator("footer")).toContainText("Saved");
   await page.reload();

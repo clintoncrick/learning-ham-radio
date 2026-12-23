@@ -1,6 +1,6 @@
 import { emptyDrills, practice, type DrillAction } from "./drill";
 import { emptyExams, updateExam, type ExamAction } from "./exam";
-import { course, lessons, byId, pools } from "../content/course";
+import { course, lessons, byId, pools, weekTitles } from "../content/course";
 export function selectPool(
   date: string,
   jurisdiction: string,
@@ -257,6 +257,26 @@ export const emptyCourse = {
   ),
 };
 export type CourseState = typeof emptyCourse;
+// Derive these from the lesson history so a restore and a later sync use the same math.
+export function weeklyProgress(state: CourseState) {
+  return weekTitles.map((title, index) => {
+    const units = lessons.slice(index * 5, index * 5 + 5);
+    const records = units.map((unit) => state.records[unit.id]);
+    const results = records.map(progress);
+    const seen = new Set(
+      results.flatMap((r) => r.attempts.map((a) => a.question)),
+    );
+    return {
+      title,
+      complete: records.filter((r) => r.complete).length,
+      sessions: units.length,
+      seen: seen.size,
+      total: units.reduce((n, u) => n + u.checks.length, 0),
+      pending: results.reduce((n, r) => n + r.pending.length, 0),
+      minutes: Math.round(records.reduce((n, r) => n + r.elapsed, 0) / 60),
+    };
+  });
+}
 export function reviewQueue(state: CourseState) {
   return Object.values(state.records)
     .filter((s) => s.step === 4 && !s.review)

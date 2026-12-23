@@ -43,4 +43,11 @@ Review these milestones in the current app. You can jump to any lesson under Lea
 - [ ] In 40, diagnose the rainy-day problem. In 43, predict which way the frequency moves. In 49, calculate the average power. Use paper only for safety exercises.
 - [ ] Start session 50, close the app and reopen it. Finish the review, then choose See course. Check that earlier unfinished lessons remain available.
 
+## v0.7 · Examples and weekly progress
+
+- [ ] Open Learn → Week 4 → 16. Listen for the distinction between ARES and RACES. On the Learn step, try the optional example and reveal its reasoning.
+- [ ] On T1A01 choose A. Check the explanation for A and expand Compare the other choices. In the practice bank try the same question again. No feedback should appear before checking.
+- [ ] In session 50, compare the paths in the two logs. Check the updated narration and use the extra example to distinguish a satellite pass from a duct.
+- [ ] Open Progress → Progress by week. Retry a missed question confidently and check that it clears from review without increasing the question count.
+
 Use a separate profile for restore tests. A real phone installation, listening quality and hands-on radio observations still need human review.

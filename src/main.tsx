@@ -1,4 +1,6 @@
 import { Lab } from "./Lab";
+import { Alternatives } from "./Alternatives";
+import { examples } from "./content/examples";
 import { Figure } from "./Figure";
 import { Bank } from "./Bank";
 import { Exam } from "./Exam";
@@ -38,6 +40,7 @@ import {
   current,
   progress,
   questions,
+  weeklyProgress,
   letters,
   pool,
   ready,
@@ -74,6 +77,7 @@ function App() {
     queue = reviewQueue(course),
     inRound = course.round.length > 0;
   const first = lesson === lessons[0];
+  const example = examples[lesson.id];
   const lessonFigures = lesson.diagrams.map((name) => (
     <Figure key={name} name={name} />
   ));
@@ -294,6 +298,7 @@ function App() {
                 {q.options[letters.indexOf(q.key)]}
               </strong>
               <p>{q.why}</p>
+              <Alternatives question={q} choice={a.choice} />
               {(a.guess || !correct(a)) && "Saved for review."}
             </div>
             {inRound
@@ -464,6 +469,7 @@ function App() {
                 {item.key}. {item.options[letters.indexOf(item.key)]}
               </strong>
               <p>{item.why}</p>
+              <Alternatives question={item} choice={a.choice} />
               {s.step === 4 && !s.review && (
                 <button onClick={() => review(a.question)}>
                   Practice again
@@ -525,6 +531,14 @@ function App() {
                 </details>
               </>
             )}
+            <details>
+              <summary>Try another example</summary>
+              <p>{example.prompt}</p>
+              <details>
+                <summary>Show reasoning</summary>
+                <p>{example.solution}</p>
+              </details>
+            </details>
             {next("Try it out")}
           </>
         );
@@ -606,6 +620,30 @@ function App() {
             lesson when you are done.
           </p>
         )}
+        <details>
+          <summary>Progress by week</summary>
+          <p>
+            Lesson checks only. A repeat answer can clear a miss or guess
+            without increasing coverage.
+          </p>
+          {weeklyProgress(course).map((week, index) => (
+            <div key={week.title}>
+              <strong>
+                Week {index + 1} · {week.title}
+              </strong>
+              <progress
+                aria-label={`Week ${index + 1} sessions complete`}
+                value={week.complete}
+                max={week.sessions}
+              />
+              <p>
+                {week.complete}/{week.sessions} complete · {week.seen}/
+                {week.total} questions tried · {week.pending} to review ·{" "}
+                {week.minutes} min
+              </p>
+            </div>
+          ))}
+        </details>
         <h3>
           {lesson.number} · {heading}
         </h3>

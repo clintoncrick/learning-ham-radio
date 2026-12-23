@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Figure } from "./Figure";
+import { Alternatives } from "./Alternatives";
 import { bank } from "./domain/exam";
 import { letters, pool, questions } from "./domain/study";
 import { pendingDrills, type DrillAction, type Drills } from "./domain/drill";
@@ -65,6 +66,7 @@ export function Bank({
               {q.options[letters.indexOf(q.key)]}
             </strong>
             {why && <p>{why}</p>}
+            <Alternatives question={q} choice={d.choice} />
             {pending.has(q.id) && <p>Saved for practice review.</p>}
           </div>
         ) : (

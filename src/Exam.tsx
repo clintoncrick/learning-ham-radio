@@ -11,6 +11,7 @@ import {
   type Paper,
 } from "./domain/exam";
 import { Figure } from "./Figure";
+import { Alternatives } from "./Alternatives";
 function today() {
   const d = new Date();
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
@@ -48,6 +49,7 @@ function Result({ paper }: { paper: Paper }) {
               Answer key · {q.key}. {q.options[letters.indexOf(q.key)]}
             </strong>
             {why && <p>{why}</p>}
+            <Alternatives question={q} choice={a} />
           </details>
         );
       })}

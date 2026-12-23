@@ -14,6 +14,66 @@ import {
   progress,
 } from "../src/domain/study";
 import worker from "../worker/index";
+import { examples } from "../src/content/examples";
+import { alternatives } from "../src/content/alternatives";
+import { weeklyProgress, emptyCourse } from "../src/domain/study";
+test("worked examples and distractors match the curriculum and official keys", () => {
+  assert.deepEqual(Object.keys(examples).sort(), [...course.lessons].sort());
+  for (const example of Object.values(examples)) {
+    assert.ok(example.prompt.trim());
+    assert.ok(example.solution.trim());
+    assert.notEqual(example.solution, example.prompt);
+  }
+  for (const q of lessons
+    .filter((u) => ["16", "50"].includes(u.number))
+    .flatMap((u) => u.checks))
+    assert.ok(alternatives[q.id]);
+  for (const [id, notes] of Object.entries(alternatives)) {
+    const q = questions.find((item) => item.id === id)!;
+    assert.deepEqual(
+      Object.keys(notes!).sort(),
+      [...letters].filter((l) => l !== q.key),
+    );
+    assert.equal(new Set(Object.values(notes!)).size, 3);
+  }
+});
+test("weekly progress counts a repeated question once and tracks latest confidence", () => {
+  const weeks = weeklyProgress(emptyCourse);
+  assert.equal(
+    weeks.reduce((n, w) => n + w.total, 0),
+    409,
+  );
+  assert.ok(weeks.every((w) => w.seen === 0 && w.complete === 0));
+  const attempt = {
+    type: "attempt" as const,
+    enrollment: "guest:us-tech",
+    lesson: initial.id,
+    id: "first",
+    question: "T4B02",
+    revision: pool.revision,
+    choice: "A",
+    guess: true,
+    mode: "lesson" as const,
+    at: "2027-01-01",
+  };
+  const retry = {
+    ...attempt,
+    id: "second",
+    guess: false,
+    mode: "review" as const,
+  };
+  const state = {
+    ...emptyCourse,
+    records: {
+      ...emptyCourse.records,
+      [initial.id]: { ...initial, attempts: [attempt, retry] },
+    },
+  };
+  const [week] = weeklyProgress(state);
+  assert.equal(week.seen, 1);
+  assert.equal(week.pending, 0);
+  assert.equal(week.complete, 0);
+});
 test("corrected public release and figure coverage", () => {
   const data = readFileSync("src/content/e2-2026.json", "utf8").replaceAll(
     "\r\n",

@@ -3,6 +3,14 @@ import react from "@vitejs/plugin-react";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      output: {
+        // Keep the dated exam pool cacheable across lesson edits.
+        manualChunks: { "technician-pool": ["./src/content/e2-2026.json"] },
+      },
+    },
+  },
   plugins: [
     react(),
     {

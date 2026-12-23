@@ -1,6 +1,6 @@
 # Learning Ham Radio
 
-**Learn. Listen. Transmit.** An independent, receive-only introduction to US Technician study. The v0.6 course has 47 lessons and three reviews across ten weeks. Aim for five 15-minute sessions per week and pause whenever you need to. Local study requires no account, radio or keys.
+**Learn. Listen. Transmit.** An independent, receive-only introduction to US Technician study. The v0.7 course has 47 lessons and three reviews across ten weeks. Aim for five 15-minute sessions per week and pause whenever you need to. Local study requires no account, radio or keys.
 
 ## Quick start
 
@@ -25,6 +25,10 @@ Visit the preview URL, wait for **Ready offline**, then reopen the same URL in t
 Tabs in the same browser profile at the same address follow saved progress. If two tabs change the same history simultaneously, the first save wins and the other tab asks you to retry. Study in one tab at a time. Each scheme, hostname and port has separate storage. To move from development to preview or a new profile, use **Progress → Export JSON**, then **Progress → Restore JSON**. Make a backup before replacing data. Reopening Today resumes even after missed study days. Choose Listen for audio and transcript. Playback and answer review never finish a lesson.
 
 ## Independent practice
+
+During Learn, open **Try another example** and predict the result before tapping **Show reasoning**. Each session has one optional text exercise outside the narrated lesson. These do not affect your score. Sessions 16 and 50 also explain each incorrect choice after checking. This feedback appears in bank practice and submitted exams too.
+
+Open **Progress → Progress by week** to compare completions, distinct lesson questions tried, items to review and approximate study time. Results stay in the current browser. See the [Google sign-in, sync and phone reminder plan](docs/ACCOUNTS-AND-REMINDERS.md) for the proposed hosted features.
 
 Open **Lab → Repeater** to work through three fictional listings. Compare the caller’s input frequency and access tone with the listener’s output. **Lab → Net check-in** is a four-turn text rehearsal. It uses no microphone, live radio or personal call sign.
 

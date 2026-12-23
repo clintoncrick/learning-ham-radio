@@ -39,13 +39,16 @@ test("complete a fresh exam offline without advancing a lesson", async ({
       expect(scan.violations.map((v) => v.id)).toEqual([]);
     }
     await expect(page.getByText(/Answer key/)).toHaveCount(0);
+    await expect(page.getByText("Compare the other choices")).toHaveCount(0);
     if (i < 34) await click("Next");
   }
   expect(ids.size).toBe(35);
   page.once("dialog", (d) => d.accept());
   await click("Submit exam");
   await expect(page.getByText("35 / 35 · Passed")).toBeVisible();
-  await expect(page.locator("summary")).toHaveCount(35);
+  await expect(
+    page.locator("summary").filter({ hasText: /T\d[A-Z]\d\d · Correct/ }),
+  ).toHaveCount(35);
   await expect(page.locator("footer")).toContainText("Saved");
   await page.reload();
   await expect(page.getByText("Make a prediction")).toBeVisible();

@@ -1,6 +1,6 @@
 import { test, expect, type Route } from "@playwright/test";
 
-test("Google opt-in, guest copy, manual sync and offline resume", async ({
+test("Header navigation, guest copy, automatic and manual sync, offline resume", async ({
   page,
   context,
   browser,
@@ -70,7 +70,7 @@ test("Google opt-in, guest copy, manual sync and offline resume", async ({
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   const signin = async () => {
-    await click("Progress");
+    await click("Guest");
     await click("Connect Google");
     await click("Test Google identity");
     await expect(page.locator(".guest")).toHaveText("Account");
@@ -94,13 +94,16 @@ test("Google opt-in, guest copy, manual sync and offline resume", async ({
     const other = await phone.newPage();
     await other.route("**/api/**", service);
     await other.goto(page.url());
-    await other.getByRole("button", { name: "Sync now" }).click();
+    await other.getByLabel("Sync automatically on this device").check();
     await expect(other.getByText(/Sync finished/)).toBeVisible();
-    await other.getByRole("button", { name: "Today" }).click();
+    await other
+      .getByRole("button", { name: "Learning Ham Radio home" })
+      .click();
     await expect(other.getByText("Try lowering the squelch.")).toBeVisible();
+    const before = cloud.alice.length;
     await other.getByRole("button", { name: "Try it out" }).click();
-    await other.getByRole("button", { name: "Progress" }).click();
-    await other.getByRole("button", { name: "Sync now" }).click();
+    await expect.poll(() => cloud.alice.length).toBeGreaterThan(before);
+    await other.getByRole("button", { name: "Account", exact: true }).click();
     await expect(other.getByText(/Sync finished/)).toBeVisible();
   } finally {
     await phone.close();
@@ -157,4 +160,67 @@ test("changing account clears the old lesson view and sign-out returns to the un
   await click("Sign out");
   await expect(page.locator(".guest")).toHaveText("Guest");
   await expect(page.getByText("Make a prediction")).toBeVisible();
+});
+
+test("reminders need a click and can be paused or revoked", async ({
+  page,
+}) => {
+  let schedule: unknown = null;
+  let uploads = 0;
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "PushManager", { value: class {} });
+    Object.defineProperty(window, "Notification", {
+      value: {
+        permission: "default",
+        requestPermission: async () => "granted",
+      },
+    });
+    Object.defineProperty(ServiceWorkerRegistration.prototype, "pushManager", {
+      get: () => ({
+        subscribe: async () => ({ endpoint: "fixture" }),
+        getSubscription: async () => null,
+      }),
+    });
+  });
+  await page.route("**/api/**", (route) => {
+    const request = route.request();
+    if (request.url().endsWith("/session"))
+      return route.fulfill({
+        json: {
+          enabled: true,
+          pushKey: "test",
+          session: {
+            learner: "a",
+            email: "a@example.com",
+            expires: Date.now() + 90000,
+          },
+        },
+      });
+    if (request.url().endsWith("/reminders")) {
+      if (request.method() === "GET")
+        return route.fulfill({ json: { row: schedule } });
+      if (request.method() === "DELETE") schedule = null;
+      else if (!request.postDataJSON().snooze) {
+        uploads++;
+        schedule = { device: "a", hour: 18, zone: "UTC", snooze: 0 };
+        return route.fulfill({ json: { device: "a" } });
+      }
+      return route.fulfill({ json: { ok: true } });
+    }
+    return route.fulfill({ status: 404 });
+  });
+  await page.goto("/");
+  await expect(page.locator("footer")).toContainText("Ready offline");
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await expect(page.getByText("Enable and send test")).toBeVisible();
+  expect(uploads).toBe(0);
+  await click("Enable and send test");
+  await expect(page.getByText(/Test notification sent/)).toBeVisible();
+  await click("Pause for 24 hours");
+  await expect(page.getByText(/Paused until/)).toBeVisible();
+  await click("Turn off reminders");
+  await expect(page.getByText("Reminders turned off.")).toBeVisible();
+  expect(schedule).toBeNull();
+  expect(uploads).toBe(1);
 });

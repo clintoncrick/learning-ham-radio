@@ -80,6 +80,9 @@ footer,
   padding: 0 26px;
 }
 .brand {
+  padding: 0;
+  border: none;
+  background: transparent;
   gap: 11px;
   font-size: 21px;
 }
@@ -109,6 +112,7 @@ button[aria-pressed="true"] {
   border-color: var(--teal);
 }
 .guest {
+  border: none;
   gap: 7px;
   font-size: 14px;
   font-weight: 600;
@@ -653,14 +657,6 @@ figure img {
   nav {
     gap: 0;
   }
-  .guest {
-    display: none;
-  }
-}
-@media (max-width: 720px) {
-  .guest {
-    display: flex;
-  }
 }
 
 article .exam-title {
@@ -742,9 +738,6 @@ input[type="number"] {
   margin: auto;
 }
 @media (min-width: 721px) and (max-width: 960px) {
-  .guest {
-    display: none;
-  }
   nav {
     gap: 0;
   }
@@ -827,4 +820,44 @@ legend {
     font-size: 13px;
     padding: 5px;
   }
+}
+
+@media (min-width: 721px) and (max-width: 1060px) {
+  .bar .guest {
+    display: flex;
+    padding: 6px 8px;
+  }
+  .bar nav button {
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+  .bar nav {
+    gap: 0;
+  }
+}
+@media (max-width: 360px) {
+  .bar {
+    padding: 0 9px;
+  }
+  .bar .brand {
+    font-size: 15px;
+    gap: 6px;
+  }
+  .bar .guest {
+    padding: 6px;
+    gap: 3px;
+  }
+}
+footer {
+  flex-wrap: wrap;
+}
+.reminders {
+  border-block: 1px solid var(--line);
+  margin-block: 20px;
+  padding-block: 18px;
+}
+.reminders h3 {
+  margin: 0;
 }

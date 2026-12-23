@@ -1,0 +1,9 @@
+CREATE TABLE reminders (
+  learner TEXT PRIMARY KEY REFERENCES learners(id) ON DELETE CASCADE,
+  device TEXT NOT NULL UNIQUE,
+  subscription TEXT NOT NULL,
+  zone TEXT NOT NULL,
+  hour INTEGER NOT NULL CHECK(hour BETWEEN 8 AND 20),
+  delivered TEXT NOT NULL DEFAULT '',
+  snooze INTEGER NOT NULL DEFAULT 0
+);

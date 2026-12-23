@@ -3,16 +3,17 @@ import { guest, type ProfileStorage } from "./storage";
 import { restore, type StudyEvent } from "./domain/study";
 import { commonPrefix, exchange, HistoryConflict } from "./domain/sync";
 
-type Session = { learner: string; email: string; expires: number };
+export type Session = { learner: string; email: string; expires: number };
 export type Account = {
   enabled: boolean;
+  pushKey?: string;
   session?: Session | null;
   offline?: boolean;
 };
 const marker = "lhr-profile";
 const guestAccount: Account = { enabled: false };
 
-async function api<T>(
+export async function api<T>(
   path: string,
   method = "GET",
   data?: unknown,
@@ -140,12 +141,158 @@ async function loadGoogle() {
   return provider()!;
 }
 
+export function useSync(
+  account: Account,
+  storage: ProfileStorage,
+  ready: boolean,
+  refresh: () => void,
+) {
+  const session = account.session;
+  const key = "lhr-auto-" + session?.learner;
+  const [auto, setAuto] = useState(() => {
+    try {
+      return !!session && localStorage.getItem(key) === "yes";
+    } catch {
+      return false;
+    }
+  });
+  const [message, say] = useState("");
+  const [running, run] = useState(false);
+  const active = useRef(false);
+  const pending = useRef(false);
+  const [tick, wake] = useState(0);
+  const conflict = useRef(false);
+  const confirmed = useRef<StudyEvent[]>([]);
+  const revision = useRef(0);
+  function toggle(value: boolean) {
+    try {
+      localStorage.setItem(key, value ? "yes" : "no");
+      setAuto(value);
+      say("");
+      conflict.current = false;
+    } catch {
+      say("Could not save this preference. Use Sync now.");
+    }
+  }
+  async function now() {
+    if (!session) return;
+    if (active.current) {
+      pending.current = true;
+      return;
+    }
+    active.current = true;
+    run(true);
+    try {
+      const start = revision.current;
+      const local = await storage.read();
+      // Only skip an immutable server prefix while our local copy still matches.
+      // A restore can replace a history with another of the same length.
+      let skip = 0;
+      try {
+        skip = commonPrefix(confirmed.current, local);
+      } catch {
+        confirmed.current = [];
+      }
+      if (skip !== confirmed.current.length) skip = 0;
+      const extra = await exchange(local.slice(skip), {
+        page: async (offset) =>
+          (
+            await api<{ events: StudyEvent[] }>(
+              "sync?offset=" + (offset + skip),
+              "GET",
+              undefined,
+              session,
+            )
+          ).events,
+        append: async (offset, events) => {
+          await api(
+            "sync?offset=" + (offset + skip),
+            "POST",
+            { events },
+            session,
+          );
+        },
+      });
+
+      if (extra.length) {
+        restore({ version: 1, events: [...local, ...extra] });
+        await storage.write(extra, local.at(-1)?.id ?? null);
+        refresh();
+      }
+      conflict.current = false;
+      confirmed.current = local.concat(extra);
+      say(
+        start === revision.current
+          ? "Sync finished. Written answers stay on this device."
+          : "Sync pending",
+      );
+    } catch (e) {
+      conflict.current = e instanceof HistoryConflict;
+      say(
+        conflict.current
+          ? "Histories or profiles differ. Sync paused. Export backups on both devices before continuing."
+          : "Sync pending. Check your connection and sign-in, then retry.",
+      );
+    } finally {
+      active.current = false;
+      run(false);
+      if (pending.current) {
+        pending.current = false;
+        wake((n) => n + 1);
+      }
+    }
+  }
+  useEffect(() => {
+    function change(e: StorageEvent) {
+      if (e.key === key) setAuto(e.newValue === "yes");
+    }
+    window.addEventListener("storage", change);
+    return () => window.removeEventListener("storage", change);
+  }, [key]);
+  useEffect(() => {
+    if (!auto || !session || !ready || account.offline) return;
+    function resume() {
+      if (!document.hidden && navigator.onLine && !conflict.current) void now();
+    }
+    function visibility() {
+      if (document.hidden) {
+        if (navigator.onLine && !active.current && !conflict.current)
+          void now();
+      } else resume();
+    }
+    const timer = setTimeout(resume, 900);
+    window.addEventListener("online", resume);
+    window.addEventListener("focus", resume);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("online", resume);
+      window.removeEventListener("focus", resume);
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, [auto, ready, account.offline, tick]);
+  return {
+    auto,
+    toggle,
+    message,
+    running,
+    now,
+    changed: () => {
+      revision.current++;
+      if (auto && !conflict.current) say("Sync pending");
+      wake((n) => n + 1);
+    },
+  };
+}
+
 export function AccountPanel({
+  sync,
   account,
   storage,
   disabled,
   refresh,
 }: {
+  sync: ReturnType<typeof useSync>;
   account: Account;
   storage: ProfileStorage;
   disabled: boolean;
@@ -167,9 +314,10 @@ export function AccountPanel({
           localStorage.getItem("lhr-separate-" + session.learner) !== "yes"
         )
           show(events);
+        else show([]);
       })
       .catch(() => say("Guest history unavailable."));
-  }, [session?.learner]);
+  }, [session?.learner, sync.running]);
   async function run(fn: () => Promise<void>) {
     setWorking(true);
     say("");
@@ -208,40 +356,20 @@ export function AccountPanel({
     google.renderButton(button.current, { type: "standard", size: "large" });
     prepared(true);
   }
-  async function transfer(fromGuest: boolean) {
+  async function copyGuest() {
     if (!session) return;
     const local = await storage.read();
-    let extra: StudyEvent[];
-    if (fromGuest) {
-      commonPrefix(local, preview);
-      extra = preview.slice(local.length);
-    } else {
-      extra = await exchange(local, {
-        page: async (offset) =>
-          (
-            await api<{ events: StudyEvent[] }>(
-              "sync?offset=" + offset,
-              "GET",
-              undefined,
-              session,
-            )
-          ).events,
-        append: async (offset, events) => {
-          await api("sync?offset=" + offset, "POST", { events }, session);
-        },
-      });
-    }
+
+    commonPrefix(local, preview);
+    const extra = preview.slice(local.length);
     if (extra.length) {
       restore({ version: 1, events: [...local, ...extra] });
       await storage.write(extra, local.at(-1)?.id ?? null);
       refresh();
     }
-    if (fromGuest) show([]);
-    say(
-      fromGuest
-        ? "Guest progress copied on this device. The guest copy is unchanged."
-        : "Sync finished. Written answers stay on this device.",
-    );
+    sync.changed();
+    show([]);
+    say("Guest progress copied on this device. The guest copy is unchanged.");
   }
   async function leave(remove: boolean) {
     if (!session) return;
@@ -254,6 +382,7 @@ export function AccountPanel({
     remember();
     try {
       if (remove) {
+        localStorage.removeItem("lhr-auto-" + session.learner);
         localStorage.removeItem("lhr-separate-" + session.learner);
         const local = await storage.read();
         await storage.write([], local.at(-1)?.id ?? null, true);
@@ -266,7 +395,7 @@ export function AccountPanel({
       location.reload();
     }
   }
-  const blocked = working || disabled;
+  const blocked = working || disabled || sync.running;
   return (
     <section className="account">
       <h3>{session ? "Study account" : "Study across devices"}</h3>
@@ -285,7 +414,10 @@ export function AccountPanel({
         </>
       ) : (
         <>
-          <p>{session.email || "Offline profile"} · Manual sync</p>
+          <p>
+            {session.email || "Offline profile"} ·{" "}
+            {sync.auto ? "Automatic sync" : "Manual sync"}
+          </p>
           {preview.length > 0 && (
             <div className="note">
               <p>
@@ -295,10 +427,7 @@ export function AccountPanel({
                 keep it separate. The original remains available to guests.
               </p>
               <div className="row">
-                <button
-                  disabled={blocked}
-                  onClick={() => run(() => transfer(true))}
-                >
+                <button disabled={blocked} onClick={() => run(copyGuest)}>
                   Copy guest progress
                 </button>
                 <button
@@ -319,16 +448,36 @@ export function AccountPanel({
           <p>
             Sync sends saved study activity, quiz answers and exam history to
             your private account. Written reflections and corrections stay
-            local. Sync before switching devices and again before studying on
-            the other device.
+            local. Wait for sync to finish before switching devices.
+          </p>
+          <label className="guess">
+            <input
+              type="checkbox"
+              checked={sync.auto}
+              disabled={blocked}
+              onChange={(e) => sync.toggle(e.target.checked)}
+            />{" "}
+            Sync automatically on this device
+          </label>
+          <p>
+            Sync when you open or return to the app, save changes or reconnect.
+            Use one device at a time.
           </p>
           <button
             className="primary"
             disabled={blocked || account.offline}
-            onClick={() => run(() => transfer(false))}
+            onClick={() => run(sync.now)}
           >
             Sync now
           </button>
+          {sync.message && <p role="status">{sync.message}</p>}
+          {account.pushKey && (
+            <Reminders
+              session={session}
+              publicKey={account.pushKey}
+              disabled={blocked || !!account.offline}
+            />
+          )}
           <p>
             Signing out keeps a local copy for this profile on this device.
             Export a backup before deleting.
@@ -358,6 +507,158 @@ export function AccountPanel({
       {(working || message) && (
         <p role="status">{working ? "Working…" : message}</p>
       )}
+    </section>
+  );
+}
+
+type Schedule = { device: string; hour: number; zone: string; snooze: number };
+function Reminders({
+  session,
+  publicKey,
+  disabled,
+}: {
+  session: Session;
+  publicKey: string;
+  disabled: boolean;
+}) {
+  const [row, setRow] = useState<Schedule | null>();
+  const [hour, setHour] = useState(18);
+  const [message, say] = useState("");
+  const [busy, setBusy] = useState(false);
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const supported =
+    "PushManager" in window &&
+    "Notification" in window &&
+    "serviceWorker" in navigator;
+  const marker = "lhr-reminder-" + session.learner;
+  useEffect(() => {
+    if (disabled) return;
+    let cancelled = false;
+    api<{ row: Schedule | null }>("reminders", "GET", undefined, session)
+      .then(({ row }) => {
+        if (!cancelled) {
+          setRow(row);
+          if (row) setHour(row.hour);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) say("Reconnect to check your reminder.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [session.learner, disabled]);
+  async function update(action: "enable" | "off" | "snooze") {
+    setBusy(true);
+    say("");
+    try {
+      if (action === "off") {
+        await api("reminders", "DELETE", {}, session);
+        setRow(null);
+        if (supported && localStorage.getItem(marker) === row?.device) {
+          const sub = await (
+            await navigator.serviceWorker.getRegistration()
+          )?.pushManager.getSubscription();
+          await sub?.unsubscribe();
+        }
+        localStorage.removeItem(marker);
+        say("Reminders turned off.");
+      } else if (action === "snooze") {
+        await api("reminders", "POST", { snooze: true }, session);
+        setRow(row ? { ...row, snooze: Date.now() + 86400000 } : null);
+      } else {
+        if (
+          Notification.permission === "denied" ||
+          (await Notification.requestPermission()) !== "granted"
+        ) {
+          say("Notifications are off. You can still study from Today.");
+          return;
+        }
+        const manager = (await navigator.serviceWorker.ready).pushManager;
+        const subscription = await manager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: publicKey,
+        });
+        const { device } = await api<{ device: string }>(
+          "reminders",
+          "POST",
+          { subscription, hour, zone },
+          session,
+        );
+        localStorage.setItem(marker, device);
+        setRow({ device, hour, zone, snooze: 0 });
+        say("Test notification sent. Check this device.");
+      }
+    } catch {
+      say(
+        "Could not finish. Check notification permissions and your connection.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  const time = (h: number) => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
+  return (
+    <section className="reminders">
+      <h3>Study reminders</h3>
+      {row && (
+        <>
+          <p>
+            Daily at {time(row.hour)} ({row.zone}).{" "}
+            {row.snooze > Date.now()
+              ? "Paused until " + new Date(row.snooze).toLocaleString() + "."
+              : ""}
+          </p>
+          <div className="row">
+            <button
+              disabled={busy || disabled}
+              onClick={() => update("snooze")}
+            >
+              Pause for 24 hours
+            </button>
+            <button disabled={busy || disabled} onClick={() => update("off")}>
+              Turn off reminders
+            </button>
+          </div>
+        </>
+      )}
+      {supported ? (
+        <>
+          <p>
+            One device at a time. We’ll send a test first and skip days with
+            synced activity. Reminders continue after sign-out until you turn
+            them off.
+          </p>
+          <div className="row">
+            <label>
+              Daily at{" "}
+              <select
+                value={hour}
+                onChange={(e) => setHour(Number(e.target.value))}
+              >
+                {Array.from({ length: 13 }, (_, i) => (
+                  <option key={i} value={i + 8}>
+                    {time(i + 8)}
+                  </option>
+                ))}
+              </select>{" "}
+              ({zone})
+            </label>
+            <button
+              disabled={busy || disabled || row === undefined}
+              onClick={() => update("enable")}
+            >
+              {row ? "Replace reminder on this device" : "Enable and send test"}
+            </button>
+          </div>
+        </>
+      ) : (
+        <p>
+          On iPhone or iPad, add this app to your Home Screen and open it there.
+          You can always return to Today for your lesson.
+        </p>
+      )}
+      {message && <p role="status">{message}</p>}
     </section>
   );
 }

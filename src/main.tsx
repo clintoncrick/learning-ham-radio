@@ -1,5 +1,5 @@
 import { Lab } from "./Lab";
-import { AccountPanel, useAccount, type Account } from "./Account";
+import { AccountPanel, useSync, useAccount, type Account } from "./Account";
 import { Alternatives } from "./Alternatives";
 import { examples } from "./content/examples";
 import { Figure } from "./Figure";
@@ -115,6 +115,22 @@ function Study({ account }: { account: Account }) {
   // because the learner spent ten seconds finding the Sync button.
   const activeStudy = useRef(!account.session);
   const [refresh, requestRefresh] = useState(0);
+  const sync = useSync(
+    account,
+    storage,
+    loaded && !busy && !saving && !error,
+    () => requestRefresh((n) => n + 1),
+  );
+  useEffect(() => {
+    function today(e: MessageEvent) {
+      if (e.data === "today") {
+        open("Today");
+        window.scrollTo(0, 0);
+      }
+    }
+    navigator.serviceWorker?.addEventListener("message", today);
+    return () => navigator.serviceWorker?.removeEventListener("message", today);
+  }, []);
   const refreshed = useRef(-1);
   useEffect(() => observeProgress(() => requestRefresh((n) => n + 1)), []);
   useEffect(() => {
@@ -128,7 +144,13 @@ function Study({ account }: { account: Account }) {
         const latest = events.at(-1)?.id ?? null;
         if (loaded && latest === expected) return;
         const restored = restore({ version: 1, events });
-        if (!loaded && account.session && !events.length) open("Progress");
+        if (
+          !loaded &&
+          account.session &&
+          !events.length &&
+          location.hash !== "#today"
+        )
+          open("Progress");
         if (loaded && restored.active !== state.current.active) toggle(false);
         tail.current = latest;
         set((state.current = restored));
@@ -181,6 +203,7 @@ function Study({ account }: { account: Account }) {
     const expected = tail.current;
     tail.current = e.id;
     write([e], expected)
+      .then(sync.changed)
       .catch((err) => {
         if (err instanceof StaleProgress) {
           notify(
@@ -617,6 +640,7 @@ function Study({ account }: { account: Account }) {
         <h2>Your progress</h2>
         {account.enabled && (
           <AccountPanel
+            sync={sync}
             account={account}
             storage={storage}
             disabled={busy || !!saving}
@@ -734,6 +758,7 @@ function Study({ account }: { account: Account }) {
                 lock(true);
                 try {
                   const restored = await importFile(file, tail.current);
+                  sync.changed();
                   tail.current = restored.tail;
                   set((state.current = restored.state));
                   notify("Progress restored.");
@@ -753,12 +778,19 @@ function Study({ account }: { account: Account }) {
     <>
       <header>
         <div className="bar">
-          <strong className="brand">
+          <button
+            className="brand"
+            aria-label="Learning Ham Radio home"
+            onClick={() => {
+              open("Today");
+              window.scrollTo(0, 0);
+            }}
+          >
             <i>
               <Radio size={25} />
             </i>
             Learning Ham Radio
-          </strong>
+          </button>
           <nav aria-label="Main">
             {tabs.map(({ name, Icon }) => (
               <button
@@ -779,10 +811,21 @@ function Study({ account }: { account: Account }) {
               </button>
             ))}
           </nav>
-          <span className="guest">
+          <button
+            className="guest"
+            onClick={() => {
+              if (tab === "Progress") {
+                card.current?.focus();
+                card.current?.scrollIntoView({ block: "start" });
+              } else {
+                open("Progress");
+                focus();
+              }
+            }}
+          >
             <UserRound size={17} />
             {account.session ? "Account" : "Guest"}
-          </span>
+          </button>
         </div>
       </header>
       <main>
@@ -936,6 +979,17 @@ function Study({ account }: { account: Account }) {
                   ? "Saving…"
                   : "Saved on this device"}
               {cached ? " · Ready offline" : ""}
+              {sync.auto && (
+                <span>
+                  {sync.running
+                    ? "Syncing…"
+                    : account.offline
+                      ? "Sync pending"
+                      : sync.message.startsWith("Sync finished")
+                        ? "Synced"
+                        : sync.message || "Automatic sync"}
+                </span>
+              )}
               <span>v{version}</span>
             </footer>
           </>

@@ -1,5 +1,9 @@
+import { schedule } from "./reminders";
 import { accounts, type Env } from "./accounts";
 export default {
+  async scheduled(_event: unknown, env: Env) {
+    await schedule(env);
+  },
   fetch(request: Request, env: Env = {}) {
     if (
       new URL(request.url).pathname === "/api/health" &&
@@ -10,7 +14,7 @@ export default {
         mode: env.DB && env.GOOGLE_CLIENT_ID ? "accounts" : "guest",
       });
     if (
-      /^\/api\/(session|auth\/challenge|auth\/google|logout|account|sync)$/.test(
+      /^\/api\/(session|auth\/challenge|auth\/google|logout|account|sync|reminders)$/.test(
         new URL(request.url).pathname,
       )
     )

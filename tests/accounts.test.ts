@@ -1,3 +1,4 @@
+import { allowed, schedule, localTime } from "../worker/reminders";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
@@ -49,6 +50,7 @@ test("signed Google credentials bind issuer, client, nonce and expiry", async ()
 function database() {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec(readFileSync("migrations/0001_accounts.sql", "utf8"));
+  sqlite.exec(readFileSync("migrations/0002_reminders.sql", "utf8"));
   const db = {
     prepare(sql: string) {
       const stmt = sqlite.prepare(sql);
@@ -203,4 +205,60 @@ test("a lost acknowledgement and stale device preserve progress, while diverging
     HistoryConflict,
   );
   assert.equal(cloud.length, 35);
+});
+
+test("private daily reminders use local time, deduplicate deliveries and retire expired subscriptions", async () => {
+  const { sqlite, DB } = database();
+  const env = {
+    DB,
+    VAPID_PRIVATE_KEY: "test",
+    VAPID_PUBLIC_KEY: "test",
+    VAPID_SUBJECT: "test",
+  };
+  const zone = "America/New_York";
+  const sub = {
+    endpoint: "https://fcm.googleapis.com/fcm/send/test",
+    expirationTime: null,
+    keys: { p256dh: "a".repeat(87), auth: "b".repeat(22) },
+  };
+  assert.equal(allowed(sub), true);
+  for (const endpoint of [
+    "http://fcm.googleapis.com/fcm/send/x",
+    "https://fcm.googleapis.com.example.org/fcm/send/x",
+    "https://localhost/",
+  ])
+    assert.equal(allowed({ ...sub, endpoint }), false);
+  sqlite.exec("INSERT INTO learners VALUES ('pilot','subject')");
+  sqlite
+    .prepare(
+      "INSERT INTO reminders(learner,device,subscription,zone,hour) VALUES (?,?,?,?,?)",
+    )
+    .run("pilot", "phone", JSON.stringify(sub), zone, 9);
+  const now = Date.parse("2026-03-08T13:00:00Z");
+  assert.equal(localTime(zone, now).hour, 9);
+  assert.equal(localTime(zone, Date.parse("2026-11-01T14:00:00Z")).hour, 9);
+  let sent = 0;
+  const deliver = async () => {
+    sent++;
+    return 201;
+  };
+  await schedule(env, now - 3600000, deliver);
+  assert.equal(sent, 0);
+  await Promise.all([schedule(env, now, deliver), schedule(env, now, deliver)]);
+  assert.equal(sent, 1);
+  sqlite.prepare("UPDATE reminders SET snooze=?").run(now + 86400000 + 3600000);
+  await schedule(env, now + 86400000, deliver);
+  assert.equal(sent, 1);
+  const later = now + 2 * 86400000;
+  sqlite
+    .prepare("INSERT INTO progress_events VALUES('pilot',0,'first',?)")
+    .run(JSON.stringify({ at: new Date(later).toISOString() }));
+  await schedule(env, later, deliver);
+  assert.equal(sent, 1);
+  await schedule(env, later + 86400000, async () => 503);
+  await schedule(env, later + 86400000 + 300000, async () => 410);
+  assert.equal(
+    sqlite.prepare("SELECT count(*) AS n FROM reminders").get()?.n,
+    0,
+  );
 });

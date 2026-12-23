@@ -49,3 +49,30 @@ self.addEventListener("fetch", (event) => {
     })(),
   );
 });
+
+self.addEventListener("push", (event) => {
+  const tag = event.data?.json()?.tag;
+  event.waitUntil(
+    self.registration.showNotification("Learning Ham Radio", {
+      body:
+        tag === "test"
+          ? "Study reminders are on."
+          : "Ready for a radio lesson?",
+      tag: "lhr-" + tag,
+    }),
+  );
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    (async () => {
+      const clients = await self.clients.matchAll({ type: "window" });
+      const app = clients.find((c) => new URL(c.url).pathname === "/");
+      if (app) {
+        app.postMessage("today");
+        return app.focus();
+      }
+      return self.clients.openWindow("/#today");
+    })(),
+  );
+});

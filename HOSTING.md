@@ -42,6 +42,6 @@ Keep preview builds off. Disable builds between releases because dependency inst
 4. Choose Progress → Restore JSON and select the file. Restore replaces the destination history. Export any existing work there first. Check Today, then close and reopen in airplane mode.
 5. For guest study, repeat the transfer in reverse when switching back. Two devices with separate edits cannot merge backups automatically.
 
-For optional [Google account sync](docs/ACCOUNTS-AND-REMINDERS.md#using-v08-with-a-configured-worker) on v0.8, export a backup first. Sync before changing devices and again before studying on the next device. Written responses stay local.
+For optional [Google account sync](docs/ACCOUNTS-AND-REMINDERS.md#using-v09-with-a-configured-worker) on v0.9, export a backup first. Enable automatic sync on each device or select **Sync now** manually. Wait for sync to finish before switching devices and before studying on the next one. Written responses stay local.
 
 An Access policy controls network requests. Downloaded lessons and guest data can remain accessible offline on the device after sign-out. Use a private device. Export before clearing site data or uninstalling.

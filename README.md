@@ -1,10 +1,12 @@
 # Learning Ham Radio
 
-**Learn. Listen. Transmit.** An independent, receive-only introduction to US Technician study. The v0.8 course has 47 lessons and three reviews across ten weeks. Aim for five 15-minute sessions per week and pause whenever you need to. Local study requires no account, radio or keys.
+**Learn. Listen. Transmit.** An independent, receive-only introduction to US Technician study. The v0.9 course has 47 lessons and three reviews across ten weeks. Aim for five 15-minute sessions per week and pause whenever you need to. Local study requires no account, radio or keys.
 
 ## Quick start
 
 On your phone, open the [private pilot](https://learning-ham-radio.clint-crick.workers.dev/), sign in with the authorized Cloudflare account and wait for **Ready offline**. See [installation, progress transfer and releases](HOSTING.md). Check the footer for the installed version. A push to this repository does not automatically update the hosted pilot.
+
+The app name returns to **Today**. **Guest** or **Account** opens the profile section of Progress. On a configured Worker, sign in and opt into [automatic sync or daily reminders](docs/ACCOUNTS-AND-REMINDERS.md#using-v09-with-a-configured-worker) separately.
 
 Use Node 24.24.0 and npm 10 or 11. From a clean checkout run
 
@@ -28,7 +30,7 @@ Tabs in the same browser profile at the same address follow saved progress. If t
 
 During Learn, open **Try another example** and predict the result before tapping **Show reasoning**. Each session has one optional text exercise outside the narrated lesson. These do not affect your score. Sessions 16 and 50 also explain each incorrect choice after checking. This feedback appears in bank practice and submitted exams too.
 
-Open **Progress → Progress by week** to compare completions, distinct lesson questions tried, items to review and approximate study time. Guest results stay in the current browser. A configured Worker can offer [Google sign-in and manual sync](docs/ACCOUNTS-AND-REMINDERS.md). The Vite preview is guest-only.
+Open **Progress → Progress by week** to compare completions, distinct lesson questions tried, items to review and approximate study time. Guest results stay in the current browser. A configured Worker can offer [Google sign-in, manual or automatic sync and daily reminders](docs/ACCOUNTS-AND-REMINDERS.md). The Vite preview is guest-only.
 
 Open **Lab → Repeater** to work through three fictional listings. Compare the caller’s input frequency and access tone with the listener’s output. **Lab → Net check-in** is a four-turn text rehearsal. It uses no microphone, live radio or personal call sign.
 

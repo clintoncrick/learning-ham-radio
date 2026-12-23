@@ -1,3 +1,4 @@
+import { pushKey, reminderRequest } from "./reminders";
 import type { D1Database } from "@cloudflare/workers-types";
 import { verifyGoogle } from "./google";
 import { portable } from "../src/domain/sync";
@@ -85,7 +86,13 @@ function valid(e: StudyEvent) {
   }
 }
 
-export type Env = { DB?: D1Database; GOOGLE_CLIENT_ID?: string };
+export type Env = {
+  DB?: D1Database;
+  VAPID_PUBLIC_KEY?: string;
+  VAPID_PRIVATE_KEY?: string;
+  VAPID_SUBJECT?: string;
+  GOOGLE_CLIENT_ID?: string;
+};
 type Session = { learner: string; email: string; expires: number };
 const sessionName = "__Host-lhr-session",
   challengeName = "__Host-lhr-login";
@@ -171,7 +178,11 @@ export async function accounts(
     .bind(sessionKey, now)
     .first<Session>();
   if (get && pathname === "/api/session")
-    return reply({ enabled: true, session });
+    return reply({
+      enabled: true,
+      session,
+      pushKey: session ? pushKey(env) : undefined,
+    });
   if (post && pathname === "/api/auth/challenge" && !session) {
     const nonce = crypto.randomUUID();
     await db.batch([
@@ -237,6 +248,17 @@ export async function accounts(
         .run();
     else await db.prepare("DELETE FROM learners WHERE id=?").bind(owner).run();
     return reply({ ok: true }, 200, [cookie(sessionName, "", 0)]);
+  }
+  if (pathname === "/api/reminders") {
+    const value = await reminderRequest(
+      db,
+      env,
+      owner,
+      request.method,
+      post ? await body(request) : {},
+      now,
+    );
+    return value ? reply(value) : deny(400);
   }
   if (pathname !== "/api/sync") return deny(404);
   const offset = Number(searchParams.get("offset"));

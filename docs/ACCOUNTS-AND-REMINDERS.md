@@ -2,16 +2,26 @@
 
 Implementation status and roadmap · December 22, 2026 · LHR-06 and LHR-07
 
-Cloudflare Access protects the private pilot. Guest study and [private transfer](../HOSTING.md#transfer-your-place) remain available. The v0.8 Worker configuration binds `DB` to `learning-ham-radio-prod` and uses the public web client ID from the Learning Ham Radio Google Cloud project. OAuth is in testing. The authorized JavaScript origins are `https://learning-ham-radio.clint-crick.workers.dev` and `http://localhost:8789`. No client secret is needed. Push reminders remain off.
+Cloudflare Access protects the private pilot. Guest study and [private transfer](../HOSTING.md#transfer-your-place) remain available. The v0.9 Worker configuration binds `DB` to `learning-ham-radio-prod` and uses the public web client ID from the Learning Ham Radio Google Cloud project. OAuth is in testing. The authorized JavaScript origins are `https://learning-ham-radio.clint-crick.workers.dev` and `http://localhost:8789`. No client secret is needed. Push reminders require separate provisioning and device consent.
 
 The initial production schema was applied through the D1 console and recorded as `0001_accounts.sql` in `d1_migrations`. Use a separate database and OAuth client for independent deployments.
 
-## Using v0.8 with a configured Worker
+## Using v0.9 with a configured Worker
 
 1. Export a backup on the original device. In Progress choose **Connect Google** and use the Google button. Verify the account shown. A new empty profile opens on Progress. Choose **Copy guest progress** once on the original device, or **Keep separate**. Copying preserves the original guest history and includes notes locally.
 2. Select **Sync now**. This explicitly uploads study activity, lesson and exam answers, listening positions and timing to the account. Reflection and correction text stays on the device. A successful sync does not enable background uploads.
 3. On the second device sign into the same account, keep unrelated guest data separate and use **Sync now** before studying. Then open Today. Sync when finished on each device and again before resuming on another. Offline study works with a previously opened local profile while its cached session is unexpired. Sign-out and deletion require a connection.
 4. If the logs share a common beginning, the longer one supplies the missing events. An interrupted transfer can be retried safely. If both branches have new edits, sync stops. Export both histories before making further changes. There is no automatic conflict resolution yet. Restoring JSON replaces only the selected local profile and cannot overwrite a different server history.
+
+### Automatic sync
+
+Enable **Sync automatically on this device** in each signed-in browser. The preference is local to that account and browser. The open app compares journals on load, focus, visibility changes and reconnect, and shortly after a local save. Wait for **Synced** before switching devices. An offline or interrupted transfer stays in the local journal for the next attempt. **Sync now** works independently. A divergent history pauses automatic transfers. Export both copies before resolving conflicts. After turning sync off, an in-flight transfer may still finish.
+
+### Daily reminder pilot
+
+Apply migration `0002_reminders.sql` before enabling delivery. Use a dedicated VAPID P-256 key pair per environment. Configure `VAPID_PRIVATE_KEY` (base64url private scalar), `VAPID_PUBLIC_KEY` (base64url uncompressed public key) and `VAPID_SUBJECT` (contact URL or mailto URI) through Worker secrets. Never commit key files. Without these settings the reminder controls stay hidden and the scheduler exits immediately.
+
+The five-minute Cron Trigger checks the first 15 minutes of the chosen hour, 8 AM through 8 PM in the saved time zone. Pick a new time after travel to update the zone. One device per account receives the reminder. Enable it only on the intended phone, then check for a test notification. The push service must accept the test before a replacement takes effect. Today's synced activity suppresses the reminder. An unsynced lesson may still trigger one. Pause for 24 hours or turn reminders off from any signed-in device. Signing out leaves the schedule intact. Account deletion removes it. Deleting the private key disables delivery for the entire deployment.
 
 ## Local setup and verification
 
@@ -40,11 +50,11 @@ npx wrangler@4 dev --local --config .local/accounts.jsonc --ip 127.0.0.1 --port 
 
 Register the exact local browser origin, including the port, as an authorized JavaScript origin for the test web client. Use localhost in the browser. The Google callback sends an ID token to the same-origin Worker. Do not paste an OAuth client secret into this file. Check `/api/session` for enabled status and `/api/health` for accounts mode. These indicate configuration only. Verify real sign-in with a test identity before trusting any data to the hosted pilot.
 
-Production requires an owner-managed Google web client for the HTTPS pilot origin, a separate D1 database and [versioned migrations](https://developers.cloudflare.com/d1/reference/migrations/). Bind that database as `DB` and configure `GOOGLE_CLIENT_ID` for the production Worker. Retain both bindings in its deployment configuration. Follow the [gated release procedure](../HOSTING.md#private-pilot-releases) and verify Access on the new API routes. Do not enable push during this release.
+Production requires an owner-managed Google web client for the HTTPS pilot origin, a separate D1 database and [versioned migrations](https://developers.cloudflare.com/d1/reference/migrations/). Bind that database as `DB` and configure `GOOGLE_CLIENT_ID` for the production Worker. Retain both bindings in its deployment configuration. Follow the [gated release procedure](../HOSTING.md#private-pilot-releases) and verify Access on the new API routes. Verify one device before expanding reminder delivery.
 
 ## Remaining work
 
-The following is the broader design. Version 0.8 uses a seven-day session, an explicit per-device transfer, 32-event transactional writes and 128-event read pages. It reads the full journal to compare histories. The legacy guest enrollment tag remains in replay data. Session ownership controls the D1 partition. Incremental cursors, merging divergent branches, automatic retry, remote device management and push reminders remain future work.
+The broader design below includes future work. Version 0.9 retains seven-day sessions, 32-event writes and 128-event reads. It checks the full history on first sync and reuses the confirmed prefix in memory. Persistent cursors, merging divergent branches, multiple reminder devices, net reminders and course-completion suppression remain future work.
 
 ## What the learner will see
 

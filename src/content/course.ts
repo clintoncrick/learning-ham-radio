@@ -1,5 +1,12 @@
 import { units as earlyUnits } from "./units";
 import { week3 } from "./week3";
+import { week4 } from "./week4";
+import { week5 } from "./week5";
+import { week6 } from "./week6";
+import { week7 } from "./week7";
+import { week8 } from "./week8";
+import { week9 } from "./week9";
+import { week10 } from "./week10";
 import pool from "./e2-2026.json" with { type: "json" };
 const units = [
   ...earlyUnits.map((unit) => ({
@@ -12,11 +19,37 @@ const units = [
     ],
   })),
   ...week3,
+  ...[
+    ...week4,
+    ...week5,
+    ...week6,
+    ...week7,
+    ...week8,
+    ...week9,
+    ...week10,
+  ].map((unit) => ({
+    ...unit,
+    diagrams: "diagrams" in unit ? (unit.diagrams ?? []) : [],
+    paper: true,
+    observations: [
+      "I traced the example",
+      "I tried it on paper",
+      "I found something different",
+      "I want to revisit this",
+    ],
+  })),
 ];
 export const weekTitles = [
   "Listening basics",
   "Signals and stations",
   "Repeaters and nets",
+  "Licensing and station control",
+  "Band limits and electrical units",
+  "Circuits and power",
+  "Components and schematics",
+  "Antennas and feed lines",
+  "Troubleshooting and operating",
+  "Networks and station safety",
 ];
 export const pools = [pool];
 export const course = {
@@ -25,6 +58,8 @@ export const course = {
   lessons: ["silent-radio", ...units.map((u) => u.id)],
 };
 const first = {
+  diagrams: [] as string[],
+  paper: false,
   answer: 1,
   takeaway: "Try lowering the squelch.",
   choices: [] as string[],

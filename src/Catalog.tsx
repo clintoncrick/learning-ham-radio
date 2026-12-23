@@ -1,4 +1,5 @@
 import { ChevronRight, Check } from "lucide-react";
+import { useState } from "react";
 import { lessons, weekTitles } from "./content/course";
 import { progress, type CourseState } from "./domain/study";
 const files = import.meta.glob("./content/*.md", {
@@ -40,6 +41,7 @@ export function Catalog({
   choose: (id: string) => void;
 }) {
   const { done } = summary(course);
+  const [week, setWeek] = useState(0);
   return (
     <>
       <small>US Technician · {weekTitles.length} weeks</small>
@@ -51,7 +53,19 @@ export function Catalog({
         value={done}
         aria-label="Lessons complete"
       />
+      <label>
+        Study week
+        <select value={week} onChange={(e) => setWeek(Number(e.target.value))}>
+          <option value={0}>All weeks</option>
+          {weekTitles.map((title, i) => (
+            <option key={title} value={i + 1}>
+              {i + 1} · {title}
+            </option>
+          ))}
+        </select>
+      </label>
       {lessons.map((l, i) => {
+        if (week && Math.floor(i / 5) + 1 !== week) return null;
         const s = course.records[l.id],
           detail = progress(s);
         return (

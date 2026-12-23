@@ -1,4 +1,5 @@
 import { Lab } from "./Lab";
+import { Figure } from "./Figure";
 import { Bank } from "./Bank";
 import { Exam } from "./Exam";
 import { version } from "../package.json";
@@ -73,6 +74,9 @@ function App() {
     queue = reviewQueue(course),
     inRound = course.round.length > 0;
   const first = lesson === lessons[0];
+  const lessonFigures = lesson.diagrams.map((name) => (
+    <Figure key={name} name={name} />
+  ));
   const [loaded, load] = useState(false),
     [error, fail] = useState(""),
     [notice, notify] = useState("");
@@ -266,6 +270,7 @@ function App() {
           · {q.id}
         </small>
         <h2>{q.prompt}</h2>
+        <Figure name={q.figure} />
         {options(
           q.options,
           s.choice ? letters.indexOf(s.choice) : -1,
@@ -334,6 +339,7 @@ function App() {
     return (
       <>
         <h2>Choose one experiment</h2>
+        {lessonFigures}
         <div className="row">
           <button
             aria-pressed={s.activity === "phone"}
@@ -347,7 +353,11 @@ function App() {
             onClick={() => edit({ activity: "radio" })}
           >
             <RadioTower />
-            {first ? "Two radios" : "With a radio"}
+            {first
+              ? "Two radios"
+              : lesson.paper
+                ? "Radio or paper"
+                : "With a radio"}
           </button>
         </div>
         {s.activity === "radio" && (
@@ -445,6 +455,7 @@ function App() {
                 {a.guess ? " · Guessed" : ""}
               </summary>
               <p>{item.prompt}</p>
+              <Figure name={item.figure} />
               <p>
                 Your answer was {a.choice}.{" "}
                 {item.options[letters.indexOf(a.choice)]}
@@ -500,6 +511,7 @@ function App() {
             </small>
             <h2>{lesson.takeaway}</h2>
             <p>{learn}</p>
+            {lessonFigures}
             {first && (
               <>
                 <div className="note">{check}</div>

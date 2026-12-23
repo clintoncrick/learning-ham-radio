@@ -35,4 +35,12 @@ Review these milestones in the current app. You can jump to any lesson under Lea
 - [ ] Open Lab → Net check-in. Try checking in too early, then follow the invitation through the phonetic spelling exercise. Return to Today and check that your course step is unchanged.
 - [ ] Open the same preview in two tabs. Make a prediction in one tab and confirm the other picks up your choice. Continue in the second tab.
 
+## v0.6 · Ten-week course
+
+- [ ] Check for v0.6.0 in the footer. In Learn, select Week 4 and open session 20. Rehearse the input, output and check-in. Leave both Finish fields blank and complete the session.
+- [ ] Try 21 and 26. Compare the occupied bandwidth and Ohm’s law results with your own calculations.
+- [ ] With Ready offline showing, go offline. Try sessions 33 and 34. Compare labels in all three diagrams with the quiz explanations. Use the paper option in 35.
+- [ ] In 40, diagnose the rainy-day problem. In 43, predict which way the frequency moves. In 49, calculate the average power. Use paper only for safety exercises.
+- [ ] Start session 50, close the app and reopen it. Finish the review, then choose See course. Check that earlier unfinished lessons remain available.
+
 Use a separate profile for restore tests. A real phone installation, listening quality and hands-on radio observations still need human review.

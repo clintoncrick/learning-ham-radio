@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { lessons, course } from "../src/content/course";
+import { lessons, course, weekTitles } from "../src/content/course";
 import {
   selectPool,
   pool,
@@ -62,12 +62,34 @@ test("all lesson references resolve and each has a teaching explanation", () => 
     lessons.map((l) => l.id),
   );
   assert.equal(new Set(questions.map((q) => q.id)).size, questions.length);
+  assert.deepEqual(
+    questions.map((q) => q.id).sort(),
+    pool.items.map((q) => q.id).sort(),
+  );
+  assert.equal(weekTitles.length, 10);
+  assert.equal(lessons.length, 50);
+  assert.deepEqual(
+    lessons.filter((l) => l.id.startsWith("review-")).map((l) => l.number),
+    ["20", "40", "50"],
+  );
   assert.equal(new Set(course.lessons).size, lessons.length);
   for (const l of lessons) {
+    assert.equal(l.number, String(lessons.indexOf(l) + 1).padStart(2, "0"));
+    assert.ok(
+      readFileSync(
+        "public/lesson" + (l.number === "01" ? "" : "-" + l.number) + ".mp3",
+      ).length > 10000,
+    );
     assert.ok(l.predictions[l.answer]);
     if (l.number !== "01") assert.ok(l.choices[l.solution]);
     assert.equal(l.observations.length, 4);
     const source = readFileSync("src/content/" + l.number + ".md", "utf8");
+    if (l.paper)
+      assert.deepEqual(
+        source.match(/T\d[A-Z]\d\d/g),
+        l.checks.map((q) => q.id),
+      );
+    for (const figure of l.diagrams) assert.ok(figure in pool.figures);
     assert.deepEqual(
       [...source.matchAll(/^## (.+)$/gm)].map((m) => m[1]),
       [
@@ -88,6 +110,22 @@ test("all lesson references resolve and each has a teaching explanation", () => 
   console.log(
     "Technician coverage: " + questions.length + "/" + pool.items.length,
   );
+});
+test("a version 1 week-three backup resumes without advancing into week four", () => {
+  const events = [
+    event({ type: "open" }, "net-check-in"),
+    event(
+      { type: "edit", patch: { prediction: 1, seconds: 27 } },
+      "net-check-in",
+    ),
+    event({ type: "next" }, "net-check-in"),
+  ];
+  const state = restore({ version: 1, events });
+  assert.equal(state.active, "net-check-in");
+  assert.equal(state.records[state.active].step, 1);
+  assert.equal(state.records[state.active].seconds, 27);
+  assert.equal(state.records["service-purpose"].prediction, -1);
+  assert.equal(state.records["review-field"].complete, false);
 });
 test("restore rejects duplicate events, stale revisions and premature progression", () => {
   const edit = event({ type: "edit", patch: { seconds: 50 } });

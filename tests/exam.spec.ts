@@ -51,7 +51,6 @@ test("complete a fresh exam offline without advancing a lesson", async ({
   ).toHaveCount(35);
   await expect(page.locator("footer")).toContainText("Saved");
   await page.reload();
-  await expect(page.getByText("Make a prediction")).toBeVisible();
-  await click("Exam");
+  await expect(page).toHaveURL(/#\/exam$/);
   await expect(page.getByText("35 / 35 · Passed")).toBeVisible();
 });

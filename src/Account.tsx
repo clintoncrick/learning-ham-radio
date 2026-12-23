@@ -70,11 +70,20 @@ export function useAccount() {
   const [account, set] = useState<Account>();
   useEffect(() => {
     let generation = 0;
+    let currentLearner: string | undefined;
     async function check() {
       const ticket = ++generation;
       try {
         const value = await api<Account>("session");
         if (ticket !== generation) return;
+        // A different account in another tab must not inherit the old view.
+        if (currentLearner && currentLearner !== value.session?.learner)
+          history.replaceState(
+            null,
+            "",
+            value.session ? "#/progress" : "#/today",
+          );
+        currentLearner = value.session?.learner;
         remember(value.session);
         set(value);
       } catch {
@@ -392,6 +401,7 @@ export function AccountPanel({
         "Account removed online. This browser could not clear the local copy. Back up your guest data before clearing site storage.",
       );
     } finally {
+      history.replaceState(null, "", "#/today");
       location.reload();
     }
   }
@@ -511,6 +521,19 @@ export function AccountPanel({
   );
 }
 
+async function notificationStep<T>(promise: Promise<T>) {
+  let timer: number | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = window.setTimeout(() => reject(new Error("timeout")), 20000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 type Schedule = { device: string; hour: number; zone: string; snooze: number };
 function Reminders({
   session,
@@ -569,16 +592,20 @@ function Reminders({
       } else {
         if (
           Notification.permission === "denied" ||
-          (await Notification.requestPermission()) !== "granted"
+          (await notificationStep(Notification.requestPermission())) !==
+            "granted"
         ) {
           say("Notifications are off. You can still study from Today.");
           return;
         }
-        const manager = (await navigator.serviceWorker.ready).pushManager;
-        const subscription = await manager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: publicKey,
-        });
+        const manager = (await notificationStep(navigator.serviceWorker.ready))
+          .pushManager;
+        const subscription = await notificationStep(
+          manager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: publicKey,
+          }),
+        );
         const { device } = await api<{ device: string }>(
           "reminders",
           "POST",
@@ -591,7 +618,7 @@ function Reminders({
       }
     } catch {
       say(
-        "Could not finish. Check notification permissions and your connection.",
+        "Could not confirm the reminder. Allow notifications in your browser and retry, or open the app on your phone.",
       );
     } finally {
       setBusy(false);

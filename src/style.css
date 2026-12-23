@@ -861,3 +861,27 @@ footer {
 .reminders h3 {
   margin: 0;
 }
+
+.share {
+  color: var(--teal);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 0;
+  letter-spacing: normal;
+  text-transform: none;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.share:hover {
+  color: #103b3c;
+}
+small:has(.share) {
+  flex-wrap: wrap;
+}
+
+small .share span {
+  color: inherit;
+}

@@ -1,3 +1,4 @@
+import { ShareLink } from "./routes";
 import { useState } from "react";
 import { Figure } from "./Figure";
 import { Alternatives } from "./Alternatives";
@@ -5,10 +6,14 @@ import { bank } from "./domain/exam";
 import { letters, pool, questions } from "./domain/study";
 import { pendingDrills, type DrillAction, type Drills } from "./domain/drill";
 export function Bank({
+  question,
+  fresh,
   drills,
   dispatch,
   back,
 }: {
+  question?: string;
+  fresh: boolean;
   drills: Drills;
   dispatch: (action: DrillAction) => void;
   back: () => void;
@@ -17,7 +22,13 @@ export function Bank({
     [query, search] = useState(""),
     [review, toggle] = useState(false),
     [limit, show] = useState(12);
-  const { draft: d, feedback, history } = drills;
+  const { history } = drills;
+  const d = question
+    ? fresh
+      ? { question, choice: "", guess: false }
+      : drills.draft
+    : null;
+  const feedback = !fresh && drills.feedback;
   const pending = pendingDrills(drills);
   const seen = new Set(history.map((a) => a.question));
   const matches = pool.items.filter(
@@ -34,7 +45,9 @@ export function Bank({
     const next = matches.find((item) => !seen.has(item.id) && item.id !== q.id);
     return (
       <>
-        <small>Independent practice · {q.id}</small>
+        <small>
+          Independent practice · {q.id} <ShareLink kind="question" id={q.id} />
+        </small>
         <h2>{q.prompt}</h2>
         <Figure name={q.figure} />
         <div className="options">

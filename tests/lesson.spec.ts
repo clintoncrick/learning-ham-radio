@@ -143,6 +143,10 @@ for (const mobile of [true, false]) {
       await expect(fresh.getByText("Progress restored.")).toBeVisible();
       await fresh.reload();
       await expect(
+        fresh.getByRole("heading", { name: "Your progress" }),
+      ).toBeVisible();
+      await button(fresh, "Today").click();
+      await expect(
         fresh.getByRole("heading", { name: "Lesson complete" }),
       ).toBeVisible();
       await fresh.locator("summary").first().click();

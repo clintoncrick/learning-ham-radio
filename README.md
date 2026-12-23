@@ -8,6 +8,14 @@ On your phone, open the [private pilot](https://learning-ham-radio.clint-crick.w
 
 The app name returns to **Today**. **Guest** or **Account** opens the profile section of Progress. On a configured Worker, sign in and opt into [automatic sync or daily reminders](docs/ACCOUNTS-AND-REMINDERS.md#using-v09-with-a-configured-worker) separately.
 
+### Sharing a lesson or question
+
+Choose **Copy lesson link** on Today or **Copy question link** beside a question. For example, [lesson 12](https://learning-ham-radio.clint-crick.workers.dev/#/lesson/12) resumes the recipient’s own lesson, while [T4B02](https://learning-ham-radio.clint-crick.workers.dev/#/question/T4B02) opens a fresh practice attempt. Links contain no answers, notes or account information. The pilot still requires Cloudflare Access.
+
+Back, Forward and refresh preserve section navigation, including the question bank. Browser history tracks destinations. Saved lesson steps, exam answers and study activity stay with the profile. Finish an active exam or review before starting independent practice.
+
+### Local development
+
 Use Node 24.24.0 and npm 10 or 11. From a clean checkout run
 
 ```sh

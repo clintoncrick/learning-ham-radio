@@ -62,8 +62,6 @@ test("radio lab and question bank work offline without course activity", async (
   await expect(page.getByText("3 matches")).toBeVisible();
   await expect(page.locator("footer")).toContainText("Saved");
   await page.reload();
-  await expect(page.getByText("Make a prediction")).toBeVisible();
-  await click("Learn");
-  await click("Practice question bank");
+  await expect(page).toHaveURL(/#\/bank$/);
   await expect(page.getByText(/3 of 409 tried/)).toBeVisible();
 });

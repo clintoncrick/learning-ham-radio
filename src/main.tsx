@@ -1,3 +1,4 @@
+import { useRoute, ShareLink } from "./routes";
 import { Lab } from "./Lab";
 import { AccountPanel, useSync, useAccount, type Account } from "./Account";
 import { Alternatives } from "./Alternatives";
@@ -84,7 +85,16 @@ function Study({ account }: { account: Account }) {
   );
   const [course, set] = useState(emptyCourse);
   const state = useRef(emptyCourse);
-  const s = course.records[course.active],
+  const { route, open: navigate } = useRoute();
+  const { tab, bank: bankMode, question } = route;
+  const [attemptRoute, started] = useState<typeof route>();
+  function open(name: string) {
+    navigate(name.toLowerCase());
+  }
+  const s =
+      course.records[
+        course.round.length ? course.active : (route.lesson ?? course.active)
+      ],
     lesson = byId(s.id);
   const { heading, predict, learn, phone, radio, check, finish } = copy(
     lesson.number,
@@ -102,9 +112,13 @@ function Study({ account }: { account: Account }) {
     [error, fail] = useState(""),
     [notice, notify] = useState("");
   const [cached, cache] = useState(false),
-    [tab, open] = useState("Today"),
     [listen, toggle] = useState(false);
-  const [bankMode, viewBank] = useState(false);
+  useEffect(() => {
+    toggle(false);
+  }, [s.id]);
+  useEffect(() => {
+    if (tab === "Exam" || tab === "Lab") toggle(false);
+  }, [tab]);
   const [busy, lock] = useState(false);
   const [updateReady, showUpdate] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
@@ -144,13 +158,8 @@ function Study({ account }: { account: Account }) {
         const latest = events.at(-1)?.id ?? null;
         if (loaded && latest === expected) return;
         const restored = restore({ version: 1, events });
-        if (
-          !loaded &&
-          account.session &&
-          !events.length &&
-          location.hash !== "#today"
-        )
-          open("Progress");
+        if (!loaded && account.session && !events.length && !location.hash)
+          navigate("progress", true);
         if (loaded && restored.active !== state.current.active) toggle(false);
         tail.current = latest;
         set((state.current = restored));
@@ -188,9 +197,12 @@ function Study({ account }: { account: Account }) {
         .then(() => cache(true))
         .catch(() => notify("Offline setup failed. Reload while connected."));
   }, []);
-  function send(action: Parameters<typeof event>[0], id = s.id) {
+  type Action = Parameters<typeof event>[0];
+  function send(action: Action, id = s.id, before?: Action) {
     if (busy || error) return;
-    if (id !== state.current.active && action.type !== "open") return;
+    const switchLesson = id !== state.current.active && action.type !== "open";
+    if (switchLesson && (id !== route.lesson || state.current.round.length))
+      return;
     activeStudy.current = true;
     if (
       action.type !== "edit" ||
@@ -198,11 +210,16 @@ function Study({ account }: { account: Account }) {
     )
       notify("");
     const e = event(action, id);
-    set((state.current = apply(state.current, e)));
+    const batch = [
+      ...(switchLesson ? [event({ type: "open" }, id)] : []),
+      ...(before ? [event(before, id)] : []),
+      e,
+    ];
+    set((state.current = batch.reduce(apply, state.current)));
     save((n) => n + 1);
     const expected = tail.current;
     tail.current = e.id;
-    write([e], expected)
+    write(batch, expected)
       .then(sync.changed)
       .catch((err) => {
         if (err instanceof StaleProgress) {
@@ -228,14 +245,18 @@ function Study({ account }: { account: Account }) {
     audio.current?.pause();
     toggle(false);
     send({ type: "open" }, id);
-    open("Today");
+    navigate("lesson/" + Number(byId(id).number));
     window.scrollTo(0, 0);
   }
   useEffect(() => {
     if (!loaded || tab !== "Today" || s.complete || s.review || busy || error)
       return;
     const timer = setInterval(() => {
-      if (activeStudy.current && document.visibilityState === "visible")
+      if (
+        s.id === state.current.active &&
+        activeStudy.current &&
+        document.visibilityState === "visible"
+      )
         edit({ elapsed: state.current.records[s.id].elapsed + 10 });
     }, 10000);
     return () => clearInterval(timer);
@@ -316,7 +337,7 @@ function Study({ account }: { account: Account }) {
                 (s.index + 1) +
                 " of " +
                 lesson.checks.length}{" "}
-          · {q.id}
+          · {q.id} <ShareLink kind="question" id={q.id} />
         </small>
         <h2>{q.prompt}</h2>
         <Figure name={q.figure} />
@@ -797,7 +818,6 @@ function Study({ account }: { account: Account }) {
                 key={name}
                 aria-current={tab === name ? "page" : undefined}
                 onClick={() => {
-                  if (name === "Learn") viewBank(false);
                   if (name === "Exam" || name === "Lab") {
                     audio.current?.pause();
                     toggle(false);
@@ -835,6 +855,16 @@ function Study({ account }: { account: Account }) {
             Radio tabs and reopen the app.
           </p>
         )}
+        {route.invalid && (
+          <p className="note" role="status">
+            That link is unavailable. Showing Today.
+          </p>
+        )}
+        {route.lesson && inRound && (
+          <p className="note">
+            Finish or leave your current review to open another lesson.
+          </p>
+        )}
         {error && <p role="alert">{error}</p>}
         {notice && <p role="status">{notice}</p>}
         {loaded ? (
@@ -843,6 +873,12 @@ function Study({ account }: { account: Account }) {
               <section className="hero">
                 <small>
                   US Technician <span>/</span> Lesson {lesson.number}
+                  {tab === "Today" && !inRound && (
+                    <ShareLink
+                      kind="lesson"
+                      id={String(Number(lesson.number))}
+                    />
+                  )}
                 </small>
                 <h1>{heading}</h1>
                 <div className="meta">
@@ -942,12 +978,37 @@ function Study({ account }: { account: Account }) {
                 </>
               ) : bankMode && !course.exams.active ? (
                 <Bank
+                  question={question}
+                  fresh={
+                    attemptRoute !== route ||
+                    course.drills.draft?.question !== question
+                  }
                   drills={course.drills}
                   dispatch={(action) => {
-                    send({ type: "drill", action });
-                    if (action.op === "open" || action.op === "close") focus();
+                    if (action.op === "open") {
+                      navigate("question/" + action.question);
+                      focus();
+                      return;
+                    }
+                    if (action.op === "close") {
+                      navigate("bank");
+                      focus();
+                      return;
+                    }
+                    if (!question) return;
+                    const fresh =
+                      attemptRoute !== route ||
+                      course.drills.draft?.question !== question;
+                    send(
+                      { type: "drill", action },
+                      s.id,
+                      fresh
+                        ? { type: "drill", action: { op: "open", question } }
+                        : undefined,
+                    );
+                    started(route);
                   }}
-                  back={() => viewBank(false)}
+                  back={() => open("Learn")}
                 />
               ) : (
                 <>
@@ -957,13 +1018,11 @@ function Study({ account }: { account: Account }) {
                     <button
                       className="bank-link"
                       onClick={() => {
-                        viewBank(true);
+                        navigate("bank");
                         focus();
                       }}
                     >
-                      {course.drills.draft
-                        ? "Resume bank practice"
-                        : "Practice question bank"}
+                      Practice question bank
                       <ArrowRight size={18} />
                     </button>
                   )}

@@ -2,10 +2,21 @@
 
 The pilot uses a single HTTPS address for the Worker and its static assets. No app account, database or paid domain is required by the code. Access controls who can fetch the app. Guest progress stays in each browser.
 
-## Before connecting the repository
+## Open it on a phone
+
+1. Open [Learning Ham Radio](https://learning-ham-radio.clint-crick.workers.dev/) in your regular browser. Choose Cloudflare account sign-in and use the authorized account. The Access session lasts 24 hours. Reconnect and sign in again if prompted.
+2. To install, use **Add to Home Screen** in Safari’s Share menu or **Install app** in Chrome’s menu where available. Open the installed app once online. Leave it open until **Ready offline** appears. The ten-week build includes about 28 MB of narration.
+3. Try **Listen** on a lesson. Close and reopen in airplane mode before relying on it away from home. To bring your laptop history along, follow [Transfer your place](#transfer-your-place).
+4. To pick up a release, open the app online, close all tabs and installed windows for the site, then reopen. Confirm the version in the footer. Export your progress before clearing storage.
+
+## Verified pilot baseline
+
+On December 22, 2026, Workers Builds deployed [40c1c82](https://github.com/clintoncrick/learning-ham-radio/commit/40c1c820e0c8f9adc1e15d817b8914dfab5bc6ce) as v0.5.0. The authenticated browser reached the first lesson, reported offline readiness, played audio and returned guest mode at `/api/health`. Signed-out requests for the homepage, audio and health endpoint all redirected to Cloudflare Access. Preview URLs and automatic builds were disabled after setup. This baseline is separate from the current source version.
+
+## Recreating the private deployment
 
 1. In the [Cloudflare dashboard](https://dash.cloudflare.com/), open Workers & Pages. Create an empty starter Worker named `learning-ham-radio` with a default workers.dev address. Use the starter only for access setup. Do not upload course files yet.
-2. Under Settings → Domains & Routes, [enable Cloudflare Access](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) for the workers.dev route. In Manage Cloudflare Access, restrict the allow policy to your own email address. Check for broader policies. Leave public previews disabled.
+2. [Enable Cloudflare Access](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) for **All traffic**. Under Security, check that the only allow policy includes account members and requires the intended email address as an additional condition. Under Domains, check production protection and disable preview URLs.
 3. Visit the starter address from a signed-out private window. Confirm it requires authentication and denies anonymous access. Confirm you can sign in with the intended account. If either check fails, stop here.
 4. Connect the existing Worker under Settings → Builds using [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/). Grant GitHub access only to the private learning-ham-radio repository. Use the repository root, production branch `main`, Node 24, build command `npm run build` and deploy command `npx wrangler deploy`. Disable non-production branch builds. The Wrangler configuration already serves `dist`. Do not add learner backups, tokens or app secrets to the build.
 5. Verify the GitHub Check workflow is green and protect main with required checks before enabling automatic production updates. Trigger the first app build through Workers Builds. Confirm the deployed revision and save the stable production URL.

@@ -99,6 +99,15 @@ test("Header navigation, guest copy, automatic and manual sync, offline resume",
     await other
       .getByRole("button", { name: "Learning Ham Radio home" })
       .click();
+    await other.reload();
+    await other.getByRole("button", { name: "Account", exact: true }).click();
+    await expect(
+      other.getByLabel("Sync automatically on this device"),
+    ).toBeChecked();
+    await expect(other.getByText(/Sync finished/)).toBeVisible();
+    await other
+      .getByRole("button", { name: "Learning Ham Radio home" })
+      .click();
     await expect(other.getByText("Try lowering the squelch.")).toBeVisible();
     const before = cloud.alice.length;
     await other.getByRole("button", { name: "Try it out" }).click();
@@ -223,4 +232,30 @@ test("reminders need a click and can be paused or revoked", async ({
   await expect(page.getByText("Reminders turned off.")).toBeVisible();
   expect(schedule).toBeNull();
   expect(uploads).toBe(1);
+});
+
+test("both header shortcuts fit at phone, tablet and desktop widths", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const home = page.getByRole("button", { name: "Learning Ham Radio home" });
+  const badge = page.getByRole("button", { name: "Guest", exact: true });
+  for (const width of [320, 375, 721, 870, 960, 1061, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(home).toBeInViewport({ ratio: 1 });
+    await expect(badge).toBeInViewport({ ratio: 1 });
+    expect(
+      await page
+        .locator("header")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBeTruthy();
+  }
+  await badge.click();
+  await expect(
+    page.getByRole("heading", { name: "Your progress" }),
+  ).toBeInViewport();
+  await home.click();
+  await expect(
+    page.getByRole("button", { name: "Today", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
 });

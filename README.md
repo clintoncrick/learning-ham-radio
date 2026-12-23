@@ -1,6 +1,6 @@
 # Learning Ham Radio
 
-**Learn. Listen. Transmit.** An independent, receive-only introduction to US Technician study. The v0.7 course has 47 lessons and three reviews across ten weeks. Aim for five 15-minute sessions per week and pause whenever you need to. Local study requires no account, radio or keys.
+**Learn. Listen. Transmit.** An independent, receive-only introduction to US Technician study. The v0.8 course has 47 lessons and three reviews across ten weeks. Aim for five 15-minute sessions per week and pause whenever you need to. Local study requires no account, radio or keys.
 
 ## Quick start
 
@@ -28,7 +28,7 @@ Tabs in the same browser profile at the same address follow saved progress. If t
 
 During Learn, open **Try another example** and predict the result before tapping **Show reasoning**. Each session has one optional text exercise outside the narrated lesson. These do not affect your score. Sessions 16 and 50 also explain each incorrect choice after checking. This feedback appears in bank practice and submitted exams too.
 
-Open **Progress → Progress by week** to compare completions, distinct lesson questions tried, items to review and approximate study time. Results stay in the current browser. See the [Google sign-in, sync and phone reminder plan](docs/ACCOUNTS-AND-REMINDERS.md) for the proposed hosted features.
+Open **Progress → Progress by week** to compare completions, distinct lesson questions tried, items to review and approximate study time. Guest results stay in the current browser. A configured Worker can offer [Google sign-in and manual sync](docs/ACCOUNTS-AND-REMINDERS.md). The Vite preview is guest-only.
 
 Open **Lab → Repeater** to work through three fictional listings. Compare the caller’s input frequency and access tone with the listener’s output. **Lab → Net check-in** is a four-turn text rehearsal. It uses no microphone, live radio or personal call sign.
 
@@ -55,7 +55,7 @@ Local and CI end-to-end tests use Playwright with installed Google Chrome. The s
 - `src/content` holds readable lessons, stable course and activity metadata, explanations and the corrected 409-item pool. Each question has one scheduled check with an original explanation. The three reviews combine practical tasks with fresh questions. Independent practice and quick reviews can repeat questions without increasing unique coverage. The domain selector resolves supported dates, jurisdiction and element.
 - `src/domain` contains framework-independent transitions and projections. The ordered IndexedDB event log in `src/storage.ts` records unique IDs and question revisions. Keep version 1 backups readable when adding migrations.
 - `src/main.tsx` renders Today, Learn and Progress. Vite builds a versioned cache from local assets using `worker/offline.js`. Close old tabs to activate an updated worker.
-- `worker/index.ts` serves an optional same-origin health endpoint at `/api/health`. Cloudflare Access protects the private deployment. The app stores guest history on the device. There is no automatic sync.
+- `worker/index.ts` serves health, session and optional account endpoints. Cloudflare Access protects the private deployment. The Worker requires both a D1 binding and Google client ID to enable accounts. There is no automatic sync.
 
 Open Learn to switch lessons. Each saves its own step, choices and listening position. Finish prompts are optional. Progress includes approximate foreground study minutes sampled every ten seconds, unique question coverage and a quick review of up to five missed or guessed items from finished checks. Time alone cannot advance the course.
 

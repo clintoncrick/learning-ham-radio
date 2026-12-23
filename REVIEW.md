@@ -50,4 +50,11 @@ Review these milestones in the current app. You can jump to any lesson under Lea
 - [ ] In session 50, compare the paths in the two logs. Check the updated narration and use the extra example to distinguish a satellite pass from a duct.
 - [ ] Open Progress → Progress by week. Retry a missed question confidently and check that it clears from review without increasing the question count.
 
+## v0.8 · Optional account pilot
+
+- [ ] Confirm ordinary preview still starts in guest mode. Use [a configured local Worker](docs/ACCOUNTS-AND-REMINDERS.md#local-setup-and-verification) for account testing.
+- [ ] With a synthetic guest history, connect a test Google account, copy guest work and sync. On a second browser profile sync before studying. Verify the same lesson step and blank personal notes.
+- [ ] Advance on the second device, sync, then sync again on the first. Compare weekly progress. Make separate edits on both and confirm a conflict leaves both local copies intact.
+- [ ] Verify sign-out returns to guest history. Check another account cannot see the first profile. Test deletion only on disposable data.
+
 Use a separate profile for restore tests. A real phone installation, listening quality and hands-on radio observations still need human review.

@@ -1,8 +1,48 @@
 # Accounts, progress sync and optional reminders
 
-Implementation plan · December 22, 2026 · LHR-06 and LHR-07
+Implementation status and roadmap · December 22, 2026 · LHR-06 and LHR-07
 
-The private site currently uses Cloudflare Access. Inside the app everyone studies as a guest. Version 0.7 derives weekly progress from local lesson events. It does not upload history or request notification permission. Use [private transfer](../HOSTING.md#transfer-your-place) until sync ships.
+The private pilot currently uses Cloudflare Access and guest study. Use [private transfer](../HOSTING.md#transfer-your-place) there. Version 0.8 adds optional application accounts in source. No production identity client, D1 database or push service is included.
+
+## Using v0.8 with a configured Worker
+
+1. Export a backup on the original device. In Progress choose **Connect Google** and use the Google button. Verify the account shown. A new empty profile opens on Progress. Choose **Copy guest progress** once on the original device, or **Keep separate**. Copying preserves the original guest history and includes notes locally.
+2. Select **Sync now**. This explicitly uploads study activity, lesson and exam answers, listening positions and timing to the account. Reflection and correction text stays on the device. A successful sync does not enable background uploads.
+3. On the second device sign into the same account, keep unrelated guest data separate and use **Sync now** before studying. Then open Today. Sync when finished on each device and again before resuming on another. Offline study works with a previously opened local profile while its cached session is unexpired. Sign-out and deletion require a connection.
+4. If the logs share a common beginning, the longer one supplies the missing events. An interrupted transfer can be retried safely. If both branches have new edits, sync stops. Export both histories before making further changes. There is no automatic conflict resolution yet. Restoring JSON replaces only the selected local profile and cannot overwrite a different server history.
+
+## Local setup and verification
+
+The standard Vite preview has no Worker. Use Node 24, run `npm ci` and `npm run build`, then create an ignored `.local/accounts.jsonc` for Wrangler. Paths below are relative to that file. The zero ID is a local placeholder. Never deploy this example.
+
+```json
+{
+  "name": "lhr-account-check",
+  "main": "../worker/index.ts",
+  "compatibility_date": "2026-07-01",
+  "assets": { "directory": "../dist", "run_worker_first": ["/api/*"] },
+  "vars": { "GOOGLE_CLIENT_ID": "YOUR_LOCAL_WEB_CLIENT_ID" },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "lhr-account-check",
+    "database_id": "00000000-0000-4000-8000-000000000000",
+    "migrations_dir": "../migrations"
+  }]
+}
+```
+
+```sh
+npx wrangler@4 d1 migrations apply DB --local --config .local/accounts.jsonc
+npx wrangler@4 dev --local --config .local/accounts.jsonc --ip 127.0.0.1 --port 8789
+```
+
+Register the exact local browser origin, including the port, as an authorized JavaScript origin for the test web client. Use localhost in the browser. The Google callback sends an ID token to the same-origin Worker. Do not paste an OAuth client secret into this file. Check `/api/session` for enabled status and `/api/health` for accounts mode. These indicate configuration only. Verify real sign-in with a test identity before trusting any data to the hosted pilot.
+
+Production requires an owner-managed Google web client for the HTTPS pilot origin, a separate D1 database and [versioned migrations](https://developers.cloudflare.com/d1/reference/migrations/). Bind that database as `DB` and configure `GOOGLE_CLIENT_ID` for the production Worker. Retain both bindings in its deployment configuration. Follow the [gated release procedure](../HOSTING.md#private-pilot-releases) and verify Access on the new API routes. Do not enable push during this release.
+
+## Remaining work
+
+The following is the broader design. Version 0.8 uses a seven-day session, an explicit per-device transfer, 32-event transactional writes and 128-event read pages. It reads the full journal to compare histories. The legacy guest enrollment tag remains in replay data. Session ownership controls the D1 partition. Incremental cursors, merging divergent branches, automatic retry, remote device management and push reminders remain future work.
 
 ## What the learner will see
 

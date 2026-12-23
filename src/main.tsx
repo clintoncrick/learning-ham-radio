@@ -1,4 +1,5 @@
 import { Lab } from "./Lab";
+import { AccountPanel, useAccount, type Account } from "./Account";
 import { Alternatives } from "./Alternatives";
 import { examples } from "./content/examples";
 import { Figure } from "./Figure";
@@ -48,10 +49,8 @@ import {
   type Draft,
 } from "./domain/study";
 import {
-  read,
-  write,
-  importFile,
-  download,
+  guest,
+  profileStorage,
   observeProgress,
   StaleProgress,
 } from "./storage";
@@ -65,6 +64,24 @@ const tabs = [
 ];
 const offline = "serviceWorker" in navigator && import.meta.env.PROD;
 function App() {
+  const account = useAccount();
+  return account ? (
+    <Study key={account.session?.learner ?? "guest"} account={account} />
+  ) : (
+    <main>Opening study profile…</main>
+  );
+}
+function Study({ account }: { account: Account }) {
+  const [storage] = useState(() =>
+    account.session ? profileStorage(account.session.learner) : guest,
+  );
+  const { read, write, importFile, download } = storage;
+  useEffect(
+    () => () => {
+      if (storage !== guest) void storage.close();
+    },
+    [storage],
+  );
   const [course, set] = useState(emptyCourse);
   const state = useRef(emptyCourse);
   const s = course.records[course.active],
@@ -94,6 +111,9 @@ function App() {
   const card = useRef<HTMLElement>(null);
   const [saving, save] = useState(0);
   const tail = useRef<string | null>(null);
+  // Opening a stale account on another device must not fork its journal just
+  // because the learner spent ten seconds finding the Sync button.
+  const activeStudy = useRef(!account.session);
   const [refresh, requestRefresh] = useState(0);
   const refreshed = useRef(-1);
   useEffect(() => observeProgress(() => requestRefresh((n) => n + 1)), []);
@@ -108,6 +128,7 @@ function App() {
         const latest = events.at(-1)?.id ?? null;
         if (loaded && latest === expected) return;
         const restored = restore({ version: 1, events });
+        if (!loaded && account.session && !events.length) open("Progress");
         if (loaded && restored.active !== state.current.active) toggle(false);
         tail.current = latest;
         set((state.current = restored));
@@ -148,6 +169,7 @@ function App() {
   function send(action: Parameters<typeof event>[0], id = s.id) {
     if (busy || error) return;
     if (id !== state.current.active && action.type !== "open") return;
+    activeStudy.current = true;
     if (
       action.type !== "edit" ||
       !("elapsed" in action.patch || "seconds" in action.patch)
@@ -190,7 +212,7 @@ function App() {
     if (!loaded || tab !== "Today" || s.complete || s.review || busy || error)
       return;
     const timer = setInterval(() => {
-      if (document.visibilityState === "visible")
+      if (activeStudy.current && document.visibilityState === "visible")
         edit({ elapsed: state.current.records[s.id].elapsed + 10 });
     }, 10000);
     return () => clearInterval(timer);
@@ -593,6 +615,14 @@ function App() {
     return (
       <>
         <h2>Your progress</h2>
+        {account.enabled && (
+          <AccountPanel
+            account={account}
+            storage={storage}
+            disabled={busy || !!saving}
+            refresh={() => requestRefresh((n) => n + 1)}
+          />
+        )}
         <div className="totals">
           {[
             [totals.done + "/" + lessons.length, "Lessons"],
@@ -648,7 +678,7 @@ function App() {
           {lesson.number} · {heading}
         </h3>
         <p>
-          Guest · {s.goal} goal ·{" "}
+          {account.session ? "Account" : "Guest"} · {s.goal} goal ·{" "}
           {s.complete ? "Complete" : lesson.steps[s.step]}
         </p>
         <p>
@@ -669,10 +699,10 @@ function App() {
           </p>
         ))}
         <hr />
-        <h3>Guest backup</h3>
+        <h3>{account.session ? "Device backup" : "Guest backup"}</h3>
         <p>
-          Saved in this browser only. Export before clearing site data. Backups
-          include your written answers.
+          Export before clearing site data. Backups include your written
+          answers.
         </p>
         <div className="row">
           <button
@@ -695,7 +725,7 @@ function App() {
                 if (
                   !file ||
                   !confirm(
-                    "Replace this browser’s guest progress with this backup?",
+                    "Replace this profile’s local progress with this backup?",
                   )
                 )
                   return;
@@ -751,7 +781,7 @@ function App() {
           </nav>
           <span className="guest">
             <UserRound size={17} />
-            Guest
+            {account.session ? "Account" : "Guest"}
           </span>
         </div>
       </header>
@@ -839,7 +869,11 @@ function App() {
             <article
               ref={card}
               tabIndex={-1}
-              key={tab + s.id + s.step + s.index + s.review}
+              key={
+                tab === "Progress"
+                  ? tab
+                  : tab + s.id + s.step + s.index + s.review
+              }
             >
               {tab === "Lab" ? (
                 <Lab />

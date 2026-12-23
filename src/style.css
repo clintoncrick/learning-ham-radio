@@ -565,6 +565,16 @@ progress {
   margin-left: auto;
   flex: none;
 }
+.account {
+  overflow-wrap: anywhere;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.account .row {
+  flex-wrap: wrap;
+  gap: 12px;
+}
 .unit span span {
   display: block;
   font-weight: 450;

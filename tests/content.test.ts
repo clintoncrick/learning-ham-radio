@@ -220,11 +220,13 @@ test("restore rejects duplicate events, stale revisions and premature progressio
 });
 test("optional Worker health and unknown endpoint", async () => {
   assert.deepEqual(
-    await worker.fetch(new Request("https://example.org/api/health")).json(),
+    await (
+      await worker.fetch(new Request("https://example.org/api/health"))
+    ).json(),
     { ok: true, mode: "guest" },
   );
   assert.equal(
-    worker.fetch(new Request("https://example.org/api/private")).status,
+    (await worker.fetch(new Request("https://example.org/api/private"))).status,
     404,
   );
 });

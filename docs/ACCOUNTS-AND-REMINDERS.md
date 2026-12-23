@@ -2,7 +2,9 @@
 
 Implementation status and roadmap · December 22, 2026 · LHR-06 and LHR-07
 
-The private pilot currently uses Cloudflare Access and guest study. Use [private transfer](../HOSTING.md#transfer-your-place) there. Version 0.8 adds optional application accounts in source. No production identity client, D1 database or push service is included.
+Cloudflare Access protects the private pilot. Guest study and [private transfer](../HOSTING.md#transfer-your-place) remain available. The v0.8 Worker configuration binds `DB` to `learning-ham-radio-prod` and uses the public web client ID from the Learning Ham Radio Google Cloud project. OAuth is in testing. The authorized JavaScript origins are `https://learning-ham-radio.clint-crick.workers.dev` and `http://localhost:8789`. No client secret is needed. Push reminders remain off.
+
+The initial production schema was applied through the D1 console and recorded as `0001_accounts.sql` in `d1_migrations`. Use a separate database and OAuth client for independent deployments.
 
 ## Using v0.8 with a configured Worker
 

@@ -40,6 +40,8 @@ Keep preview builds off. Disable builds between releases because dependency inst
 2. Transfer the file privately, for example via USB or Quick Share. It contains personal study history and written responses. Keep it out of GitHub.
 3. On the phone, open the stable Cloudflare link in a regular browser, sign in and install the app if desired. Open the installed app before restoring. Wait for Ready offline.
 4. Choose Progress → Restore JSON and select the file. Restore replaces the destination history. Export any existing work there first. Check Today, then close and reopen in airplane mode.
-5. Until account sync is implemented, study on one device at a time and repeat the transfer in reverse when switching back. Two devices with separate edits cannot merge backups automatically.
+5. For guest study, repeat the transfer in reverse when switching back. Two devices with separate edits cannot merge backups automatically.
+
+For optional [Google account sync](docs/ACCOUNTS-AND-REMINDERS.md#using-v08-with-a-configured-worker) on v0.8, export a backup first. Sync before changing devices and again before studying on the next device. Written responses stay local.
 
 An Access policy controls network requests. Downloaded lessons and guest data can remain accessible offline on the device after sign-out. Use a private device. Export before clearing site data or uninstalling.

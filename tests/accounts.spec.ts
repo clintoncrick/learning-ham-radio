@@ -84,6 +84,11 @@ test("Header navigation, guest copy, automatic and manual sync, offline resume",
   await expect(page.getByText(/alice@example.org/)).toBeVisible();
   await click("Copy guest progress");
   await expect(page.getByText(/Guest progress copied/)).toBeVisible();
+  await click("Sign out");
+  await expect(page.locator(".guest")).toHaveText("Guest");
+  await signin();
+  await expect(page.getByText(/unsent progress/)).toBeVisible();
+  expect(cloud.alice).toHaveLength(0);
   await click("Sync now");
   await expect(page.getByText(/Sync finished/)).toBeVisible();
   expect(cloud.alice.length).toBeGreaterThanOrEqual(2);
@@ -94,6 +99,13 @@ test("Header navigation, guest copy, automatic and manual sync, offline resume",
     const other = await phone.newPage();
     await other.route("**/api/**", service);
     await other.goto(page.url());
+    await expect(other.getByText(/Latest progress downloaded/)).toBeVisible();
+    await expect(
+      other.getByLabel("Sync automatically on this device"),
+    ).not.toBeChecked();
+    await other.getByRole("button", { name: "Today", exact: true }).click();
+    await expect(other.getByText("Try lowering the squelch.")).toBeVisible();
+    await other.getByRole("button", { name: "Account", exact: true }).click();
     await other.getByLabel("Sync automatically on this device").check();
     await expect(other.getByText(/Sync finished/)).toBeVisible();
     await other
@@ -131,6 +143,13 @@ test("Header navigation, guest copy, automatic and manual sync, offline resume",
   await expect(page.getByText(/Sync finished/)).toBeVisible();
   await click("Today");
   await expect(page.getByText("Choose one experiment")).toBeVisible();
+  cloud.alice = [{ ...(cloud.alice[0] as object), id: "different-origin" }];
+  await page.reload();
+  await click("Account");
+  await expect(page.getByText(/Sync paused/)).toBeVisible();
+  await click("Today");
+  await expect(page.getByText("Choose one experiment")).toBeVisible();
+  expect(cloud.alice).toHaveLength(1);
 });
 
 test("changing account clears the old lesson view and sign-out returns to the unchanged guest", async ({

@@ -6,11 +6,11 @@ Cloudflare Access protects the private pilot. Guest study and [private transfer]
 
 The initial production schema was applied through the D1 console and recorded as `0001_accounts.sql` in `d1_migrations`. Use a separate database and OAuth client for independent deployments.
 
-## Using v0.9 with a configured Worker
+## Studying across devices
 
 1. Export a backup on the original device. In Progress choose **Connect Google** and use the Google button. Verify the account shown. A new empty profile opens on Progress. Choose **Copy guest progress** once on the original device, or **Keep separate**. Copying preserves the original guest history and includes notes locally.
 2. Select **Sync now**. This explicitly uploads study activity, lesson and exam answers, listening positions and timing to the account. Reflection and correction text stays on the device. A successful sync does not enable background uploads.
-3. On the second device sign into the same account, keep unrelated guest data separate and use **Sync now** before studying. Then open Today. Sync when finished on each device and again before resuming on another. Offline study works with a previously opened local profile while its cached session is unexpired. Sign-out and deletion require a connection.
+3. On the second device sign into the same account. Sign-in and reopening the app online download missing progress before study begins. Open Today to resume. In manual mode, use **Sync now** before switching devices and when returning to an already open tab. Offline study works with a previously opened local profile while its cached session is unexpired. Sign-out and deletion require a connection.
 4. If the logs share a common beginning, the longer one supplies the missing events. An interrupted transfer can be retried safely. If both branches have new edits, sync stops. Export both histories before making further changes. There is no automatic conflict resolution yet. Restoring JSON replaces only the selected local profile and cannot overwrite a different server history.
 
 ### Automatic sync

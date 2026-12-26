@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { guest, type ProfileStorage } from "./storage";
 import { restore, type StudyEvent } from "./domain/study";
-import { commonPrefix, exchange, HistoryConflict } from "./domain/sync";
+import {
+  commonPrefix,
+  exchange,
+  HistoryConflict,
+  readRemote,
+} from "./domain/sync";
 
 export type Session = { learner: string; email: string; expires: number };
 export type Account = {
@@ -150,6 +155,17 @@ async function loadGoogle() {
   return provider()!;
 }
 
+async function progressPage(session: Session, offset: number) {
+  return (
+    await api<{ events: StudyEvent[] }>(
+      "sync?offset=" + offset,
+      "GET",
+      undefined,
+      session,
+    )
+  ).events;
+}
+
 export function useSync(
   account: Account,
   storage: ProfileStorage,
@@ -173,6 +189,52 @@ export function useSync(
   const conflict = useRef(false);
   const confirmed = useRef<StudyEvent[]>([]);
   const revision = useRef(0);
+  // Study is keyed by learner. Finish the initial pull before reading the
+  // first lesson or offering a guest import. Never upload on sign-in alone.
+  const [opening, setOpening] = useState(!!session && !account.offline);
+  useEffect(() => {
+    if (!opening || !session) return;
+    const owner = session;
+    let cancelled = false;
+    async function pull() {
+      try {
+        const local = await storage.read();
+        const remote = await readRemote((offset) =>
+          progressPage(owner, offset),
+        );
+        if (cancelled) return;
+        const shared = commonPrefix(local, remote);
+        const extra = remote.slice(shared);
+        if (extra.length) {
+          restore({ version: 1, events: [...local, ...extra] });
+          await storage.write(extra, local.at(-1)?.id ?? null);
+        }
+        confirmed.current = remote;
+        say(
+          local.length > shared
+            ? "This device has unsent progress. Use Sync now to upload it."
+            : extra.length
+              ? "Latest progress downloaded. Open Today to continue."
+              : remote.length
+                ? "Progress is up to date."
+                : "No progress saved online yet.",
+        );
+      } catch (e) {
+        conflict.current = e instanceof HistoryConflict;
+        say(
+          conflict.current
+            ? "Histories or profiles differ. Sync paused. Export backups on both devices before continuing."
+            : "Could not download progress. Check your connection and use Sync now before studying.",
+        );
+      } finally {
+        if (!cancelled) setOpening(false);
+      }
+    }
+    void pull();
+    return () => {
+      cancelled = true;
+    };
+  }, [opening, session?.learner, storage]);
   function toggle(value: boolean) {
     try {
       localStorage.setItem(key, value ? "yes" : "no");
@@ -204,15 +266,7 @@ export function useSync(
       }
       if (skip !== confirmed.current.length) skip = 0;
       const extra = await exchange(local.slice(skip), {
-        page: async (offset) =>
-          (
-            await api<{ events: StudyEvent[] }>(
-              "sync?offset=" + (offset + skip),
-              "GET",
-              undefined,
-              session,
-            )
-          ).events,
+        page: (offset) => progressPage(session, offset + skip),
         append: async (offset, events) => {
           await api(
             "sync?offset=" + (offset + skip),
@@ -281,6 +335,7 @@ export function useSync(
     };
   }, [auto, ready, account.offline, tick]);
   return {
+    opening,
     auto,
     toggle,
     message,
@@ -288,7 +343,12 @@ export function useSync(
     now,
     changed: () => {
       revision.current++;
-      if (auto && !conflict.current) say("Sync pending");
+      if (!conflict.current)
+        say(
+          auto
+            ? "Sync pending"
+            : "This device has unsent progress. Use Sync now to upload it.",
+        );
       wake((n) => n + 1);
     },
   };
@@ -412,8 +472,8 @@ export function AccountPanel({
       {!session ? (
         <>
           <p>
-            Sign in to use a separate study profile. You can keep studying here
-            as a guest.
+            Sign in to download your latest progress into a separate study
+            profile. Guest progress stays on this device.
           </p>
           {!readyGoogle && (
             <button disabled={blocked} onClick={() => run(connect)}>

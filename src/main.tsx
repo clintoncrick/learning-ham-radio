@@ -148,7 +148,14 @@ function Study({ account }: { account: Account }) {
   const refreshed = useRef(-1);
   useEffect(() => observeProgress(() => requestRefresh((n) => n + 1)), []);
   useEffect(() => {
-    if (busy || saving || error || refresh === refreshed.current) return;
+    if (
+      sync.opening ||
+      busy ||
+      saving ||
+      error ||
+      refresh === refreshed.current
+    )
+      return;
     let cancelled = false;
     const expected = tail.current;
     read()
@@ -173,7 +180,7 @@ function Study({ account }: { account: Account }) {
     return () => {
       cancelled = true;
     };
-  }, [refresh, busy, saving, error, loaded]);
+  }, [refresh, busy, saving, error, loaded, sync.opening]);
   useEffect(() => {
     if (offline)
       navigator.serviceWorker
@@ -1053,7 +1060,8 @@ function Study({ account }: { account: Account }) {
             </footer>
           </>
         ) : (
-          !error && "Opening lesson…"
+          !error &&
+          (sync.opening ? "Checking for saved progress…" : "Opening lesson…")
         )}
       </main>
     </>

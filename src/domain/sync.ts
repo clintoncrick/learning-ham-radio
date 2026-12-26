@@ -93,13 +93,18 @@ export type Journal = {
 
 // The local event log doubles as a durable retry queue. A lost response is
 // recovered by re-reading the server prefix. Never splice divergent histories.
-export async function exchange(local: StudyEvent[], journal: Journal) {
+export async function readRemote(pageAt: Journal["page"]) {
   const remote: StudyEvent[] = [];
   for (;;) {
-    const page = await journal.page(remote.length);
+    const page = await pageAt(remote.length);
     if (!page.length) break;
     remote.push(...page);
   }
+  return remote;
+}
+
+export async function exchange(local: StudyEvent[], journal: Journal) {
+  const remote = await readRemote(journal.page);
   const shared = commonPrefix(local, remote);
   for (let i = shared; i < local.length; i += 32)
     await journal.append(i, local.slice(i, i + 32).map(portable));

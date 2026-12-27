@@ -52,13 +52,18 @@ self.addEventListener("fetch", (event) => {
 
 self.addEventListener("push", (event) => {
   const tag = event.data?.json()?.tag;
+  const local = tag?.startsWith("net-");
   event.waitUntil(
     self.registration.showNotification("Learning Ham Radio", {
-      body:
-        tag === "test"
+      body: local
+        ? tag === "net-test"
+          ? "Local radio test notification."
+          : "A local radio event starts soon. Tap for details."
+        : tag === "test"
           ? "Study reminders are on."
           : "Ready for a radio lesson?",
       tag: "lhr-" + tag,
+      data: { local },
     }),
   );
 });
@@ -68,11 +73,12 @@ self.addEventListener("notificationclick", (event) => {
     (async () => {
       const clients = await self.clients.matchAll({ type: "window" });
       const app = clients.find((c) => new URL(c.url).pathname === "/");
+      const target = event.notification.data?.local ? "local" : "today";
       if (app) {
-        app.postMessage("today");
+        app.postMessage(target);
         return app.focus();
       }
-      return self.clients.openWindow("/#today");
+      return self.clients.openWindow("/#/" + target);
     })(),
   );
 });

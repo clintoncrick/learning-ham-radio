@@ -581,7 +581,7 @@ export function AccountPanel({
   );
 }
 
-async function notificationStep<T>(promise: Promise<T>) {
+export async function notificationStep<T>(promise: Promise<T>) {
   let timer: number | undefined;
   try {
     return await Promise.race([
@@ -638,12 +638,7 @@ function Reminders({
       if (action === "off") {
         await api("reminders", "DELETE", {}, session);
         setRow(null);
-        if (supported && localStorage.getItem(marker) === row?.device) {
-          const sub = await (
-            await navigator.serviceWorker.getRegistration()
-          )?.pushManager.getSubscription();
-          await sub?.unsubscribe();
-        }
+        // Local radio alerts can still use the same browser subscription.
         localStorage.removeItem(marker);
         say("Reminders turned off.");
       } else if (action === "snooze") {
@@ -688,6 +683,7 @@ function Reminders({
   return (
     <section className="reminders">
       <h3>Study reminders</h3>
+      <p>Manage <a href="#/local">local radio alerts</a> separately.</p>
       {row && (
         <>
           <p>

@@ -3,7 +3,14 @@ import { Link2 } from "lucide-react";
 import { lessons } from "./content/course";
 import { pool } from "./domain/study";
 
-export const sections = ["Today", "Learn", "Lab", "Exam", "Progress"] as const;
+export const sections = [
+  "Today",
+  "Learn",
+  "Lab",
+  "Local",
+  "Exam",
+  "Progress",
+] as const;
 type Route = {
   tab: (typeof sections)[number];
   lesson?: string;

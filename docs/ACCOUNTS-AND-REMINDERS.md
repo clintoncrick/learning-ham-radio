@@ -111,6 +111,12 @@ Use standards-based Web Push with a separate VAPID key pair per deployment. Goog
 
 **Exit test** — Check a real Pixel and an installed iPhone web app, including denied permission, expired sign-in, offline tap, snooze, time-zone change, both daylight-saving transitions, duplicate scheduler runs, revocation and a completed course.
 
+## Local radio alerts
+
+Apply `0003_net_reminders.sql` after migration 0002 before deploying v0.11.0. The Local screen uses the existing push keys and scheduler. Each account chooses one receiving device per event series and a lead of 5, 10, 15, 30 or 60 minutes. Moving an alert requires an accepted test push. The scheduler checks every five minutes until the event starts. Delivery can be delayed or missed. All times follow Marquette, including daylight saving. Notifications open Local. No automatic playback.
+
+Local and study alerts share the browser push subscription. Turning one off removes only its server schedule. Signing out keeps schedules active. Account deletion removes them. To stop all alerts on a shared phone, revoke notification permission in the browser. No location access is used.
+
 ## Release order
 
 1. Local identity and isolation tests with fake accounts, followed by a private Google test client.

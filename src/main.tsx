@@ -1,5 +1,6 @@
 import { useRoute, ShareLink } from "./routes";
 import { Lab } from "./Lab";
+import { Local } from "./Local";
 import { AccountPanel, useSync, useAccount, type Account } from "./Account";
 import { Alternatives } from "./Alternatives";
 import { examples } from "./content/examples";
@@ -60,6 +61,7 @@ const tabs = [
   { name: "Today", Icon: Sun },
   { name: "Learn", Icon: BookOpen },
   { name: "Lab", Icon: AudioLines },
+  { name: "Local", Icon: RadioTower },
   { name: "Exam", Icon: ClipboardCheck },
   { name: "Progress", Icon: ChartNoAxesColumn },
 ];
@@ -117,7 +119,7 @@ function Study({ account }: { account: Account }) {
     toggle(false);
   }, [s.id]);
   useEffect(() => {
-    if (tab === "Exam" || tab === "Lab") toggle(false);
+    if (tab === "Exam" || tab === "Lab" || tab === "Local") toggle(false);
   }, [tab]);
   const [busy, lock] = useState(false);
   const [updateReady, showUpdate] = useState(false);
@@ -137,8 +139,8 @@ function Study({ account }: { account: Account }) {
   );
   useEffect(() => {
     function today(e: MessageEvent) {
-      if (e.data === "today") {
-        open("Today");
+      if (e.data === "today" || e.data === "local") {
+        open(e.data);
         window.scrollTo(0, 0);
       }
     }
@@ -825,7 +827,7 @@ function Study({ account }: { account: Account }) {
                 key={name}
                 aria-current={tab === name ? "page" : undefined}
                 onClick={() => {
-                  if (name === "Exam" || name === "Lab") {
+                  if (name === "Exam" || name === "Lab" || name === "Local") {
                     audio.current?.pause();
                     toggle(false);
                   }
@@ -876,7 +878,7 @@ function Study({ account }: { account: Account }) {
         {notice && <p role="status">{notice}</p>}
         {loaded ? (
           <>
-            {tab !== "Lab" && tab !== "Exam" && (
+            {tab !== "Lab" && tab !== "Exam" && tab !== "Local" && (
               <section className="hero">
                 <small>
                   US Technician <span>/</span> Lesson {lesson.number}
@@ -903,7 +905,7 @@ function Study({ account }: { account: Account }) {
                 </div>
               </section>
             )}
-            {listen && tab !== "Lab" && tab !== "Exam" && (
+            {listen && tab !== "Lab" && tab !== "Exam" && tab !== "Local" && (
               <section className="player">
                 <p>
                   If driving, start before leaving. Wait until parked to
@@ -961,7 +963,9 @@ function Study({ account }: { account: Account }) {
                   : tab + s.id + s.step + s.index + s.review
               }
             >
-              {tab === "Lab" ? (
+              {tab === "Local" ? (
+                <Local account={account} />
+              ) : tab === "Lab" ? (
                 <Lab />
               ) : tab === "Exam" ? (
                 <Exam

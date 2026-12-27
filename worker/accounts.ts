@@ -1,4 +1,4 @@
-import { pushKey, reminderRequest } from "./reminders";
+import { pushKey, reminderRequest, netRequest } from "./reminders";
 import type { D1Database } from "@cloudflare/workers-types";
 import { verifyGoogle } from "./google";
 import { portable } from "../src/domain/sync";
@@ -248,6 +248,17 @@ export async function accounts(
         .run();
     else await db.prepare("DELETE FROM learners WHERE id=?").bind(owner).run();
     return reply({ ok: true }, 200, [cookie(sessionName, "", 0)]);
+  }
+  if (pathname === "/api/nets") {
+    const value = await netRequest(
+      db,
+      env,
+      owner,
+      request.method,
+      searchParams.get("net"),
+      post ? await body(request) : {},
+    );
+    return value ? reply(value) : deny(400);
   }
   if (pathname === "/api/reminders") {
     const value = await reminderRequest(

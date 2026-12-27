@@ -195,6 +195,7 @@ test("reminders need a click and can be paused or revoked", async ({
 }) => {
   let schedule: unknown = null;
   let uploads = 0;
+  let netLead = 0;
   await page.addInitScript(() => {
     Object.defineProperty(window, "PushManager", { value: class {} });
     Object.defineProperty(window, "Notification", {
@@ -224,6 +225,18 @@ test("reminders need a click and can be paused or revoked", async ({
           },
         },
       });
+    if (request.url().endsWith("/nets"))
+      return route.fulfill({
+        json: {
+          rows: netLead
+            ? [{ net: "hara", device: "phone", lead: netLead }]
+            : [],
+        },
+      });
+    if (request.url().endsWith("/nets?net=hara")) {
+      netLead = request.method() === "DELETE" ? 0 : request.postDataJSON().lead;
+      return route.fulfill({ json: { device: "phone" } });
+    }
     if (request.url().endsWith("/reminders")) {
       if (request.method() === "GET")
         return route.fulfill({ json: { row: schedule } });
@@ -245,12 +258,56 @@ test("reminders need a click and can be paused or revoked", async ({
   expect(uploads).toBe(0);
   await click("Enable and send test");
   await expect(page.getByText(/Test notification sent/)).toBeVisible();
+  await click("Local");
+  const card = page.getByRole("region", { name: "HARA Sunday Night Net" });
+  await expect(card.getByText("Enable alert")).toBeVisible();
+  expect(netLead).toBe(0);
+  await card.getByRole("combobox").selectOption("30");
+  await card.getByText("Enable alert").click();
+  await expect(
+    card.getByText(/30 minutes before on this device/),
+  ).toBeVisible();
+  expect(netLead).toBe(30);
+  await click("Account");
   await click("Pause for 24 hours");
   await expect(page.getByText(/Paused until/)).toBeVisible();
   await click("Turn off reminders");
   await expect(page.getByText("Reminders turned off.")).toBeVisible();
   expect(schedule).toBeNull();
   expect(uploads).toBe(1);
+  await click("Local");
+  await expect(
+    card.getByText(/30 minutes before on this device/),
+  ).toBeVisible();
+  await card.getByText("Turn off alert").click();
+  await expect(card.getByText("Enable alert")).toBeVisible();
+  expect(netLead).toBe(0);
+});
+
+test("local radio links, calendar and offline schedule fit a narrow phone", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/#/local");
+  await expect(page.locator("footer")).toContainText("Ready offline");
+  await expect(
+    page.getByRole("link", { name: "Listen on Broadcastify" }),
+  ).toHaveAttribute("href", "https://www.broadcastify.com/listen/feed/40699");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByText(/Offline · Use a receiver/)).toBeVisible();
+  const card = page.getByRole("region", { name: "HARA Sunday Night Net" });
+  await expect(card.getByText(/147.270 MHz FM/)).toBeVisible();
+  await card.getByRole("combobox").selectOption("15");
+  const file = card.getByRole("link", { name: "Add this date" });
+  if (await file.count())
+    expect(decodeURIComponent((await file.getAttribute("href"))!)).toContain(
+      "TRIGGER:-PT15M",
+    );
 });
 
 test("both header shortcuts fit at phone, tablet and desktop widths", async ({

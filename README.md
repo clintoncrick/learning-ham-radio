@@ -34,6 +34,12 @@ Visit the preview URL, wait for **Ready offline**, then reopen the same URL in t
 
 Tabs in the same browser profile at the same address follow saved progress. If two tabs change the same history simultaneously, the first save wins and the other tab asks you to retry. Study in one tab at a time. Each scheme, hostname and port has separate storage. To move from development to preview or a new profile, use **Progress → Export JSON**, then **Progress → Restore JSON**. Make a backup before replacing data. Reopening Today resumes even after missed study days. Choose Listen for audio and transcript. Playback and answer review never finish a lesson.
 
+## Local radio
+
+Open **Local** (`#/local`) for Marquette-area nets and winter club meetings. The [HARA bulletin](https://www.qsl.net/k8lod/) links to the [regional repeater feed](https://www.broadcastify.com/listen/feed/40699). Press play on Broadcastify. The feed can be silent or unavailable. The HF schedules use the club bulletin and [Michigan ARPSC listing](https://mi-arpsc.org/net/UPN/). A scheduled window does not confirm live activity. Recheck dates before traveling.
+
+**Add this date** saves a single 30-minute calendar entry with the selected alert. Your calendar controls whether imported alarms fire. Signed-in users can also enable recurring push for individual events. Neither listening nor reminders change course progress.
+
 ## Independent practice
 
 During Learn, open **Try another example** and predict the result before tapping **Show reasoning**. Each session has one optional text exercise outside the narrated lesson. These do not affect your score. Sessions 16 and 50 also explain each incorrect choice after checking. This feedback appears in bank practice and submitted exams too.

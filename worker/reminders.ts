@@ -3,6 +3,7 @@ import {
   type PushSubscription,
 } from "@block65/webcrypto-web-push";
 import type { Env } from "./accounts";
+import { nets, nextNet, leads } from "../src/domain/nets";
 import type { D1Database } from "@cloudflare/workers-types";
 type Row = {
   learner: string;
@@ -148,9 +149,102 @@ export async function reminderRequest(
     .run();
   return { device };
 }
+export async function netRequest(
+  db: D1Database,
+  env: Env,
+  owner: string,
+  method: string,
+  id: string | null,
+  input: { subscription?: PushSubscription; lead?: number },
+  send = deliver,
+) {
+  if (method === "GET") {
+    const rows = await db
+      .prepare("SELECT net,device,lead FROM net_reminders WHERE learner=?")
+      .bind(owner)
+      .all();
+    return { rows: rows.results };
+  }
+  if (!nets.some((net) => net.id === id)) return null;
+  if (method === "DELETE") {
+    await db
+      .prepare("DELETE FROM net_reminders WHERE learner=? AND net=?")
+      .bind(owner, id)
+      .run();
+    return { ok: true };
+  }
+  const sub = input?.subscription;
+  if (
+    method !== "POST" ||
+    !pushKey(env) ||
+    !sub ||
+    !allowed(sub) ||
+    !leads.includes(input.lead!)
+  )
+    return null;
+  const subscription = {
+    endpoint: sub.endpoint,
+    keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth },
+    expirationTime: null,
+  };
+  const result = await send(env, subscription, "net-test");
+  if (result < 200 || result >= 300) return null;
+  const device = crypto.randomUUID();
+  await db
+    .prepare(
+      "INSERT INTO net_reminders(learner,net,device,subscription,lead) VALUES(?,?,?,?,?) ON CONFLICT(learner,net) DO UPDATE SET device=excluded.device,subscription=excluded.subscription,lead=excluded.lead",
+    )
+    .bind(owner, id, device, JSON.stringify(subscription), input.lead!)
+    .run();
+  return { device };
+}
+async function scheduleNets(
+  db: D1Database,
+  env: Env,
+  now: number,
+  send: typeof deliver,
+) {
+  for (const net of nets) {
+    const start = nextNet(net, now);
+    if (now < start - 3600000 || now >= start) continue;
+    const rows = await db
+      .prepare(
+        "SELECT device,subscription,delivered FROM net_reminders WHERE net=? AND delivered<? AND lead*60000>=?",
+      )
+      .bind(net.id, start, start - now)
+      .all<{ device: string; subscription: string; delivered: number }>();
+    for (const row of rows.results) {
+      const claim = await db
+        .prepare(
+          "UPDATE net_reminders SET delivered=? WHERE device=? AND delivered<? RETURNING device",
+        )
+        .bind(start, row.device, start)
+        .first();
+      if (!claim) continue;
+      const status = await send(
+        env,
+        JSON.parse(row.subscription),
+        "net-" + net.id + "-" + start,
+      );
+      if (status === 404 || status === 410)
+        await db
+          .prepare("DELETE FROM net_reminders WHERE device=?")
+          .bind(row.device)
+          .run();
+      else if (status === 429 || status >= 500)
+        await db
+          .prepare(
+            "UPDATE net_reminders SET delivered=? WHERE device=? AND delivered=?",
+          )
+          .bind(row.delivered, row.device, start)
+          .run();
+    }
+  }
+}
 export async function schedule(env: Env, now = Date.now(), send = deliver) {
   const db = env.DB;
   if (!db || !pushKey(env)) return;
+  await scheduleNets(db, env, now, send);
   const rows = await db
     .prepare("SELECT * FROM reminders WHERE snooze<=?")
     .bind(now)

@@ -1,4 +1,5 @@
-import { allowed, schedule, localTime } from "../worker/reminders";
+import { allowed, schedule, localTime, netRequest } from "../worker/reminders";
+import { nets, nextNet, calendar } from "../src/domain/nets";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
@@ -51,6 +52,7 @@ function database() {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec(readFileSync("migrations/0001_accounts.sql", "utf8"));
   sqlite.exec(readFileSync("migrations/0002_reminders.sql", "utf8"));
+  sqlite.exec(readFileSync("migrations/0003_net_reminders.sql", "utf8"));
   const db = {
     prepare(sql: string) {
       const stmt = sqlite.prepare(sql);
@@ -207,6 +209,80 @@ test("a lost acknowledgement and stale device preserve progress, while diverging
   assert.equal(cloud.length, 35);
 });
 
+test("Marquette net windows follow Eastern time and calendar alerts respect individual lead times", () => {
+  const [sunday, friday, daily, meeting] = nets;
+  const when = (day: string) => Date.parse(day + "T12:00:00Z");
+  assert.equal(
+    nextNet(sunday, when("2027-03-12")),
+    Date.parse("2027-03-14T23:00Z"),
+  );
+  assert.equal(
+    nextNet(sunday, when("2027-11-06")),
+    Date.parse("2027-11-08T00:00Z"),
+  );
+  assert.equal(
+    nextNet(friday, when("2027-01-01")),
+    Date.parse("2027-01-02T00:00Z"),
+  );
+  assert.equal(
+    nextNet(daily, when("2027-01-01")),
+    Date.parse("2027-01-01T22:00Z"),
+  );
+  assert.equal(nextNet(meeting, when("2027-03-07")), Infinity);
+  assert.match(
+    decodeURIComponent(
+      calendar(sunday, nextNet(sunday, when("2027-01-01")), 30),
+    ),
+    /TRIGGER:-PT30M/,
+  );
+});
+test("net subscriptions are per learner and event, independent of study, with one delivery per occurrence", async () => {
+  const { sqlite, DB } = database();
+  const env = {
+    DB,
+    VAPID_PRIVATE_KEY: "test",
+    VAPID_PUBLIC_KEY: "test",
+    VAPID_SUBJECT: "test",
+  };
+  sqlite.exec("INSERT INTO learners VALUES ('a','one'),('b','two')");
+  const subscription = {
+    endpoint: "https://fcm.googleapis.com/fcm/send/test",
+    expirationTime: null,
+    keys: { p256dh: "a".repeat(87), auth: "b".repeat(22) },
+  };
+  const add = (owner: string, lead: number) =>
+    netRequest(
+      DB,
+      env,
+      owner,
+      "POST",
+      "hara",
+      { subscription, lead },
+      async () => 201,
+    );
+  assert.equal(await add("a", 3), null);
+  await add("a", 30);
+  await add("b", 5);
+  const now = Date.parse("2027-01-03T23:30Z");
+  const sent: string[] = [];
+  const deliver = async (_: unknown, _sub: unknown, tag: string) => {
+    sent.push(tag);
+    return 201;
+  };
+  await Promise.all([schedule(env, now, deliver), schedule(env, now, deliver)]);
+  assert.equal(sent.length, 1);
+  assert.match(sent[0], /^net-hara-/);
+  await schedule(env, now + 25 * 60000, deliver);
+  assert.equal(sent.length, 2);
+  await netRequest(DB, env, "a", "DELETE", "hara", {});
+  await schedule(env, now + 7 * 86400000, deliver);
+  assert.equal(sent.length, 2);
+  sqlite.exec("DELETE FROM learners WHERE id='b'");
+  assert.equal(
+    sqlite.prepare("SELECT count(*) AS n FROM net_reminders").get()?.n,
+    0,
+  );
+});
 test("private daily reminders use local time, deduplicate deliveries and retire expired subscriptions", async () => {
   const { sqlite, DB } = database();
   const env = {

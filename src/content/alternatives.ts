@@ -1,5 +1,100 @@
 // Each entry explains the three distractors in the pinned NCVEC revision.
 export const alternatives: Partial<Record<string, Record<string, string>>> = {
+  T4B02: {
+    B: "These encoders send tones. A tone can help open a repeater after you tune to it.",
+    C: "Automatic frequency control corrects small tuning errors. You still have to select the station.",
+    D: "Only the keypad and VFO knob in this list let you choose a frequency directly.",
+  },
+  T4B03: {
+    B: "Volume controls audio that has already passed the squelch. A louder setting cannot open a closed gate.",
+    C: "Look for the squelch threshold or monitor button. There is no standard anti-squelch setting to find.",
+    D: "A stricter noise filter can hide a weak caller. Open the squelch and listen through the hiss.",
+  },
+  T4B04: {
+    A: "A voice shifting up in pitch is a clue to mistuned single sideband. FM recovers speech from changes in frequency.",
+    B: "Tuning below an FM station does not simply lower the speaker’s voice. The voice can sound rough in either direction.",
+    C: "Part of the signal can fall outside the receiver filter. Turning up the volume will leave that distortion in place.",
+  },
+  T4B05: {
+    A: "Deviation measures how far the signal swings from its center frequency. A scanner looks for occupied channels.",
+    B: "Scanning changes what you hear. It cannot control interference that other receivers hear.",
+    D: "An antenna analyzer can sweep for resonance. A receiver scanning channels listens for signals already on the air.",
+  },
+  T7A02: {
+    B: "An antenna tuner can transform the impedance the radio sees. A transceiver can work with a separate tuner.",
+    C: "A Morse decoder can turn received code into text. A radio can be a transceiver even if it has no decoder.",
+    D: "A transverter shifts signals between bands. Your handheld can transmit and receive on a single band without one.",
+  },
+  T7A01: {
+    A: "RF gain controls amplification. The weakest signal you can detect also depends on the noise in the receiver.",
+    C: "Selectivity matters when two nearby stations compete. Here the test is whether you can detect even one faint station.",
+    D: "Harmonic distortion measures extra frequency components that change the shape of a signal.",
+  },
+  T7A04: {
+    A: "The word ‘discriminate’ is a hint about separating signals. The receiver specification to look for is selectivity.",
+    B: "A sensitive receiver may hear both stations very well and still struggle to separate them.",
+    D: "Harmonic distortion describes unwanted multiples of a signal frequency. A nearby station can interfere even with a perfectly linear receiver.",
+  },
+  T7A11: {
+    B: "Automatic frequency control keeps a receiver centered after tuning. The VFO supplies the adjustable frequency used for tuning.",
+    C: "A beat frequency oscillator makes a CW signal audible as a tone. The VFO lets you select which signal to hear.",
+    D: "SSB generation and recovery require modulation and demodulation stages. The VFO provides a tuning signal for the radio.",
+  },
+  T7A05: {
+    A: "A reactance modulator can vary an oscillator’s frequency as you speak. The oscillator produces the repeating signal.",
+    B: "A phase modulator changes the phase of a carrier that already exists.",
+    C: "A low-pass filter lets lower frequencies through and reduces higher ones. It needs a signal at its input.",
+  },
+  T7A03: {
+    A: "A phase splitter makes copies with different phases. Their frequency stays the same.",
+    C: "A signal inverter reverses polarity. A 1 kHz tone still repeats 1,000 times per second after inversion.",
+    D: "An ideal amplifier increases signal strength while preserving the original frequency.",
+  },
+  T4B07: {
+    A: "A programming cable may carry the code plug to the radio. The file can still be saved after you unplug the cable.",
+    C: "The programming software edits the code plug. Two radios running the same software can have different channel lists.",
+    D: "A codec handles the voice itself. The code plug contains settings such as which talkgroup a channel uses.",
+  },
+  T3B05: {
+    A: "At the same speed, twice as many cycles must fit in the same distance. Each cycle is half as long.",
+    C: "A 2-meter signal and a 70-centimeter signal travel at nearly the same speed in air but have different wavelengths.",
+    D: "A longer path fits more cycles of the same wave. Moving the receiver farther away does not retune the transmitter.",
+  },
+  T3B06: {
+    A: "Multiplying makes wavelength grow as frequency goes up. Try doubling the frequency and check that the wavelength halves.",
+    B: "Using hertz calls for 300 million meters per second divided by the frequency. The shortcut 300 assumes MHz.",
+    C: "The fraction is upside down. At 150 MHz this gives 0.5, while a wave travels about 2 meters per cycle.",
+  },
+  T3B07: {
+    B: "A label like ‘2 meters’ has a physical meaning. It tells you approximately how far the wave travels in one cycle.",
+    C: "Two people can store different frequencies in memory channel 3. The band name stays the same across radios.",
+    D: "A channel number can identify a preset within a band, so the choices do not all identify bands.",
+  },
+  T3B11: {
+    A: "This is half the free-space speed. Check it against 150 MHz, where each of 150 million cycles covers about two meters.",
+    C: "The number looks familiar, but the units have changed. Light travels roughly 671 million miles per hour.",
+    D: "In miles, light covers about 186,000 every second. Multiply by 3,600 seconds to get the much larger hourly distance.",
+  },
+  T3A01: {
+    A: "Humidity along the path changes very little when you step sideways. The distance to a nearby reflector can change by a large part of a wavelength.",
+    B: "A nearby VHF repeater can fade behind a building even when the signal never reaches the ionosphere.",
+    D: "Doppler shift depends on motion. You can stand still at two nearby spots and hear very different strengths.",
+  },
+  T3A06: {
+    A: "Alternating speakers take turns. Picket fencing can happen during one continuous transmission.",
+    C: "A vertical antenna may use ground radials. Picket fencing describes a sound you hear when moving.",
+    D: "Fixed interference appears at particular places on the dial. Picket fencing can flutter while you stay on one frequency.",
+  },
+  T3A08: {
+    A: "Faraday rotation changes polarization. Describing it as a frequency shift mixes up two wave properties.",
+    B: "Lightning can add bursts of noise. Fading can occur even in quiet conditions as paths through the ionosphere change.",
+    C: "Intermodulation creates extra signals when signals mix in a nonlinear device. Here the same station arrives by several paths.",
+  },
+  T3A10: {
+    A: "Faster symbols are shorter, so a delayed copy may overlap even more of the next symbol.",
+    B: "Slowing down can help, but the delay between arrivals matters. Counting the paths alone gives no required rate.",
+    C: "FM still experiences cancellation when copies arrive out of phase. A deep fade can corrupt the data.",
+  },
   T1A01: {
     A: "Personal contacts are common. The stated purpose here concerns developing skills.",
     B: "Contesting is one activity within the service rather than a stated basis for it.",

@@ -46,6 +46,11 @@ test("complete a fresh exam offline without advancing a lesson", async ({
   page.once("dialog", (d) => d.accept());
   await click("Submit exam");
   await expect(page.getByText("35 / 35 · Passed")).toBeVisible();
+  await click("Progress");
+  const topics = page.getByRole("region", { name: "Practice by topic" });
+  await expect(topics).toContainText("Exam · Flagged");
+  await expect(topics).toContainText("34 of 35");
+  await click("Exam");
   await expect(
     page.locator("summary").filter({ hasText: /T\d[A-Z]\d\d · Correct/ }),
   ).toHaveCount(35);

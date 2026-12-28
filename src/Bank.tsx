@@ -7,12 +7,14 @@ import { letters, pool, questions } from "./domain/study";
 import { pendingDrills, type DrillAction, type Drills } from "./domain/drill";
 export function Bank({
   question,
+  related,
   fresh,
   drills,
   dispatch,
   back,
 }: {
   question?: string;
+  related?: string;
   fresh: boolean;
   drills: Drills;
   dispatch: (action: DrillAction) => void;
@@ -81,6 +83,13 @@ export function Bank({
             {why && <p>{why}</p>}
             <Alternatives question={q} choice={d.choice} />
             {pending.has(q.id) && <p>Saved for practice review.</p>}
+            {related && (
+              <button
+                onClick={() => dispatch({ op: "open", question: related })}
+              >
+                Try another on this topic
+              </button>
+            )}
           </div>
         ) : (
           <button

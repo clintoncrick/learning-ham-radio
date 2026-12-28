@@ -16,6 +16,7 @@ import {
 import worker from "../worker/index";
 import { examples } from "../src/content/examples";
 import { alternatives } from "../src/content/alternatives";
+import { practicePlan } from "../src/domain/practicePlan";
 import { weeklyProgress, emptyCourse } from "../src/domain/study";
 test("worked examples and distractors match the curriculum and official keys", () => {
   assert.deepEqual(Object.keys(examples).sort(), [...course.lessons].sort());
@@ -25,7 +26,7 @@ test("worked examples and distractors match the curriculum and official keys", (
     assert.notEqual(example.solution, example.prompt);
   }
   for (const q of lessons
-    .filter((u) => ["16", "50"].includes(u.number))
+    .filter((u) => Number(u.number) <= 5 || ["16", "50"].includes(u.number))
     .flatMap((u) => u.checks))
     assert.ok(alternatives[q.id]);
   for (const [id, notes] of Object.entries(alternatives)) {
@@ -35,6 +36,7 @@ test("worked examples and distractors match the curriculum and official keys", (
       [...letters].filter((l) => l !== q.key),
     );
     assert.equal(new Set(Object.values(notes!)).size, 3);
+    for (const text of Object.values(notes!)) assert.ok(text.trim(), id);
   }
 });
 test("weekly progress counts a repeated question once and tracks latest confidence", () => {
@@ -70,9 +72,61 @@ test("weekly progress counts a repeated question once and tracks latest confiden
     },
   };
   const [week] = weeklyProgress(state);
+  assert.equal(practicePlan(state).confident, 1);
+  assert.equal(practicePlan(state).targets.length, 0);
   assert.equal(week.seen, 1);
   assert.equal(week.pending, 0);
   assert.equal(week.complete, 0);
+});
+test("topic practice combines scored evidence without changing course or exam results", () => {
+  const paper = {
+    id: "one",
+    date: "2027-01-01",
+    revision: pool.revision,
+    index: 0,
+    ids: ["T4B02", "T4B03", "T4B04"],
+    answers: { T4B02: "A", T4B03: "A", T4B04: "B" },
+    flags: ["T4B02", "T4B03"],
+    submitted: "2027-01-02",
+  };
+  assert.equal(
+    practicePlan({
+      ...emptyCourse,
+      exams: { active: { ...paper, submitted: "" }, history: [] },
+    }).tried,
+    0,
+  );
+  const course = { ...emptyCourse, exams: { active: null, history: [paper] } };
+  const plan = practicePlan(course);
+  assert.equal(plan.tried, 3);
+  assert.equal(plan.targets.length, 2);
+  assert.equal(plan.targets[0].pending, 2);
+  assert.equal(plan.targets[0].next.id, "T4B04");
+  assert.equal(plan.targets[1].next.reason, "Flagged");
+  assert.equal(plan.related("T4B02"), "T7A11");
+  const drill = {
+    question: "T4B04",
+    choice: "D",
+    revision: pool.revision,
+    id: "practice",
+    guess: false,
+    at: "2027-01-03",
+  };
+  const after = (answer: typeof drill) =>
+    practicePlan({
+      ...course,
+      drills: { ...course.drills, history: [answer] },
+    });
+  assert.equal(
+    after({ ...drill, at: "2027-01-01" }).targets[0].next.source,
+    "Exam",
+  );
+  assert.equal(after({ ...drill, guess: true }).confident, 0);
+  assert.equal(after(drill).tried, 3);
+  assert.equal(after(drill).confident, 1);
+  assert.equal(after(drill).targets[0].next.id, "T4B02");
+  assert.equal(paper.answers.T4B04, "B");
+  assert.equal(weeklyProgress(course)[0].seen, 0);
 });
 test("corrected public release and figure coverage", () => {
   const data = readFileSync("src/content/e2-2026.json", "utf8").replaceAll(

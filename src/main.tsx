@@ -6,6 +6,8 @@ import { Alternatives } from "./Alternatives";
 import { examples } from "./content/examples";
 import { Figure } from "./Figure";
 import { Bank } from "./Bank";
+import { PracticeTargets } from "./PracticeTargets";
+import { practicePlan } from "./domain/practicePlan";
 import { Exam } from "./Exam";
 import { version } from "../package.json";
 import { createRoot } from "react-dom/client";
@@ -704,6 +706,13 @@ function Study({ account }: { account: Account }) {
             lesson when you are done.
           </p>
         )}
+        <PracticeTargets
+          course={course}
+          open={(id) => {
+            navigate("question/" + id);
+            focus();
+          }}
+        />
         <details>
           <summary>Progress by week</summary>
           <p>
@@ -990,6 +999,11 @@ function Study({ account }: { account: Account }) {
               ) : bankMode && !course.exams.active ? (
                 <Bank
                   question={question}
+                  related={
+                    question && course.drills.feedback
+                      ? practicePlan(course).related(question)
+                      : undefined
+                  }
                   fresh={
                     attemptRoute !== route ||
                     course.drills.draft?.question !== question

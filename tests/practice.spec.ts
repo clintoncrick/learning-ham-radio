@@ -1,6 +1,44 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { pool } from "../src/domain/study";
+test("offline topic practice explains a miss, opens blank and clears after a confident retry", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/#/question/T4B02");
+  await expect(page.locator("footer")).toContainText("Ready offline", {
+    timeout: 20000,
+  });
+  await context.setOffline(true);
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await page.locator(".options button").nth(1).click();
+  await expect(page.getByText(/These encoders/)).toHaveCount(0);
+  await click("Check answer");
+  await expect(page.getByText(/These encoders/)).toBeVisible();
+  await page.getByText("Compare the other choices").click();
+  await expect(
+    page.getByText(
+      /Automatic frequency control keeps|Automatic frequency control corrects/,
+    ),
+  ).toBeVisible();
+  await click("Progress");
+  await page.reload();
+  const topics = page.getByRole("region", { name: "Practice by topic" });
+  await expect(topics).toContainText("Practice · Missed · T4B02");
+  await topics.getByRole("button").click();
+  await expect(page.locator(".options [aria-pressed=true]")).toHaveCount(0);
+  await expect(page.getByText(/These encoders/)).toHaveCount(0);
+  await page.locator(".options button").first().click();
+  await click("Check answer");
+  await click("Try another on this topic");
+  await expect(page).toHaveURL(/question\/T4B04$/);
+  await expect(page.locator(".options [aria-pressed=true]")).toHaveCount(0);
+  await click("Progress");
+  await expect(topics).toContainText("No outstanding misses");
+  await expect(page.locator(".totals")).toContainText("0/50");
+});
 test("radio lab and question bank work offline without course activity", async ({
   page,
   context,

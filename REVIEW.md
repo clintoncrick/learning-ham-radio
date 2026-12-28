@@ -2,6 +2,13 @@
 
 Review these milestones in the current app. You can jump to any lesson under Learn. If you already finished the first lesson, try a new one for the blank-answer check. Keep your original browser profile and export a guest backup before testing a restore.
 
+## Topic practice
+
+- [ ] In the question bank, open T4B02 and choose B. Check that the encoder explanation appears only after checking the answer. Expand the comparison to see C and D.
+- [ ] Reload Progress offline. Under Practice by topic, choose tuning. The retry should open with all choices blank. Choose A, check it and try another question on tuning if one is available.
+- [ ] Confirm that the confident answer clears T4B02 from topic practice without changing lesson completion or exam scores.
+- [ ] Flag a question on an exam. Pause and verify that topic practice is unavailable. After submitting, a correct flagged item should appear in topic practice.
+
 ## Feedback fixes · 28379ed
 
 - [ ] On a fresh question, no answer is selected and Check answer is disabled. Pick A and check it.

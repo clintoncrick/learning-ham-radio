@@ -44,7 +44,9 @@ Regional schedules come from [Schoolcraft](https://www.scararadio.org/), [Delta]
 
 ## Independent practice
 
-During Learn, open **Try another example** and predict the result before tapping **Show reasoning**. Each session has one optional text exercise outside the narrated lesson. These do not affect your score. Sessions 16 and 50 also explain each incorrect choice after checking. This feedback appears in bank practice and submitted exams too.
+During Learn, open **Try another example** and predict the result before tapping **Show reasoning**. Each session has one optional text exercise outside the narrated lesson. These do not affect your score. Sessions 1–5, 16 and 50 also explain each incorrect choice after checking. This feedback appears in bank practice and submitted exams too.
+
+Open **Progress → Practice by topic** after checking a question. The latest scored answer per question counts across lesson checks, reviews, bank practice and submitted exams. Misses come first, followed by guesses and exam flags. Each topic offers one retry at a time. Answer correctly without guessing to clear that question here. The original lesson review queue and exam results stay intact. After a bank answer, **Try another on this topic** opens a related question when one is still untried. Topic practice waits until any active exam or quick review is finished.
 
 Open **Progress → Progress by week** to compare completions, distinct lesson questions tried, items to review and approximate study time. Guest results stay in the current browser. A configured Worker can offer [Google sign-in, manual or automatic sync and daily reminders](docs/ACCOUNTS-AND-REMINDERS.md). The Vite preview is guest-only.
 

@@ -284,13 +284,59 @@ test("reminders need a click and can be paused or revoked", async ({
   expect(netLead).toBe(0);
 });
 
+test("regional filters distinguish FM, online HF options and in-person events offline", async ({
+  page,
+  context,
+}) => {
+  await page.clock.setFixedTime(new Date("2027-01-01T12:00:00Z"));
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/#/local");
+  await expect(page.locator("footer")).toContainText("Ready offline", {
+    timeout: 20000,
+  });
+  const area = page.getByRole("combobox", { name: "Area", exact: true });
+  const kind = page.getByRole("combobox", { name: "How to join", exact: true });
+  const events = page.locator(".net");
+  await page.getByText("Six linked repeater frequencies").click();
+  await expect(page.locator(".linked dd")).toHaveCount(6);
+  await kind.selectOption("FM");
+  await expect(events).toHaveCount(7);
+  await expect(page.getByText(/Baofeng UV-5R8W/)).toBeVisible();
+  await area.selectOption("Central U.P.");
+  await expect(events).toHaveCount(3);
+  await expect(events.first()).toContainText("Delta County");
+  await kind.selectOption("HF");
+  await expect(events).toHaveCount(1);
+  await expect(events).toContainText("Tuesdays · 7:30 PM ET");
+  await expect(events).toContainText("3900 kHz LSB");
+  await expect(
+    events.getByRole("link", { name: /online receiver/ }),
+  ).toHaveAttribute("href", "https://www.receiverbook.de/map");
+  await kind.selectOption("Meeting");
+  await expect(page.getByText(/No matching events/)).toBeVisible();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(events).toHaveCount(12);
+  await context.setOffline(true);
+  await page.reload();
+  await area.selectOption("Copper Country");
+  await expect(events).toHaveCount(4);
+  await expect(events.first()).toContainText("Keweenaw ARES and Skywarn");
+  const saturday = events.nth(1);
+  await expect(saturday).toContainText("3812 kHz LSB");
+  await expect(saturday).toContainText("Reconnect for the receiver map");
+  await expect(page.getByText(/About 8:30 PM ET/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});
+
 test("local calendar links align with the reminder controls", async ({
   page,
 }) => {
   await page.clock.setFixedTime(new Date("2027-01-01T12:00:00Z"));
   await page.goto("/#/local");
   const actions = page.locator(".net-actions");
-  await expect(actions).toHaveCount(4);
+  await expect(actions).toHaveCount(12);
   await page.evaluate(() => document.fonts.ready);
   for (const width of [1025, 721, 390, 320]) {
     await page.setViewportSize({ width, height: 800 });

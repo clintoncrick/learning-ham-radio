@@ -36,7 +36,9 @@ Tabs in the same browser profile at the same address follow saved progress. If t
 
 ## Local radio
 
-Open **Local** (`#/local`) for Marquette-area nets and winter club meetings. The [HARA bulletin](https://www.qsl.net/k8lod/) links to the [regional repeater feed](https://www.broadcastify.com/listen/feed/40699). Press play on Broadcastify. The feed can be silent or unavailable. The HF schedules use the club bulletin and [Michigan ARPSC listing](https://mi-arpsc.org/net/UPN/). A scheduled window does not confirm live activity. Recheck dates before traveling.
+Open **Local** (`#/local`) and filter by area or listening equipment. For a UV-5R8W choose **FM handheld**. The [HARA bulletin](https://www.qsl.net/k8lod/) lists six linked repeater outputs and the [regional repeater feed](https://www.broadcastify.com/listen/feed/40699). Press play on Broadcastify. Other counties’ nets may use entirely separate systems. For HF, choose a receiver near Michigan on the [Receiverbook map](https://www.receiverbook.de/map) and enter the indicated kHz and sideband. A scheduled window does not confirm live activity or receiver availability.
+
+Regional schedules come from [Schoolcraft](https://www.scararadio.org/), [Delta](https://k8pl.org/call-nets/), [Copper Country](https://ccraa.net/) and [Keweenaw](https://kcra-mi.net/). For Houghton, the Copper Country home page and Keweenaw agree on 8 PM Eastern. For the Upper Peninsula HF net, alerts use the [Michigan ARPSC listing](https://mi-arpsc.org/net/UPN/). Delta lists a different Sunday time. Check club notices before traveling.
 
 **Add this date** saves a single 30-minute calendar entry with the selected alert. Your calendar controls whether imported alarms fire. Signed-in users can also enable recurring push for individual events. Neither listening nor reminders change course progress.
 

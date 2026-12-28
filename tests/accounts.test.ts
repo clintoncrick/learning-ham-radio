@@ -236,6 +236,77 @@ test("Marquette net windows follow Eastern time and calendar alerts respect indi
     /TRIGGER:-PT30M/,
   );
 });
+test("regional nets use unique IDs, consistent calendar times and independent listening windows", () => {
+  assert.equal(new Set(nets.map((n) => n.id)).size, nets.length);
+  const now = Date.parse("2027-01-01T12:00:00Z");
+  const expected: Record<string, string> = {
+    scara: "2027-01-06T00:00Z",
+    "district-8": "2027-01-06T00:30Z",
+    cupan: "2027-01-08T00:00Z",
+    delta: "2027-01-04T00:00Z",
+    houghton: "2027-01-07T01:00Z",
+    ontonagon: "2027-01-07T01:30Z",
+    keweenaw: "2027-01-02T02:00Z",
+    "rag-chew": "2027-01-02T14:00Z",
+  };
+  for (const [id, utc] of Object.entries(expected)) {
+    const net = nets.find((n) => n.id === id)!;
+    const start = Date.parse(utc);
+    assert.equal(nextNet(net, now), start, id);
+    assert.equal(nextNet(net, start + 1799999), start, id);
+    assert.equal(nextNet(net, start + 1800000), start + 7 * 86400000, id);
+    const event = decodeURIComponent(calendar(net, start, 15));
+    assert.ok(
+      event.includes("DTSTART:" + utc.replace(/[-:]/g, "").replace("Z", "00Z")),
+    );
+    assert.ok(event.includes("URL:" + net.source));
+    assert.ok(!event.includes("LOCATION:"));
+  }
+  const hf = nets.find((n) => n.id === "district-8")!;
+  assert.equal(
+    nextNet(hf, Date.parse("2027-03-13T12:00Z")),
+    Date.parse("2027-03-16T23:30Z"),
+  );
+});
+test("simultaneous nets retry only the failing delivery and retire only an expired subscription", async () => {
+  const { sqlite, DB } = database();
+  const env = {
+    DB,
+    VAPID_PRIVATE_KEY: "test",
+    VAPID_PUBLIC_KEY: "test",
+    VAPID_SUBJECT: "test",
+  };
+  sqlite.exec("INSERT INTO learners VALUES ('a','one')");
+  const insert = sqlite.prepare(
+    "INSERT INTO net_reminders(learner,net,device,subscription,lead) VALUES('a',?,?, '{}',10)",
+  );
+  for (const id of ["hara", "delta"]) insert.run(id, id);
+  const start = Date.parse("2027-01-04T00:00Z");
+  const sent: string[] = [];
+  const send = async (_: unknown, _sub: unknown, tag: string) => {
+    sent.push(tag);
+    if (tag.startsWith("net-hara-")) return 201;
+    return sent.filter((x) => x === tag).length === 1 ? 503 : 410;
+  };
+  await schedule(env, start - 600001, send);
+  assert.deepEqual(sent, []);
+  await schedule(env, start - 600000, send);
+  await schedule(env, start - 300000, send);
+  assert.deepEqual(sent.sort(), [
+    "net-delta-" + start,
+    "net-delta-" + start,
+    "net-hara-" + start,
+  ]);
+  assert.deepEqual(
+    sqlite
+      .prepare("SELECT net FROM net_reminders")
+      .all()
+      .map((row) => row.net),
+    ["hara"],
+  );
+  await schedule(env, start + 7 * 86400000, send);
+  assert.equal(sent.length, 3);
+});
 test("net subscriptions are per learner and event, independent of study, with one delivery per occurrence", async () => {
   const { sqlite, DB } = database();
   const env = {

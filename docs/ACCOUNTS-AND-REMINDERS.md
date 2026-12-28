@@ -117,6 +117,10 @@ Apply `0003_net_reminders.sql` after migration 0002 before deploying v0.11.0. Th
 
 Local and study alerts share the browser push subscription. Turning one off removes only its server schedule. Signing out keeps schedules active. Account deletion removes them. To stop all alerts on a shared phone, revoke notification permission in the browser. No location access is used.
 
+### Maintaining the regional schedule
+
+Keep event IDs stable in `src/domain/nets.ts`. Subscriptions follow those IDs. Use separate IDs for different nets on the same channel and never reuse retired IDs. Current event times use Eastern time. Convert any Central time listing before adding it. For approximate starts, use the earliest advertised time and explain the window on the event card. Check the source before changing a recurring time. Area and equipment filters only affect what is visible.
+
 ## Release order
 
 1. Local identity and isolation tests with fake accounts, followed by a private Google test client.

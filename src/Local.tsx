@@ -4,6 +4,10 @@ import { api, notificationStep, type Account } from "./Account";
 import {
   calendar,
   club,
+  delta,
+  linked,
+  receiverMap,
+  recurrence,
   leads,
   nets,
   nextNet,
@@ -34,6 +38,8 @@ export function Local({ account }: { account: Account }) {
   const [alerts, setAlerts] = useState<Alert[]>();
   const [failed, fail] = useState(false);
   const [retry, reload] = useState(0);
+  const [area, setArea] = useState("");
+  const [kind, setKind] = useState("");
   const session = account.session;
   useEffect(() => {
     function update() {
@@ -69,13 +75,16 @@ export function Local({ account }: { account: Account }) {
     };
   }, [enabled, session?.learner, retry]);
   const events = nets
+    .filter(
+      (net) => (!area || net.area === area) && (!kind || net.kind === kind),
+    )
     .map((net) => ({ net, start: nextNet(net, now) }))
     .filter((e) => Number.isFinite(e.start))
     .sort((a, b) => a.start - b.start);
   return (
     <div className="local">
-      <small>Local radio · Marquette, MI</small>
-      <h1>Listen around Marquette</h1>
+      <small>Local radio · Michigan</small>
+      <h1>Listen across the Upper Peninsula</h1>
       <section className="receiver">
         <small>
           <RadioTower size={18} /> U.P. linked repeaters
@@ -101,6 +110,24 @@ export function Local({ account }: { account: Account }) {
           longer listening may require a free account.
         </p>
       </section>
+      <details className="linked">
+        <summary>Six linked repeater frequencies</summary>
+        <p>
+          Try the nearest output in FM receive mode. Terrain and link
+          availability affect what you hear.{" "}
+          <a href={club} target="_blank" rel="noreferrer">
+            HARA repeater list ↗
+          </a>
+        </p>
+        <dl>
+          {linked.map(([town, freq]) => (
+            <div key={town}>
+              <dt>{town}</dt>
+              <dd>{freq} MHz</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
       <h2>On the calendar</h2>
       <p>
         Times shown for your device. A net is a scheduled radio gathering. The
@@ -125,6 +152,58 @@ export function Local({ account }: { account: Account }) {
           <button onClick={() => reload(retry + 1)}>Retry</button>
         </p>
       )}
+      <div className="net-filters">
+        <label>
+          Area
+          <select value={area} onChange={(e) => setArea(e.target.value)}>
+            <option value="">All areas</option>
+            {Array.from(new Set(nets.map((net) => net.area))).map((region) => (
+              <option key={region} value={region}>
+                {region === "Upper Peninsula" ? "Region-wide" : region}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          How to join
+          <select value={kind} onChange={(e) => setKind(e.target.value)}>
+            <option value="">All events</option>
+            <option value="FM">FM handheld</option>
+            <option value="HF">HF / online SDR</option>
+            <option value="Meeting">In person</option>
+          </select>
+        </label>
+      </div>
+      <p aria-live="polite" className="net-count">
+        {events.length === 0
+          ? "No matching events"
+          : events.length +
+            " upcoming " +
+            (events.length === 1 ? "event" : "events")}
+        {(kind || area) && (
+          <button
+            onClick={() => {
+              setKind("");
+              setArea("");
+            }}
+          >
+            Clear filters
+          </button>
+        )}
+      </p>
+      {kind === "FM" && (
+        <p>
+          FM handhelds like the Baofeng UV-5R8W can tune these frequencies.
+          You’ll need to be within range of the repeater.
+        </p>
+      )}
+      {kind === "HF" && (
+        <p>
+          For online listening, choose a receiver near the U.P. with the right
+          band. Enter the frequency in kHz and select the sideband shown.
+          Reception and available slots vary.
+        </p>
+      )}
       {events.map(({ net, start }) => {
         const saved = alerts?.find((r) => r.net === net.id);
         return (
@@ -147,12 +226,8 @@ export function Local({ account }: { account: Account }) {
         );
       })}
       <p className="fine">
-        Schedules can change. Check the{" "}
-        <a href={club} target="_blank" rel="noreferrer">
-          HARA bulletin
-        </a>{" "}
-        before heading out. Listening only? Leave push-to-talk alone and VOX
-        off.
+        Schedules can change. Check each club’s schedule before heading out.
+        Listening only? Leave push-to-talk alone and VOX off.
       </p>
     </div>
   );
@@ -238,14 +313,7 @@ function EventCard({
       lock(false);
     }
   }
-  const recurring =
-    "dates" in net
-      ? "Winter dates"
-      : net.weekday === null
-        ? "Daily"
-        : net.weekday === 0
-          ? "Sundays"
-          : "Fridays";
+  const recurring = recurrence(net);
   const minutes = Math.ceil((start - now) / 60000);
   return (
     <section className="net" aria-label={net.name}>
@@ -255,7 +323,8 @@ function EventCard({
           : minutes <= 60
             ? "Starts in " + minutes + " min"
             : recurring}{" "}
-        · {eastern.format(start)} ET
+        · {net.kind !== "Meeting" && net.approximate ? "About " : ""}
+        {eastern.format(start)} ET · {net.area}
       </small>
       <h3>{net.name}</h3>
       <time dateTime={new Date(start).toISOString()}>
@@ -265,9 +334,11 @@ function EventCard({
         {net.frequency}{" "}
         {net.id === "hara"
           ? "· Linked feed"
-          : "dates" in net
+          : net.kind === "Meeting"
             ? ""
-            : "· HF receiver"}
+            : net.kind === "FM"
+              ? "· FM handheld"
+              : "· HF receiver"}
       </strong>
       <p>
         {net.tip}{" "}
@@ -275,6 +346,28 @@ function EventCard({
           Schedule ↗
         </a>
       </p>
+      {net.id === "up" && (
+        <p>
+          The Michigan ARPSC lists 5 PM Eastern daily.{" "}
+          <a href={delta} target="_blank" rel="noreferrer">
+            Delta County
+          </a>{" "}
+          lists noon on Sundays. Alerts follow the 5 PM listing.
+        </p>
+      )}
+      {net.kind === "HF" && (
+        <p>
+          {online ? (
+            <a href={receiverMap} target="_blank" rel="noreferrer">
+              Find an online receiver ↗
+            </a>
+          ) : (
+            "Reconnect for the receiver map"
+          )}{" "}
+          · {Math.round(parseFloat(net.frequency) * 1000)} kHz{" "}
+          {net.frequency.split(" ").at(-1)}
+        </p>
+      )}
       {saved && (
         <p role="status">
           <Bell size={15} /> {recurring} · {saved.lead} minutes before{" "}

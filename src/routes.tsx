@@ -16,6 +16,7 @@ type Route = {
   lesson?: string;
   bank?: boolean;
   question?: string;
+  spaced?: boolean;
   invalid?: boolean;
 };
 export function parseRoute(hash: string): Route {
@@ -27,13 +28,20 @@ export function parseRoute(hash: string): Route {
   const n = /^lesson\/(\d{1,2})$/.exec(path)?.[1];
   const lesson = lessons.find((l) => Number(l.number) === Number(n));
   if (lesson) return { tab: "Today", lesson: lesson.id };
-  const id = /^question\/(t\d[a-z]\d{2})$/.exec(path)?.[1]?.toUpperCase();
+  const id = /^(?:question|review)\/(t\d[a-z]\d{2})$/
+    .exec(path)?.[1]
+    ?.toUpperCase();
   if (
     id &&
     pool.items.some((q) => q.id === id) &&
     !(pool.withdrawn as string[]).includes(id)
   )
-    return { tab: "Learn", bank: true, question: id };
+    return {
+      tab: "Learn",
+      bank: true,
+      question: id,
+      spaced: path.startsWith("review/"),
+    };
   return { tab: "Today", invalid: true };
 }
 export function useRoute() {

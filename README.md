@@ -44,7 +44,11 @@ Regional schedules come from [Schoolcraft](https://www.scararadio.org/), [Delta]
 
 ## Independent practice
 
-During Learn, open **Try another example** and predict the result before tapping **Show reasoning**. Each session has one optional text exercise outside the narrated lesson. These do not affect your score. Sessions 1–5, 16 and 50 also explain each incorrect choice after checking. This feedback appears in bank practice and submitted exams too.
+During Learn, open **Try another example** and predict the result before tapping **Show reasoning**. Each session has one optional text exercise outside the narrated lesson. These do not affect your score. All 409 questions explain each wrong choice after checking or submitting an exam. Expand **Compare the other choices** to see the remaining explanations.
+
+Under **Progress → Spaced review**, misses, guesses and exam flags return after 10 minutes. A confident correct answer starts a one-day interval. Further confident answers when due extend it to 3, 7, 14 and then 30 days. Early confident repeats preserve the due date. The app rebuilds this schedule offline from dated attempts, including restored or synced history. Reviews do not change your lesson completion, submitted scores or push reminders.
+
+**Exam readiness** on Progress and Exam summarizes the latest five submitted exams. Compare your score trend, average and pass count with your current streak of scores at or above 30. Passing takes 26 of 35. Three consecutive scores of 30 or higher is a personal study goal. Expand **Scores by area** on Progress to retry a miss or flag in a weak area. The dashboard stays hidden during an active exam.
 
 Open **Progress → Practice by topic** after checking a question. The latest scored answer per question counts across lesson checks, reviews, bank practice and submitted exams. Misses come first, followed by guesses and exam flags. Each topic offers one retry at a time. Answer correctly without guessing to clear that question here. The original lesson review queue and exam results stay intact. After a bank answer, **Try another on this topic** opens a related question when one is still untried. Topic practice waits until any active exam or quick review is finished.
 

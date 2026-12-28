@@ -7,7 +7,10 @@ export default defineConfig({
     rollupOptions: {
       output: {
         // Keep the dated exam pool cacheable across lesson edits.
-        manualChunks: { "technician-pool": ["./src/content/e2-2026.json"] },
+        manualChunks: {
+          "technician-pool": ["./src/content/e2-2026.json"],
+          "choice-feedback": ["./src/content/alternatives.ts"],
+        },
       },
     },
   },

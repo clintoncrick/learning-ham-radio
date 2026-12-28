@@ -1,0 +1,87 @@
+{
+  "T4A01": {
+    "A": "The voltage exceeds a typical mobile radio’s rating.",
+    "B": "Four amperes provides only 55.2 watts before conversion losses.",
+    "C": "Ample current cannot make excessive voltage safe."
+  },
+  "T4A02": {
+    "B": "Installation position cannot establish the meter’s operating range.",
+    "C": "SWR alone leaves the wattage and band unspecified.",
+    "D": "A meter measures mismatch without correcting it."
+  },
+  "T4A03": {
+    "B": "A DC supply needs low wiring resistance for efficient delivery.",
+    "C": "Thick conductors alone cannot eliminate RF pickup.",
+    "D": "Steady DC loses energy as heat in wire resistance."
+  },
+  "T4A04": {
+    "A": "A text terminal lacks the FT8 audio processing.",
+    "C": "FT8 software can encode and decode through an audio interface.",
+    "D": "A website cannot replace the two audio paths."
+  },
+  "T4A05": {
+    "B": "The supply measures DC input before RF conversion.",
+    "C": "Push-to-talk carries a control signal.",
+    "D": "The supply lead carries current for the entire radio."
+  },
+  "T4A06": {
+    "A": "Status information leaves out both audio paths.",
+    "B": "The computer interface uses low-level signals.",
+    "D": "GPS data and power cannot carry the modem audio."
+  },
+  "T4A07": {
+    "A": "Push-to-talk expects a keying signal.",
+    "B": "A keying line supplies no received speech.",
+    "D": "This connects two outputs together."
+  },
+  "T4A09": {
+    "A": "Peak power overstates consumption during quieter periods.",
+    "C": "Multiplying power ratings cannot yield hours.",
+    "D": "Current squared times resistance produces watts."
+  },
+  "T4A10": {
+    "B": "FT8 uses a modem and radio audio path.",
+    "C": "RTTY decoding is a modem function.",
+    "D": "Meteor scatter relies on specialized over-the-air signaling."
+  },
+  "T4A11": {
+    "B": "A connector shell may lack a rated current path.",
+    "C": "Paint and isolated panels can interrupt continuity.",
+    "D": "A mechanical bracket makes an unreliable return conductor."
+  },
+  "T4A12": {
+    "A": "An antenna relay handles transmit and receive switching.",
+    "B": "Voice-operated switching is VOX.",
+    "D": "A security interlock restricts access."
+  },
+  "T4B01": {
+    "A": "Tuning stability depends on the frequency source.",
+    "C": "Antenna mismatch determines SWR.",
+    "D": "Sideband selection is a separate mode setting."
+  },
+  "T4B06": {
+    "A": "Gain control adjusts strength while leaving pitch unchanged.",
+    "B": "Changing filter width can cut speech frequencies without retuning them.",
+    "C": "Tone squelch controls whether audio passes."
+  },
+  "T4B08": {
+    "A": "One adjustable filter still selects one passband at a time.",
+    "C": "Memory capacity depends on storage.",
+    "D": "Transmit offset comes from frequency settings."
+  },
+  "T4B09": {
+    "A": "Several talkgroups can share a frequency.",
+    "B": "CTCSS selects analog tone access.",
+    "D": "A code plug is configuration data, not a physical plug."
+  },
+  "T4B10": {
+    "A": "A CW-sized filter cuts away most speech information.",
+    "B": "One kilohertz still removes important speech components.",
+    "D": "Extra width admits noise beyond the useful voice signal."
+  },
+  "T4B11": {
+    "B": "Output power does not identify the operator.",
+    "C": "The D-STAR voice format already specifies coding.",
+    "D": "The proposed power and codec requirements are unnecessary."
+  }
+}

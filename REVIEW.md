@@ -2,6 +2,12 @@
 
 Review these milestones in the current app. You can jump to any lesson under Learn. If you already finished the first lesson, try a new one for the blank-answer check. Keep your original browser profile and export a guest backup before testing a restore.
 
+## v0.12 · Explanations, spaced review and exam readiness
+
+- [ ] Open T7A07 in the bank. Choose A and check it. Confirm the Morse key explanation appears and compare C and D. Try a correct answer on another question and compare all three alternatives.
+- [ ] Leave the miss for 10 minutes. Open Progress offline, start the due review and confirm the question opens blank. Answer correctly without guessing and check the next review date.
+- [ ] Submit an exam with a flag. Expand Scores by area on Progress and retry the flagged question. Verify the submitted score stays fixed. Compare the chart with Exam history after multiple submissions.
+
 ## Topic practice
 
 - [ ] In the question bank, open T4B02 and choose B. Check that the encoder explanation appears only after checking the answer. Expand the comparison to see C and D.

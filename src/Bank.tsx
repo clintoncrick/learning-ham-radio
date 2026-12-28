@@ -1,4 +1,6 @@
 import { ShareLink } from "./routes";
+import { practicePlan } from "./domain/practicePlan";
+import type { CourseState } from "./domain/study";
 import { useState } from "react";
 import { Figure } from "./Figure";
 import { Alternatives } from "./Alternatives";
@@ -7,14 +9,16 @@ import { letters, pool, questions } from "./domain/study";
 import { pendingDrills, type DrillAction, type Drills } from "./domain/drill";
 export function Bank({
   question,
-  related,
+  spaced,
+  course,
   fresh,
   drills,
   dispatch,
   back,
 }: {
   question?: string;
-  related?: string;
+  spaced?: boolean;
+  course: CourseState;
   fresh: boolean;
   drills: Drills;
   dispatch: (action: DrillAction) => void;
@@ -45,10 +49,15 @@ export function Bank({
     const q = bank.get(d.question)!,
       why = questions.find((item) => item.id === q.id)?.why;
     const next = matches.find((item) => !seen.has(item.id) && item.id !== q.id);
+    const plan = feedback ? practicePlan(course) : undefined;
+    const related = !spaced && plan?.related(q.id);
+    const scheduled = plan?.schedule.get(q.id);
+    const following = plan?.due.find((r) => r.id !== q.id);
     return (
       <>
         <small>
-          Independent practice · {q.id} <ShareLink kind="question" id={q.id} />
+          {spaced ? "Spaced review" : "Independent practice"} · {q.id}{" "}
+          <ShareLink kind="question" id={q.id} />
         </small>
         <h2>{q.prompt}</h2>
         <Figure name={q.figure} />
@@ -83,6 +92,13 @@ export function Bank({
             {why && <p>{why}</p>}
             <Alternatives question={q} choice={d.choice} />
             {pending.has(q.id) && <p>Saved for practice review.</p>}
+            {scheduled && (
+              <p>
+                Next review for this question ·{" "}
+                {new Date(scheduled.due).toLocaleString()}
+              </p>
+            )}
+            {spaced && !following && <p>All caught up for now.</p>}
             {related && (
               <button
                 onClick={() => dispatch({ op: "open", question: related })}
@@ -102,9 +118,16 @@ export function Bank({
         )}
         <div className="row">
           <button onClick={() => dispatch({ op: "close" })}>
-            Back to bank
+            {spaced ? "Back to progress" : "Back to bank"}
           </button>
-          {feedback && next && (
+          {spaced && following && (
+            <button
+              onClick={() => dispatch({ op: "open", question: following.id })}
+            >
+              Next due
+            </button>
+          )}
+          {!spaced && feedback && next && (
             <button onClick={() => dispatch({ op: "open", question: next.id })}>
               Next unseen
             </button>

@@ -28,6 +28,9 @@ test("complete a fresh exam offline without advancing a lesson", async ({
       await click("Flag");
       await expect(btn("Submit exam")).toBeDisabled();
       await click("Pause exam");
+      await expect(
+        page.getByRole("region", { name: "Exam readiness" }),
+      ).toHaveCount(0);
       await expect(page.locator(".options")).toHaveCount(0);
       await click("Resume exam");
       await expect(page.locator("footer")).toContainText("Saved");
@@ -50,6 +53,23 @@ test("complete a fresh exam offline without advancing a lesson", async ({
   const topics = page.getByRole("region", { name: "Practice by topic" });
   await expect(topics).toContainText("Exam · Flagged");
   await expect(topics).toContainText("34 of 35");
+  const dashboard = page.getByRole("region", { name: "Exam readiness" });
+  await expect(dashboard.getByRole("progressbar")).toHaveAttribute(
+    "value",
+    "35",
+  );
+  await dashboard.getByText(/Scores by area/).click();
+  await expect(dashboard.getByRole("button", { name: /Retry T/ })).toHaveCount(
+    1,
+  );
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await dashboard.getByRole("button", { name: /Retry T/ }).click();
+  await expect(page.locator(".options button")).toHaveCount(4);
+  await expect(page.locator(".options [aria-pressed=true]")).toHaveCount(0);
   await click("Exam");
   await expect(
     page.locator("summary").filter({ hasText: /T\d[A-Z]\d\d · Correct/ }),

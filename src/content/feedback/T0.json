@@ -1,0 +1,167 @@
+{
+  "T0A01": {
+    "A": "Ordinary dry skin presents much higher resistance than a metal short. Keep tools and jewelry clear.",
+    "C": "The battery itself can supply dangerous fault current without any transmitter nearby.",
+    "D": "A direct short alone can release dangerous energy even with the radio off."
+  },
+  "T0A02": {
+    "A": "Tissue heating is one injury mechanism alongside nerve and muscle effects.",
+    "B": "Electrical disruption can accompany burns and involuntary contractions.",
+    "C": "Muscle spasms can prevent release while current also heats tissue and disrupts heart rhythm."
+  },
+  "T0A03": {
+    "A": "White typically identifies neutral. Verify wiring before work.",
+    "C": "Green or bare typically identifies the equipment ground.",
+    "D": "AC polarity alternates. Treat black as energized until verified otherwise."
+  },
+  "T0A04": {
+    "A": "Filtering components smooth ripple.",
+    "C": "Dangerous body current can be far below a fuse’s opening rating.",
+    "D": "A fuse cannot substitute for filtering or shock protection."
+  },
+  "T0A05": {
+    "A": "A higher rating allows excessive current to persist longer.",
+    "B": "Filtering determines ripple. The fuse protects wiring from overload.",
+    "D": "The hazard is wiring heating before the oversized fuse opens."
+  },
+  "T0A06": {
+    "A": "Grounded cords address chassis faults. Bonding and stored charge also need attention.",
+    "B": "Common bonding is one precaution alongside grounding conductors and capacitor safety.",
+    "C": "Stored charge is one hazard alongside AC faults on metal cases."
+  },
+  "T0A07": {
+    "A": "At the radio a surge has already entered the building.",
+    "B": "Protection at the antenna alone leaves the cable run to the building exposed.",
+    "C": "The coax needs protection at its own bonded entry point even with AC surge protection."
+  },
+  "T0A08": {
+    "B": "An independently fused neutral could open while equipment remains connected to hot.",
+    "C": "A parallel path bypasses overload protection.",
+    "D": "Connecting a fuse directly across the supply creates a short circuit."
+  },
+  "T0A09": {
+    "A": "Sealant cannot equalize voltage between grounds.",
+    "B": "Separated unbonded grounds can develop dangerous voltage differences.",
+    "D": "Protective bonding needs a robust conductive path independent of operating frequency."
+  },
+  "T0A10": {
+    "B": "Ripple describes fluctuations on a DC supply.",
+    "C": "The rapid current flow specifically increases heating inside the battery.",
+    "D": "Rapid discharge can cause dangerous heating even as voltage falls."
+  },
+  "T0A11": {
+    "A": "Stored electric charge can maintain voltage even after current stops.",
+    "B": "The transformer field collapses while capacitors can retain charge.",
+    "C": "Suppression diodes limit switching spikes. Capacitors can remain hazardous much longer."
+  },
+  "T0A12": {
+    "A": "Low input impedance would draw extra current and says nothing about insulation safety.",
+    "C": "The meter must never serve as a protective grounding conductor.",
+    "D": "A frequency setting offers no protection against insulation breakdown."
+  },
+  "T0B02": {
+    "A": "Training goes together with a proper harness and continuous attachment.",
+    "B": "Continuous attachment also requires suitable equipment and training.",
+    "C": "A harness alone cannot arrest a fall without proper attachment and training."
+  },
+  "T0B03": {
+    "A": "A fall or rescue emergency can occur even with all power off.",
+    "B": "Inspection alone still involves climbing and fall hazards.",
+    "C": "Even a short fall can cause serious injury."
+  },
+  "T0B04": {
+    "A": "A conductive wrist strap can create a dangerous current path.",
+    "B": "Base insulation cannot prevent a lightning strike or overhead line contact.",
+    "D": "A wrist strap could increase shock risk."
+  },
+  "T0B05": {
+    "A": "Safety wire resists rotation and cannot support the guy load after failure.",
+    "C": "Lightning protection needs a dedicated bonding system.",
+    "D": "A tension gauge measures force. Wire locks the adjustment."
+  },
+  "T0B06": {
+    "A": "Adding heights misses projecting elements and the actual area swept in a fall.",
+    "B": "Line height alone ignores the reach of the falling assembly.",
+    "C": "Electrical wavelength has no relation to the structure’s fall radius."
+  },
+  "T0B07": {
+    "A": "Surface finish does nothing to prevent telescoping sections from collapsing.",
+    "B": "Grounding is essential and separate from mechanical locking.",
+    "D": "The grounding prohibition is dangerous. Secure movable sections against collapse."
+  },
+  "T0B09": {
+    "A": "Contact with live conductors can be fatal regardless of reception quality.",
+    "B": "A nearby antenna does not inherently unbalance transformer loads.",
+    "D": "The transformer claim distracts from the risk of fatal line contact."
+  },
+  "T0B11": {
+    "A": "Amateur operating rules do not specify the local installation requirements.",
+    "C": "Lighting requirements address aviation visibility.",
+    "D": "Product safety guidance does not establish the applicable local installation code."
+  },
+  "T0C01": {
+    "A": "Gamma rays have far higher photon energy than radio waves.",
+    "B": "RF photons lack the energy to remove bound electrons directly.",
+    "C": "Alpha particles are helium nuclei rather than electromagnetic waves."
+  },
+  "T0C02": {
+    "A": "The permitted power density at 3.5 MHz is higher than in the 30–300 MHz range.",
+    "C": "Above 300 MHz the power density limit rises through this band.",
+    "D": "At 1296 MHz the permitted density exceeds the VHF minimum."
+  },
+  "T0C03": {
+    "A": "Three times the density for half the time would exceed the original average.",
+    "B": "Halving both density and time would give a quarter of the original average.",
+    "D": "Time averaging accounts for the silent half of the interval."
+  },
+  "T0C04": {
+    "A": "Power and frequency matter together with distance and antenna direction.",
+    "B": "At the same distance exposure can vary with antenna pattern and power.",
+    "C": "Direction matters alongside distance, power and frequency."
+  },
+  "T0C05": {
+    "A": "Frequency alone cannot tell you the total energy in a field.",
+    "B": "Lower frequency fields can still couple energy into tissue.",
+    "C": "A high frequency transmitter can run continuously."
+  },
+  "T0C06": {
+    "A": "Bulletin calculations are one approach alongside suitable models and measurements.",
+    "B": "Modeling complements documented calculations and calibrated field measurements.",
+    "C": "Calibrated measurements work and properly performed calculations can also establish compliance."
+  },
+  "T0C07": {
+    "A": "RF current can produce intense localized heating at the contact point. Keep clear during transmission.",
+    "C": "Even non-ionizing RF can heat tissue at a contact point.",
+    "D": "The ionizing radiation claim is false even though contact is hazardous."
+  },
+  "T0C08": {
+    "B": "Moving the radio can leave the radiating antenna just as close to people.",
+    "C": "Longer transmissions increase time-averaged exposure at the same power.",
+    "D": "Increasing transmit time can raise exposure."
+  },
+  "T0C09": {
+    "A": "Reporting changes cannot establish the actual field levels.",
+    "C": "A well-matched antenna can radiate substantial power near people.",
+    "D": "Equipment certification cannot account for antenna placement or operating habits."
+  },
+  "T0C10": {
+    "B": "The same peak can occur in a short burst and a continuous transmission.",
+    "C": "Cable loss affects power at the antenna independently of transmit time.",
+    "D": "Exposure concerns energy reaching people rather than amplifier temperature."
+  },
+  "T0C11": {
+    "A": "A power range gives no information about duration.",
+    "B": "Subtracting two power values yields watts rather than a fraction of time.",
+    "D": "Idle time is the complement of transmit time."
+  },
+  "T0C12": {
+    "B": "Receivers and field meters also detect RF.",
+    "C": "Radio waves can travel far beyond the immediate station.",
+    "D": "Sufficient RF intensity can heat tissue and cause burns."
+  },
+  "T0C13": {
+    "A": "The FCC sets limits while the licensee must ensure the station meets them.",
+    "C": "Visitors may have no knowledge of station operation or field levels.",
+    "D": "Zoning authorities address land use while the licensee controls station operation."
+  }
+}

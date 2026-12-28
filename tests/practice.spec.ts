@@ -1,6 +1,47 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { pool } from "../src/domain/study";
+test("scheduled review works offline and returns to Progress after the last due question", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.clock.setFixedTime(new Date("2027-01-01T12:00:00Z"));
+  await page.goto("/#/question/T7A07");
+  await expect(page.locator("footer")).toContainText("Ready offline", {
+    timeout: 20000,
+  });
+  await context.setOffline(true);
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const answer = async (index: number) => {
+    await expect(page.locator(".options [aria-pressed=true]")).toHaveCount(0);
+    await page.locator(".options button").nth(index).click();
+    await click("Check answer");
+    await expect(page.getByText(/Next review for this question/)).toBeVisible();
+  };
+  await answer(0);
+  await expect(page.getByText(/A key input times/)).toBeVisible();
+  await page.goto("/#/question/T4B02");
+  await expect(page.getByText(/Independent practice · T4B02/)).toBeVisible();
+  await page.getByRole("checkbox").check();
+  await answer(0);
+  await click("Progress");
+  await expect(page.getByText(/All caught up/)).toBeVisible();
+  await page.clock.setFixedTime(new Date("2027-01-01T12:11:00Z"));
+  await page.reload();
+  await click("Review due questions · 2");
+  await expect(page).toHaveURL(/review\/T4B02$/);
+  await answer(0);
+  await click("Next due");
+  await expect(page).toHaveURL(/review\/T7A07$/);
+  await answer(1);
+  await expect(page.getByText("All caught up for now.")).toBeVisible();
+  await click("Back to progress");
+  await expect(page).toHaveURL(/progress$/);
+  await expect(page.getByText(/No outstanding misses/)).toBeVisible();
+  await expect(page.locator(".totals")).toContainText("0/50");
+});
 test("offline topic practice explains a miss, opens blank and clears after a confident retry", async ({
   page,
   context,

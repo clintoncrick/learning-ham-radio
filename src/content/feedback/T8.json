@@ -1,0 +1,227 @@
+{
+  "T8A01": {
+    "A": "Spreading describes how energy is distributed across frequencies.",
+    "B": "Packets organize data and can travel over different modulations.",
+    "D": "PSK encodes symbols by changing carrier phase."
+  },
+  "T8A02": {
+    "B": "SSB is more typical of long-distance HF data work.",
+    "C": "Conventional VHF packet radios feed tones into an angle-modulated transmitter.",
+    "D": "Audio tones can encode packet bits while the radio itself uses FM."
+  },
+  "T8A03": {
+    "A": "FM audio falls apart quickly below the receiver threshold.",
+    "B": "Digital Radio Mondiale is primarily a broadcasting system.",
+    "D": "Phase modulation has similar weak-signal limitations to FM."
+  },
+  "T8A04": {
+    "A": "AM encodes speech as envelope changes and is uncommon on these repeaters.",
+    "B": "SSB is more typical of weak-signal simplex contacts.",
+    "C": "Phase shift keying encodes digital symbols."
+  },
+  "T8A05": {
+    "A": "FM voice requires room for deviation and audio sidebands.",
+    "B": "Even one speech sideband spans several kilohertz.",
+    "D": "Slow-scan pictures use a range of audio tones."
+  },
+  "T8A06": {
+    "B": "Lower sideband is conventional on bands such as 40 and 80 meters.",
+    "C": "Suppression describes the sideband removed. Choose the one transmitted.",
+    "D": "Operators specify which side of the carrier the signal occupies."
+  },
+  "T8A07": {
+    "A": "Small tuning errors shift the pitch of SSB speech.",
+    "B": "FM can reject amplitude noise and capture a stronger signal. Interference depends on conditions.",
+    "D": "SWR depends on the antenna system at the operating frequency."
+  },
+  "T8A08": {
+    "A": "This would cut out much of the speech range.",
+    "C": "This is closer to two full speech sidebands.",
+    "D": "This is typical of conventional FM voice."
+  },
+  "T8A09": {
+    "A": "A keyed Morse signal can fit here but FM voice needs deviation space.",
+    "B": "This is closer to broadcast FM bandwidth.",
+    "D": "Voice repeaters use much smaller deviation than broadcast stations."
+  },
+  "T8A10": {
+    "A": "A conventional analog TV channel fits within substantially less spectrum.",
+    "C": "This leaves too little room for the video detail and sound carrier.",
+    "D": "Fast line scanning requires several megahertz for picture detail."
+  },
+  "T8A11": {
+    "A": "This is a typical SSB speech filter width.",
+    "C": "The pitch of a received Morse tone can approach this value while its occupied bandwidth is much smaller.",
+    "D": "This is closer to an FM voice channel."
+  },
+  "T8A12": {
+    "A": "Strong FM signals can provide very clear speech.",
+    "C": "Small tuning offsets usually affect SSB speech pitch more noticeably.",
+    "D": "A mismatch comes from the antenna and feed line at that frequency."
+  },
+  "T8B01": {
+    "A": "A report on users’ signals is different from routine onboard measurements like battery voltage.",
+    "B": "Precision time distribution is a separate satellite service.",
+    "D": "A typical amateur beacon need not supply a precision clock."
+  },
+  "T8B03": {
+    "A": "A map shows where it is now. Trackers can also predict passes and tuning corrections.",
+    "B": "Pass predictions are one feature alongside position maps and Doppler calculations.",
+    "C": "Frequency correction is one output alongside pointing information."
+  },
+  "T8B04": {
+    "A": "Linear transponders support SSB and other satellites offer FM or data.",
+    "B": "FM repeaters are common alongside linear transponders and digital payloads.",
+    "C": "Telemetry and Morse beacons share the amateur satellite world with voice modes."
+  },
+  "T8B05": {
+    "A": "The antenna radiates the beacon signal.",
+    "B": "Operators receive the beacon with a radio.",
+    "C": "A beacon actively sends information."
+  },
+  "T8B06": {
+    "A": "Power helps estimate signal strength but cannot predict a path.",
+    "C": "One observed instant cannot specify the orbit.",
+    "D": "Transmit power is unnecessary to predict orbital position."
+  },
+  "T8B07": {
+    "A": "The observed frequency can change throughout a stable orbit.",
+    "B": "Cross-band operation describes the choice of uplink and downlink bands.",
+    "D": "Relative motion affects analog signals too."
+  },
+  "T8B08": {
+    "A": "The first letter U means UHF. Fifteen meters is HF.",
+    "C": "The slash separates two radio bands.",
+    "D": "The letters specify bands in uplink then downlink order."
+  },
+  "T8B09": {
+    "A": "The repeating change follows antenna orientation relative to the listener.",
+    "C": "Doppler changes frequency as range changes.",
+    "D": "Uplink interference need not repeat with spacecraft rotation."
+  },
+  "T8B10": {
+    "A": "Low describes altitude above Earth and says little about battery consumption.",
+    "B": "Even a low orbit can pass directly overhead.",
+    "C": "The E identifies the body being orbited."
+  },
+  "T8B11": {
+    "B": "Control authority concerns commands sent to the satellite.",
+    "C": "Anyone with a suitable receiver can monitor the downlink.",
+    "D": "No special authorization from the satellite team is needed for listening."
+  },
+  "T8C01": {
+    "A": "Echolocation measures reflections of emitted sound.",
+    "B": "Doppler radar detects motion from reflected radio waves.",
+    "D": "Phase locking synchronizes a signal source to a reference."
+  },
+  "T8C02": {
+    "A": "SWR measures the antenna match without giving a bearing.",
+    "C": "Directional here means forward versus reflected power in a cable.",
+    "D": "Neither of the feed line meters gives a compass bearing."
+  },
+  "T8C03": {
+    "A": "Emergency exercises practice coordinated responses.",
+    "B": "Nets coordinate a group around a purpose or schedule.",
+    "C": "A hunt rewards locating a signal source."
+  },
+  "T8C04": {
+    "A": "A partial call leaves the other operator guessing your identity.",
+    "B": "Duplicate contacts waste time unless a repeat is needed.",
+    "D": "Extra introductory words slow a rapid exchange."
+  },
+  "T8C05": {
+    "B": "A pointing angle depends on your location. A grid square stays fixed.",
+    "C": "A locator is a geographic code you can exchange on air.",
+    "D": "Direction finding yields bearings while a grid specifies an area."
+  },
+  "T8C06": {
+    "A": "Spoken words do not send the node selection digits.",
+    "C": "A radio user sends keypad tones over the air.",
+    "D": "A subaudible tone can open the local repeater but cannot dial the distant node."
+  },
+  "T8C07": {
+    "A": "Identification rules apply separately from voice transport.",
+    "B": "Spotting shares station reports rather than carrying a conversation.",
+    "C": "VoIP carries encoded speech in network packets."
+  },
+  "T8C08": {
+    "B": "The internet carries radio audio between nodes.",
+    "C": "A spotting network reports active stations.",
+    "D": "Signal measurement uses tools such as an S-meter."
+  },
+  "T8C09": {
+    "A": "IRLP normally expects radio access to a node at the user end.",
+    "B": "D-STAR is a digital radio standard with its own linking system.",
+    "C": "DMR is a digital mobile radio standard using time slots."
+  },
+  "T8C10": {
+    "A": "Validation checks your license credentials.",
+    "B": "The software is available free of charge.",
+    "D": "Technician licensees can validate their calls too."
+  },
+  "T8C11": {
+    "B": "A repeater can retransmit locally without an internet connection.",
+    "C": "A digipeater relays data packets over radio.",
+    "D": "A beacon broadcasts information for reception."
+  },
+  "T8D01": {
+    "A": "Packet radio sends digital frames. Wi-Fi and FT8 use digital symbols too.",
+    "B": "Wi-Fi is digital alongside the two amateur modes listed.",
+    "C": "FT8 sends coded messages and both network examples also carry bits."
+  },
+  "T8D02": {
+    "A": "FT8 sends short structured messages using tones.",
+    "C": "Eight refers to modulation tones rather than repeater channels.",
+    "D": "FT8 messages are designed for brief exchanges instead of images."
+  },
+  "T8D03": {
+    "A": "A position can be one report alongside messages and weather.",
+    "B": "Short messages share the network with position and sensor reports.",
+    "C": "Weather observations are one of several supported packet types."
+  },
+  "T8D04": {
+    "A": "NTSC describes analog television signaling.",
+    "B": "The term describes a TV format independent of the transmission path.",
+    "D": "Analog scanning predates digital frame compression."
+  },
+  "T8D05": {
+    "B": "A packet counter would miss the purpose of sharing live station information.",
+    "C": "Internet voice linking is a service such as IRLP.",
+    "D": "Net attendance alone misses the live maps, messages and reports APRS provides."
+  },
+  "T8D06": {
+    "A": "The quantity shifted is the angle of a carrier cycle.",
+    "C": "Packets are units of data. PSK describes how bits affect the carrier.",
+    "D": "Carrier phase changes can encode data while power remains constant."
+  },
+  "T8D07": {
+    "B": "Position reporting is a common APRS application.",
+    "C": "Contact logging records exchanges after or during operation.",
+    "D": "Two time slots share one repeater frequency pair."
+  },
+  "T8D08": {
+    "A": "Error detection works alongside addressing and retries in connected operation.",
+    "B": "Addresses identify stations while the protocol also supports checking and retries.",
+    "C": "Connected packets can be retried and also carry addresses and an error check."
+  },
+  "T8D09": {
+    "A": "CW describes keying a carrier regardless of its path.",
+    "B": "Morse operation spans many bands and usually keys the carrier directly.",
+    "C": "CW stands for continuous wave, referring to the underlying carrier."
+  },
+  "T8D10": {
+    "A": "Weak lunar echoes are one application alongside beacon and meteor work.",
+    "B": "WSPR is one member of a family that also handles reflections.",
+    "C": "Short meteor reflections are one use alongside lunar paths and beacons."
+  },
+  "T8D11": {
+    "A": "ARQ can protect many kinds of data.",
+    "B": "Asking for a repeat improves reliability without hiding the content.",
+    "D": "Resending a damaged block adds traffic to recover missing data."
+  },
+  "T8D12": {
+    "B": "A mesh routes packets among nodes and can carry more than voice.",
+    "C": "Terrestrial radios can relay packets without a spacecraft.",
+    "D": "Mesh paths can operate even with no internet connection."
+  }
+}

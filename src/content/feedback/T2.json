@@ -1,0 +1,162 @@
+{
+  "T2A01": {
+    "A": "Five MHz is common on 70 centimeters.",
+    "C": "This falls 100 kHz short.",
+    "D": "One MHz exceeds the usual split by 400 kHz."
+  },
+  "T2A02": {
+    "B": "This is within the band but outside the national calling channel.",
+    "C": "432 MHz is in the 70-centimeter band.",
+    "D": "446 MHz is a 70-centimeter simplex frequency."
+  },
+  "T2A03": {
+    "B": "600 kHz is typical on two meters.",
+    "C": "500 kHz is one tenth of the usual split.",
+    "D": "One MHz is only one fifth of the common offset."
+  },
+  "T2A04": {
+    "A": "Break can suggest priority traffic.",
+    "C": "CQ invites anyone when you already know whom to call.",
+    "D": "You can initiate a directed call yourself."
+  },
+  "T2A05": {
+    "A": "CQ would issue another general invitation.",
+    "B": "Reverse the order so the listener hears their call first.",
+    "D": "Exchange reports after establishing contact."
+  },
+  "T2A06": {
+    "A": "A brief listening announcement suits a repeater.",
+    "B": "QTC concerns messages waiting to be sent.",
+    "C": "A silent carrier conveys neither invitation nor identity."
+  },
+  "T2A07": {
+    "B": "Offset is measured in frequency units.",
+    "C": "A startup pause is measured in seconds.",
+    "D": "A frequency split has no monetary cost."
+  },
+  "T2A08": {
+    "A": "CQ works outside contests too.",
+    "B": "Signal reports convey quality.",
+    "C": "A directed call would name the recipient."
+  },
+  "T2A09": {
+    "A": "Give your own call instead of calling the machine.",
+    "C": "The repeater already handles its own identification.",
+    "D": "QSY announces a frequency change."
+  },
+  "T2A10": {
+    "B": "A schedule organizes time slots.",
+    "C": "Nets are only one possible band activity.",
+    "D": "A band plan coordinates users beyond one club."
+  },
+  "T2A11": {
+    "A": "Full duplex allows simultaneous two-way communication.",
+    "B": "Diplexing combines or separates frequency bands.",
+    "D": "Multiplexing carries multiple signals over a shared path."
+  },
+  "T2B01": {
+    "A": "Power reduction changes signal strength.",
+    "B": "Higher power changes range rather than the listening frequency.",
+    "D": "You already hear the output in normal repeater mode."
+  },
+  "T2B02": {
+    "A": "Carrier squelch opens on signal strength alone.",
+    "B": "A burst ends while continuous tone signaling persists.",
+    "C": "DTMF uses pairs of audible keypad tones."
+  },
+  "T2B03": {
+    "B": "Several receivers can feed one transmitter.",
+    "C": "Sharing an operator creates no audio path.",
+    "D": "APRS handles packet reports rather than distributing repeater voice."
+  },
+  "T2B04": {
+    "A": "Correct tuning still leaves tone and code requirements.",
+    "B": "A correct analog tone cannot fix an incorrect offset.",
+    "C": "An incorrect digital code is only one possible barrier."
+  },
+  "T2B05": {
+    "A": "A reversed offset usually prevents access throughout the transmission.",
+    "B": "Low deviation typically makes speech quiet.",
+    "D": "RF power stays nearly constant through FM voice peaks."
+  },
+  "T2B06": {
+    "B": "CTCSS uses a single continuous low tone.",
+    "C": "GMRS names a radio service.",
+    "D": "D-STAR is a digital radio system."
+  },
+  "T2B07": {
+    "A": "Coordinators help select repeater frequencies.",
+    "B": "Operator registration alone cannot set the radio’s destination.",
+    "D": "The digital address is carried in data rather than audio tones."
+  },
+  "T2B09": {
+    "B": "Ordinary conversations can use these channels too.",
+    "C": "Local direct contacts are a primary use.",
+    "D": "Direct operation bypasses repeaters altogether."
+  },
+  "T2B10": {
+    "B": "QRN indicates natural noise.",
+    "C": "QTH gives location.",
+    "D": "QSB describes fading."
+  },
+  "T2B11": {
+    "A": "QRU concerns having nothing to send.",
+    "C": "QSL acknowledges receipt.",
+    "D": "QRZ asks who is calling."
+  },
+  "T2B12": {
+    "B": "The frequency pair is programmed separately.",
+    "C": "A codec processes speech.",
+    "D": "The color code selects access even on a healthy system."
+  },
+  "T2B13": {
+    "A": "Key clicks originate at the transmitter.",
+    "C": "Amplifier instability requires circuit correction.",
+    "D": "A noise blanker targets short interference pulses."
+  },
+  "T2B14": {
+    "A": "An email list gives no radio destination ID.",
+    "C": "A net can meet without any digital group identifier.",
+    "D": "Addressing traffic does not guarantee an alert at every receiver."
+  },
+  "T2C02": {
+    "A": "Organizers can set the schedule beforehand.",
+    "B": "Each control operator remains responsible for their privileges.",
+    "D": "Neither licensing audits nor scheduling define traffic direction."
+  },
+  "T2C03": {
+    "A": "The receiving operator may have no Morse equipment.",
+    "B": "QSR does not request that spelling readback.",
+    "D": "The proposed Q signal is unsuitable."
+  },
+  "T2C05": {
+    "B": "Check-in totals count participants.",
+    "C": "Fixed stations also pass traffic.",
+    "D": "Activation counts measure how often the net operates."
+  },
+  "T2C07": {
+    "A": "A home address is unnecessary for routine check-in.",
+    "B": "Logging every transmission is not a general net requirement.",
+    "D": "The address and logging requirements are invented."
+  },
+  "T2C08": {
+    "B": "FT8 exchanges compact structured messages.",
+    "C": "PSK31 supports keyboard conversations.",
+    "D": "AMTOR provides digital text transmission without callsign mailboxes."
+  },
+  "T2C09": {
+    "A": "Immediate danger can trigger a narrow emergency exception when normal systems fail.",
+    "B": "A FEMA plan alone cannot expand privileges.",
+    "C": "RACES participation alone grants no additional band privileges."
+  },
+  "T2C10": {
+    "A": "An email address cannot replace message tracking fields.",
+    "B": "Destination details follow the preamble.",
+    "C": "Telephone details belong with the delivery address."
+  },
+  "T2C11": {
+    "B": "Station of origin has its own field.",
+    "C": "Relay history records the route.",
+    "D": "A checkbox cannot reveal missing text groups."
+  }
+}

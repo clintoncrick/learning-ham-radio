@@ -1,0 +1,107 @@
+{
+  "T3A02": {
+    "A": "Knife-edge diffraction involves a distinct edge such as a ridge.",
+    "C": "Leaves dissipate some signal energy without adding power.",
+    "D": "Wet foliage can noticeably weaken short wavelengths."
+  },
+  "T3A03": {
+    "A": "Right-hand circular is more familiar in satellite work.",
+    "B": "Left-hand circular gives up some coupling to a horizontal antenna.",
+    "D": "Vertical is common for local mobile FM."
+  },
+  "T3A04": {
+    "A": "Rotating the antenna leaves sideband frequencies unchanged.",
+    "C": "Echoes require a delayed signal path.",
+    "D": "Perpendicular antennas can lose most of the received signal."
+  },
+  "T3A05": {
+    "A": "Rotating away from the repeater’s polarization can weaken reception.",
+    "C": "A trip around Earth is unlikely on a local repeater band.",
+    "D": "More mismatch generally reduces power transfer."
+  },
+  "T3A07": {
+    "A": "Wind can move a dish but precipitation directly attenuates microwaves.",
+    "B": "Low pressure alone predicts little about signal loss.",
+    "D": "Cold clear air can still support a good path."
+  },
+  "T3A09": {
+    "A": "Digital signals can survive polarization changes.",
+    "C": "FM receivers can still recover the modulation.",
+    "D": "The ionosphere can rotate polarization between the two antennas."
+  },
+  "T3A12": {
+    "A": "Droplets absorb much more at microwave frequencies.",
+    "C": "Individual droplets are tiny compared with these wavelengths.",
+    "D": "Precipitation supplies no dependable range gain here."
+  },
+  "T3B01": {
+    "A": "Both fields travel together in one wave.",
+    "B": "The two orientations are perpendicular.",
+    "C": "Even in circular polarization the fields rotate together."
+  },
+  "T3B02": {
+    "B": "The magnetic field is perpendicular to the conventional reference.",
+    "C": "An energy ratio cannot tell horizontal from vertical.",
+    "D": "Speed divided by wavelength gives frequency."
+  },
+  "T3B03": {
+    "A": "These quantities describe opposition to current.",
+    "B": "These describe circuit quantities measured at terminals.",
+    "D": "These are radiation categories rather than parts of a wave."
+  },
+  "T3B04": {
+    "B": "Sound needs a material medium.",
+    "C": "A reduced velocity factor suits some feed lines.",
+    "D": "Even twice sound speed is far too slow."
+  },
+  "T3B08": {
+    "A": "This kilohertz range is LF.",
+    "C": "300 to 3000 kHz is MF.",
+    "D": "Starting at 300 MHz puts you in UHF."
+  },
+  "T3B09": {
+    "A": "This kilohertz range is LF.",
+    "B": "30 to 300 MHz is VHF.",
+    "C": "The numbers match but kHz puts this in MF."
+  },
+  "T3B10": {
+    "A": "300 to 3000 MHz is UHF.",
+    "B": "This is the next range up, VHF.",
+    "D": "300 to 3000 kHz is MF."
+  },
+  "T3B12": {
+    "A": "A shorter wavelength gives microwaves no speed advantage.",
+    "B": "UHF cycles faster than VHF over shorter distances per cycle.",
+    "C": "Longer VHF waves cover fewer cycles per second at the same speed."
+  },
+  "T3C01": {
+    "A": "Powerful UHF signals face the same horizon.",
+    "B": "Propagation distance is a physical limitation.",
+    "D": "UHF usually passes through the ionosphere rather than being absorbed there."
+  },
+  "T3C02": {
+    "A": "Longer wavelengths generally require larger resonant antennas.",
+    "B": "Wide channels are easier to accommodate higher in frequency.",
+    "D": "Lightning noise is often stronger on HF."
+  },
+  "T3C03": {
+    "A": "Auroral scattering generally covers regional distances.",
+    "C": "Geomagnetic activity occurs in other seasons too.",
+    "D": "Point toward the auroral region, which varies by location."
+  },
+  "T3C05": {
+    "B": "Faraday rotation changes polarization.",
+    "C": "Radio bending around a ridge follows classical wave behavior.",
+    "D": "Doppler changes received frequency with motion."
+  },
+  "T3C07": {
+    "A": "Shorter wavelengths generally give briefer meteor reflections.",
+    "C": "Two meters can work but six usually offers longer bursts.",
+    "D": "Meteor trails are less effective scatterers at UHF."
+  },
+  "T3C11": {
+    "A": "Radio waves cannot gain range by exceeding light speed.",
+    "B": "Atmospheric bending still occurs in clean air.",
+    "D": "Blocking signals would shorten useful range."
+  }
+}

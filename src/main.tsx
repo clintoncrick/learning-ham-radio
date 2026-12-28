@@ -7,7 +7,7 @@ import { examples } from "./content/examples";
 import { Figure } from "./Figure";
 import { Bank } from "./Bank";
 import { PracticeTargets } from "./PracticeTargets";
-import { practicePlan } from "./domain/practicePlan";
+import { Readiness } from "./Readiness";
 import { Exam } from "./Exam";
 import { version } from "../package.json";
 import { createRoot } from "react-dom/client";
@@ -706,7 +706,22 @@ function Study({ account }: { account: Account }) {
             lesson when you are done.
           </p>
         )}
+        <Readiness
+          exams={course.exams}
+          practice={
+            inRound
+              ? undefined
+              : (id) => {
+                  navigate("question/" + id);
+                  focus();
+                }
+          }
+        />
         <PracticeTargets
+          review={(id) => {
+            navigate("review/" + id);
+            focus();
+          }}
           course={course}
           open={(id) => {
             navigate("question/" + id);
@@ -998,12 +1013,9 @@ function Study({ account }: { account: Account }) {
                 </>
               ) : bankMode && !course.exams.active ? (
                 <Bank
+                  spaced={route.spaced}
+                  course={course}
                   question={question}
-                  related={
-                    question && course.drills.feedback
-                      ? practicePlan(course).related(question)
-                      : undefined
-                  }
                   fresh={
                     attemptRoute !== route ||
                     course.drills.draft?.question !== question
@@ -1011,12 +1023,15 @@ function Study({ account }: { account: Account }) {
                   drills={course.drills}
                   dispatch={(action) => {
                     if (action.op === "open") {
-                      navigate("question/" + action.question);
+                      navigate(
+                        (route.spaced ? "review/" : "question/") +
+                          action.question,
+                      );
                       focus();
                       return;
                     }
                     if (action.op === "close") {
-                      navigate("bank");
+                      navigate(route.spaced ? "progress" : "bank");
                       focus();
                       return;
                     }

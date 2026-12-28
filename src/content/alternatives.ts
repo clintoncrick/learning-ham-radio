@@ -1,5 +1,26 @@
+import t0 from "./feedback/T0.json" with { type: "json" };
+import t1 from "./feedback/T1.json" with { type: "json" };
+import t2 from "./feedback/T2.json" with { type: "json" };
+import t3 from "./feedback/T3.json" with { type: "json" };
+import t4 from "./feedback/T4.json" with { type: "json" };
+import t5 from "./feedback/T5.json" with { type: "json" };
+import t6 from "./feedback/T6.json" with { type: "json" };
+import t7 from "./feedback/T7.json" with { type: "json" };
+import t8 from "./feedback/T8.json" with { type: "json" };
+import t9 from "./feedback/T9.json" with { type: "json" };
+
 // Each entry explains the three distractors in the pinned NCVEC revision.
 export const alternatives: Partial<Record<string, Record<string, string>>> = {
+  ...t0,
+  ...t1,
+  ...t2,
+  ...t3,
+  ...t4,
+  ...t5,
+  ...t6,
+  ...t7,
+  ...t8,
+  ...t9,
   T4B02: {
     B: "These encoders send tones. A tone can help open a repeater after you tune to it.",
     C: "Automatic frequency control corrects small tuning errors. You still have to select the station.",

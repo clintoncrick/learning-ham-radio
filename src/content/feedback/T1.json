@@ -1,0 +1,312 @@
+{
+  "T1A03": {
+    "A": "Emergencies impose no special spelling requirement.",
+    "C": "Crossing a border changes no phonetic requirement.",
+    "D": "Both claimed mandates overstate a recommendation."
+  },
+  "T1A04": {
+    "B": "The FCC sends an electronic download link.",
+    "C": "Examiners certify results. The FCC issues grants.",
+    "D": "The examiner neither issues nor mails the grant."
+  },
+  "T1A05": {
+    "A": "A CSCE documents exam credit only.",
+    "B": "NCVEC coordinates examinations. Licensing belongs to the FCC.",
+    "D": "Neither exam paperwork nor coordinator email establishes a grant."
+  },
+  "T1A06": {
+    "A": "Automatic beacons have a narrower frequency window.",
+    "B": "Registration cannot expand the authorized segment.",
+    "C": "Other Technician HF bands lack this automatic beacon provision."
+  },
+  "T1A07": {
+    "A": "Many satellites carry no amateur station.",
+    "B": "Crew presence has no bearing on altitude.",
+    "D": "A ground station can use a satellite relay."
+  },
+  "T1B01": {
+    "A": "This entire range lies below the Technician voice segment.",
+    "B": "This range ends where Technician voice begins.",
+    "D": "This range extends beyond the Technician upper limit."
+  },
+  "T1B02": {
+    "A": "Technician already includes the necessary VHF privileges.",
+    "C": "Both the upgrade and NASA approval are extra conditions.",
+    "D": "Scheduled school contacts have arrangements, but ordinary contacts need no NASA approval."
+  },
+  "T1B03": {
+    "A": "Six meters starts at 50 MHz.",
+    "C": "28 MHz is ten meters.",
+    "D": "222 MHz is the 1.25-meter band."
+  },
+  "T1B04": {
+    "A": "Six meters is near 50 MHz.",
+    "B": "Twenty meters is near 14 MHz.",
+    "C": "Seventy centimeters is near 430 MHz."
+  },
+  "T1B05": {
+    "A": "Ten meters qualifies alongside both VHF bands.",
+    "B": "Six meters leaves out ten and two meters.",
+    "C": "Two meters leaves out the other two eligible bands."
+  },
+  "T1B06": {
+    "A": "Ten meters includes a Technician SSB segment.",
+    "C": "The first three offer Technicians CW privileges only.",
+    "D": "Technicians have no 30-meter allocation."
+  },
+  "T1B07": {
+    "B": "The 219 MHz segment permits specific data links.",
+    "C": "The bottom of 902 MHz lacks this CW-only restriction.",
+    "D": "The proposed 219 and 902 MHz restrictions both fail."
+  },
+  "T1B08": {
+    "B": "Priority concerns services rather than nationalities.",
+    "C": "Secondary status still allows international contacts.",
+    "D": "Sharing requirements apply regardless of digital or analog mode."
+  },
+  "T1B09": {
+    "A": "A perfect display still leaves drift and sidebands.",
+    "B": "A narrow signal can still drift or be mistuned.",
+    "C": "A stable oscillator still leaves modulation width and display error."
+  },
+  "T1B10": {
+    "A": "Technicians also have VHF voice privileges.",
+    "B": "Simplex SSB is common on VHF.",
+    "D": "Power reduction cannot override emission restrictions."
+  },
+  "T1B11": {
+    "B": "A common HF rig delivers half the ceiling.",
+    "C": "Fifty watts is one quarter of the limit.",
+    "D": "Low-power operation is optional here."
+  },
+  "T1B12": {
+    "A": "A typical mobile rig falls far below the general ceiling.",
+    "B": "A 100-watt rating describes equipment capability.",
+    "C": "The general ceiling is three times this figure."
+  },
+  "T1C01": {
+    "A": "Novice grants survive through renewal only.",
+    "B": "Technician Plus is a historical designation.",
+    "C": "This includes retired classes and omits Amateur Extra."
+  },
+  "T1C02": {
+    "A": "Technicians can also request eligible calls.",
+    "B": "Extra opens more formats, not exclusive access.",
+    "C": "License tenure imposes no ten-year wait."
+  },
+  "T1C03": {
+    "B": "Ordinary business traffic falls outside amateur purposes.",
+    "C": "Personal conversations also qualify.",
+    "D": "Broadcasters operate under different rules for their audiences."
+  },
+  "T1C04": {
+    "A": "The stated rule pairs suspension with possible station revocation.",
+    "C": "The risk concerns licensing privileges, beyond database access.",
+    "D": "Licensees must maintain a usable email address."
+  },
+  "T1C05": {
+    "B": "KA1X has a single suffix letter.",
+    "C": "W1XX has only two suffix letters.",
+    "D": "Both shorter examples fall outside Group D."
+  },
+  "T1C06": {
+    "A": "International waters allow operation under applicable vessel rules.",
+    "B": "Routine amateur contacts can also qualify.",
+    "C": "A US-documented vessel can qualify under ordinary privileges."
+  },
+  "T1C07": {
+    "A": "Thirty days is already inside the renewal window.",
+    "C": "Six months opens the window roughly three months early.",
+    "D": "A full year exceeds the filing window."
+  },
+  "T1C08": {
+    "A": "Five years is halfway through a normal term.",
+    "B": "Two years remain at the eight-year mark.",
+    "D": "The license needs periodic renewal."
+  },
+  "T1C09": {
+    "B": "The third year falls beyond the grace period.",
+    "C": "Half a license term is too long.",
+    "D": "Ten years describes the normal license term."
+  },
+  "T1C10": {
+    "A": "A CSCE proves a passing result before issuance.",
+    "B": "ARRL can mirror records but the FCC controls issuance.",
+    "D": "The online grant controls even without a paper copy."
+  },
+  "T1C11": {
+    "A": "The two years preserve renewal eligibility only.",
+    "B": "Filing leaves renewal pending until granted.",
+    "C": "Operating privileges lapse immediately at expiration."
+  },
+  "T1D01": {
+    "B": "ARRL represents amateurs. Objections go to the ITU.",
+    "C": "IARU represents radio societies and lacks that regulatory role.",
+    "D": "ARRL cannot impose international contact bans."
+  },
+  "T1D02": {
+    "A": "Amateur event bulletins can qualify as information bulletins.",
+    "C": "One-way Morse practice is expressly permitted.",
+    "D": "Commands and measurements can travel one way."
+  },
+  "T1D03": {
+    "A": "Contest rules cannot authorize secret traffic.",
+    "B": "An allowed digital format still cannot conceal ordinary message content.",
+    "D": "Specific remote command exceptions exist."
+  },
+  "T1D04": {
+    "B": "A clean signal still carries music.",
+    "C": "There is no short musical allowance.",
+    "D": "Moving to microwaves changes no content rule."
+  },
+  "T1D05": {
+    "A": "Occasional offers of personal amateur gear qualify.",
+    "B": "The exception concerns equipment normally used at the station.",
+    "C": "Breaking even cannot justify regular sales traffic."
+  },
+  "T1D06": {
+    "A": "The FCC rule describes prohibited content without a fixed vocabulary.",
+    "C": "The applicable prohibition comes from FCC rules.",
+    "D": "Part 97 expressly prohibits obscene or indecent words."
+  },
+  "T1D07": {
+    "B": "A spare radio provides redundancy without any linking function.",
+    "C": "The military program shares the word auxiliary but has a different purpose.",
+    "D": "A second contest position can make ordinary contacts independently."
+  },
+  "T1D08": {
+    "A": "Promoting an employer’s equipment creates a financial interest.",
+    "C": "An emergency exception for traffic does not automatically authorize compensation.",
+    "D": "The employer sales example alone defeats this choice."
+  },
+  "T1D09": {
+    "B": "Spacecraft retransmission has a separate authorization.",
+    "C": "Public funding creates no news gathering exception.",
+    "D": "Immediate threats can qualify when alternatives fail."
+  },
+  "T1D10": {
+    "A": "A conversation between two operators has specific recipients.",
+    "B": "A directed call is one counterexample.",
+    "C": "A bulletin intended solely for amateurs has a restricted audience."
+  },
+  "T1D11": {
+    "A": "A brief test still needs identification.",
+    "B": "An unmodulated test carrier still requires identification.",
+    "C": "There is no general low-power exemption."
+  },
+  "T1D12": {
+    "B": "Daytime tests are permitted too.",
+    "C": "Routine tests require no advance FCC notice.",
+    "D": "Neither a nighttime window nor advance notice applies."
+  },
+  "T1E01": {
+    "A": "Automatic equipment still has a designated responsible operator.",
+    "B": "The visiting amateur can serve as control operator.",
+    "C": "An auxiliary link still needs an accountable operator."
+  },
+  "T1E02": {
+    "A": "Many satellite uplinks lie within Technician privileges.",
+    "B": "No separate satellite endorsement is required.",
+    "C": "AMSAT membership is voluntary."
+  },
+  "T1E03": {
+    "B": "The FCC licenses operators. The licensee makes the assignment.",
+    "C": "Coordinators recommend frequencies for compatible operation.",
+    "D": "Holding a license gives no authority over another station’s designation."
+  },
+  "T1E04": {
+    "A": "Coordination cannot grant additional privileges.",
+    "B": "Band privileges come from the rules for each license class.",
+    "C": "A visiting Extra must actually assume control for those privileges to apply."
+  },
+  "T1E05": {
+    "A": "The antenna may be miles from the controls.",
+    "B": "The transmitter can be at a remote site.",
+    "D": "A mobile control point can move far from the mailing address."
+  },
+  "T1E06": {
+    "B": "Designation cannot transfer an Extra license.",
+    "C": "Team membership grants no additional frequency privileges.",
+    "D": "The trustee’s class does not transfer to club members."
+  },
+  "T1E07": {
+    "A": "Mere presence imposes no shared control duty.",
+    "B": "The operator directing transmissions also bears responsibility.",
+    "C": "The licensee retains responsibility after delegation."
+  },
+  "T1E08": {
+    "B": "Internet commands from a person illustrate remote control.",
+    "C": "A keyer automates characters while a person may still control the station.",
+    "D": "An automatic identifier performs only one station task."
+  },
+  "T1E09": {
+    "A": "An ordinary home station can also have remote controls.",
+    "B": "A human can control the remote station in real time.",
+    "C": "Analog voice stations can also be operated remotely."
+  },
+  "T1E10": {
+    "A": "Software processing can run beside the operator.",
+    "C": "This controls a craft rather than a distant amateur station.",
+    "D": "The Moon reflects signals without controlling the station."
+  },
+  "T1E11": {
+    "A": "A supervised guest may be speaking.",
+    "B": "A licensee can designate another qualified operator.",
+    "C": "The responsible operator may change without an FCC database entry."
+  },
+  "T1F01": {
+    "A": "The rule gives no ten-day preparation period.",
+    "C": "A representative can request inspection without advance paperwork.",
+    "D": "The station availability rule does not require that prerequisite."
+  },
+  "T1F02": {
+    "A": "Tactical names describe assignments and omit the assigned call.",
+    "B": "An hour spans six identification intervals.",
+    "D": "A short exchange may include many individual transmissions."
+  },
+  "T1F03": {
+    "A": "This misses the required closing identification.",
+    "B": "Several short transmissions can share one identification interval.",
+    "C": "Fifteen minutes exceeds the interval by five."
+  },
+  "T1F04": {
+    "A": "UN recognition does not determine US voice identification.",
+    "B": "ITU language choices do not set the FCC voice rule.",
+    "D": "French or Spanish conversation still needs English voice identification."
+  },
+  "T1F05": {
+    "A": "RPT is no required suffix for voice contacts.",
+    "C": "An R suffix is unnecessary for ordinary identification.",
+    "D": "Morse identification is also available."
+  },
+  "T1F06": {
+    "A": "Stroke is acceptable alongside slant and slash.",
+    "B": "Slant is only one permitted way to say the separator.",
+    "C": "Slash works, and the other two pronunciations work too."
+  },
+  "T1F07": {
+    "A": "Citizenship does not establish a third-party agreement.",
+    "C": "The operator must ensure proper identification but need not personally speak it.",
+    "D": "The proposed citizenship test alone makes this too broad."
+  },
+  "T1F08": {
+    "B": "Three stations may each speak solely for themselves.",
+    "C": "Borrowing equipment says nothing about whose message is carried.",
+    "D": "Supervision does not issue a temporary license."
+  },
+  "T1F09": {
+    "A": "A beacon originates signals for observation.",
+    "B": "Remote control describes how a station is operated.",
+    "D": "Message forwarding can store traffic for later delivery."
+  },
+  "T1F10": {
+    "B": "The rules protect inadvertent automatic retransmission.",
+    "C": "Ownership alone does not create responsibility for the original content.",
+    "D": "This incorrectly adds the owner to the originating operator’s responsibility."
+  },
+  "T1F11": {
+    "A": "The trustee need not hold the highest license class.",
+    "C": "ARRL affiliation is optional.",
+    "D": "The extra license and affiliation conditions both fail."
+  }
+}

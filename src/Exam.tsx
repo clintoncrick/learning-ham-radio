@@ -12,6 +12,7 @@ import {
 } from "./domain/exam";
 import { Figure } from "./Figure";
 import { Alternatives } from "./Alternatives";
+import { Readiness } from "./Readiness";
 function today() {
   const d = new Date();
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
@@ -114,6 +115,7 @@ export function Exam({
         >
           Start practice exam <ArrowRight />
         </button>
+        {history.length > 0 && <Readiness exams={exams} />}
         <h3>Exam history</h3>
         <p>
           {history.length} submitted · {streak(exams)} consecutive scores of 30+

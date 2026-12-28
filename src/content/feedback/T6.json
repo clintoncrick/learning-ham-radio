@@ -1,0 +1,232 @@
+{
+  "T6A01": {
+    "A": "An ideal coil opposes changes in current and passes steady DC.",
+    "C": "An inverter converts DC to AC.",
+    "D": "A transformer transfers energy through changing magnetic flux."
+  },
+  "T6A02": {
+    "A": "A fixed value offers no adjustment.",
+    "B": "A power rating indicates heat capacity rather than adjustability.",
+    "D": "A fixed turns ratio gives a fixed voltage ratio."
+  },
+  "T6A03": {
+    "A": "A tunable coil varies inductance.",
+    "C": "Movable capacitor plates vary capacitance.",
+    "D": "Field strength describes the signal at a location."
+  },
+  "T6A04": {
+    "A": "A resistor converts energy to heat.",
+    "C": "A coil stores magnetic energy.",
+    "D": "A diode primarily controls conduction direction."
+  },
+  "T6A05": {
+    "A": "A resistor needs a conducting path between its terminals.",
+    "B": "A potentiometer uses a movable contact on a resistive track.",
+    "C": "An oscillator produces repeated electrical cycles."
+  },
+  "T6A06": {
+    "A": "Resistor heating dissipates stored energy.",
+    "B": "Capacitor plates store electric field energy.",
+    "D": "A diode favors one direction of current."
+  },
+  "T6A07": {
+    "A": "Transistors use semiconductor structures.",
+    "B": "Capacitors use conductors separated by insulation.",
+    "C": "A diode commonly uses a semiconductor junction."
+  },
+  "T6A08": {
+    "A": "One open-or-closed path describes SPST.",
+    "B": "Two independent paths with one throw each describe DPST.",
+    "D": "Two changeover circuits require DPDT."
+  },
+  "T6A09": {
+    "B": "Look for a second destination contact for double throw.",
+    "C": "Double pole needs two separate switched paths.",
+    "D": "Neither a second pole nor a second throw appears."
+  },
+  "T6A10": {
+    "A": "NiMH is rechargeable alongside both other types.",
+    "B": "Lithium-ion is one of three rechargeable examples.",
+    "C": "Lead-acid qualifies along with both portable battery types."
+  },
+  "T6A11": {
+    "A": "NiCd cells accept repeated charging with a suitable charger.",
+    "C": "Vehicle starting batteries routinely recharge.",
+    "D": "Lithium-ion cells recharge under controlled conditions."
+  },
+  "T6B01": {
+    "B": "Reverse breakdown rating and forward drop describe different operating directions.",
+    "C": "A healthy conducting diode normally drops voltage.",
+    "D": "A series diode reduces the voltage reaching the load."
+  },
+  "T6B02": {
+    "A": "An ordinary resistor conducts in both directions.",
+    "B": "A fuse responds to excessive current in either direction.",
+    "D": "A driven element couples a feed line to an antenna."
+  },
+  "T6B03": {
+    "A": "A varistor limits voltage surges.",
+    "B": "A potentiometer adjusts resistance mechanically.",
+    "D": "A thermistor responds to temperature."
+  },
+  "T6B04": {
+    "A": "An alternator generates AC mechanically.",
+    "C": "A triode has three vacuum tube electrodes.",
+    "D": "A pentode has five tube electrodes."
+  },
+  "T6B05": {
+    "A": "A varistor is a voltage-dependent resistor.",
+    "C": "Hall effect describes sensing a magnetic field.",
+    "D": "A bipolar transistor has base, collector and emitter."
+  },
+  "T6B06": {
+    "A": "Small packages usually use a band instead of full text.",
+    "C": "C alone is not the customary end marker.",
+    "D": "K can label a schematic terminal, while the package often uses a band."
+  },
+  "T6B07": {
+    "B": "Excess reverse voltage can damage an LED.",
+    "C": "Capacitive coupling describes signal transfer rather than light production.",
+    "D": "Magnetic coupling alone does not establish forward conduction."
+  },
+  "T6B08": {
+    "A": "The T names a transistor.",
+    "B": "The F refers to the controlling field.",
+    "C": "The gate’s electric field controls current through a channel."
+  },
+  "T6B09": {
+    "A": "Applied polarity can reverse while electrode names stay fixed.",
+    "B": "These are FET terminals.",
+    "D": "These belong to two different transistor families."
+  },
+  "T6B10": {
+    "A": "Voltage step-up trades away available current.",
+    "C": "A reactor stores and returns energy.",
+    "D": "A resistor dissipates power."
+  },
+  "T6B11": {
+    "A": "Voltage ratio describes just voltage gain.",
+    "B": "Current ratio describes just current gain.",
+    "C": "Power ratio is valid alongside voltage and current ratios."
+  },
+  "T6B12": {
+    "A": "These describe possible circuit roles.",
+    "C": "Terminal roles change with the circuit configuration.",
+    "D": "Pole counts describe switches."
+  },
+  "T6C01": {
+    "A": "A connection chart may list terminals without circuit symbols.",
+    "B": "An instrumentation system performs measurements.",
+    "D": "Flow charts describe process steps."
+  },
+  "T6C02": {
+    "B": "A transistor symbol would show three leads.",
+    "C": "A battery uses unequal parallel lines.",
+    "D": "A connector marks an attachment point rather than a resistive path."
+  },
+  "T6C03": {
+    "A": "A resistor has two ends and no control terminal.",
+    "C": "The lamp is component 3.",
+    "D": "A connector lacks the transistor’s emitter arrow."
+  },
+  "T6C04": {
+    "A": "Look for the zigzag at component 1.",
+    "B": "The three-terminal symbol is component 2.",
+    "D": "Ground marks a reference connection rather than a filament."
+  },
+  "T6C05": {
+    "A": "A resistor uses a zigzag here.",
+    "B": "Component 2 is the controlling transistor.",
+    "C": "The stacked unequal lines represent cells rather than a common reference."
+  },
+  "T6C06": {
+    "A": "A resistor symbol lacks separated plates.",
+    "C": "A regulator IC typically shows input, output and reference connections.",
+    "D": "A transistor has a control terminal in addition to the conducting path."
+  },
+  "T6C07": {
+    "A": "The outward arrows indicate emitted light.",
+    "B": "An inductor would show loops of wire.",
+    "C": "A regulator controls voltage rather than emitting light."
+  },
+  "T6C08": {
+    "A": "Look for separated plates under the adjustment arrow.",
+    "B": "A variable inductor would have coil loops.",
+    "D": "A transformer would show coupled windings."
+  },
+  "T6C09": {
+    "A": "The symbol shows two coupled windings.",
+    "B": "Switches show movable contacts and gaps.",
+    "C": "A potentiometer needs a wiper on a resistive track."
+  },
+  "T6C10": {
+    "A": "A connector marks a point for attaching equipment.",
+    "B": "A meter usually shows a quantity or pointer inside a circle.",
+    "C": "The adjustment arrow crosses a coil rather than plates."
+  },
+  "T6C11": {
+    "B": "A transmitter supplies RF to the antenna.",
+    "C": "A dummy load absorbs power in a termination.",
+    "D": "Ground marks the circuit reference."
+  },
+  "T6C12": {
+    "A": "Drawn wires follow convenient routes regardless of actual length.",
+    "B": "Symbols represent electrical function rather than package shape.",
+    "D": "Neither physical dimensions nor component appearance is guaranteed."
+  },
+  "T6D01": {
+    "A": "A transformer changes AC voltage while retaining alternating polarity.",
+    "C": "An amplifier increases signal level.",
+    "D": "A reflector redirects waves."
+  },
+  "T6D02": {
+    "B": "A relay operates contacts rather than producing a proportional amplified signal.",
+    "C": "Signal inversion changes polarity or phase.",
+    "D": "A pass transistor regulates current electronically."
+  },
+  "T6D03": {
+    "A": "Conductor length and cross section determine DC resistance.",
+    "B": "The inner conductor still has its own current limit.",
+    "D": "Shielding cannot stop strong signals entering through the antenna."
+  },
+  "T6D04": {
+    "A": "A potentiometer adjusts a value without displaying it.",
+    "B": "A transistor switches or amplifies.",
+    "D": "A relay changes contact state."
+  },
+  "T6D05": {
+    "B": "An oscillator creates a periodic signal.",
+    "C": "A filter smooths ripple but need not hold output constant.",
+    "D": "A phase inverter reverses signal phase."
+  },
+  "T6D06": {
+    "A": "A tuning capacitor changes reactance.",
+    "C": "A transistor can switch current but has no step-down winding ratio.",
+    "D": "A diode rectifies rather than supplying lower-voltage AC."
+  },
+  "T6D07": {
+    "B": "A FET can drive an indicator.",
+    "C": "A Zener diode commonly sets a reference voltage.",
+    "D": "Only the LED is designed for visible indication."
+  },
+  "T6D08": {
+    "A": "Resistance dissipates energy instead of exchanging it with the coil.",
+    "B": "A Zener diode commonly limits voltage.",
+    "C": "A potentiometer adds adjustable resistance."
+  },
+  "T6D09": {
+    "A": "A transducer converts between physical quantities.",
+    "B": "Multiple relay contacts switch separate circuits.",
+    "D": "Windings transfer energy through a magnetic field."
+  },
+  "T6D10": {
+    "A": "Component 3 produces light.",
+    "B": "Component 4 supplies the energy.",
+    "D": "An antenna radiates RF energy."
+  },
+  "T6D11": {
+    "B": "A regulator stabilizes output voltage.",
+    "C": "A resistive matching network dissipates energy.",
+    "D": "Wide audio response alone says nothing about resonance."
+  }
+}

@@ -17,7 +17,83 @@ import worker from "../worker/index";
 import { examples } from "../src/content/examples";
 import { alternatives } from "../src/content/alternatives";
 import { practicePlan } from "../src/domain/practicePlan";
+import { readiness } from "../src/domain/readiness";
+import { sample, bank } from "../src/domain/exam";
 import { weeklyProgress, emptyCourse } from "../src/domain/study";
+test("spaced reviews advance only when due, cap at 30 days and reset on uncertainty", () => {
+  const start = Date.parse("2027-01-01T12:00Z"),
+    day = 86400000;
+  const history: typeof emptyCourse.drills.history = [];
+  const plan = (now: number) =>
+    practicePlan(
+      { ...emptyCourse, drills: { ...emptyCourse.drills, history } },
+      now,
+    );
+  const add = (at: number, guess = false, choice = "A", question = "T4B02") =>
+    history.unshift({
+      question,
+      at: new Date(at).toISOString(),
+      choice,
+      guess,
+      id: String(history.length),
+      revision: pool.revision,
+    });
+  let t = start;
+  for (const days of [1, 3, 7, 14, 30, 30]) {
+    add(t);
+    add(t + 1000);
+    t += days * day;
+    assert.equal(plan(t - 1).due.length, 0);
+    assert.equal(plan(t - 1).nextDue, t);
+    assert.equal(plan(t).due.length, 1);
+  }
+  add(t, true);
+  assert.equal(plan(t).nextDue, t + 600000);
+  add(t + 600000);
+  assert.equal(plan(t + 600000).nextDue, t + 600000 + day);
+  add(t + 2 * day, false, "B", "T4B03");
+  assert.deepEqual(
+    plan(t + 2 * day + 600000).due.map((r) => r.id),
+    ["T4B03", "T4B02"],
+  );
+});
+test("readiness uses the latest five submitted papers and keeps the personal streak distinct from passes", () => {
+  const ids = sample([], () => 0);
+  const history = [35, 32, 30, 26, 25, 0].map((points, i) => ({
+    ids,
+    id: String(i),
+    date: "2027-01-01",
+    revision: pool.revision,
+    index: 34,
+    submitted: new Date(Date.UTC(2027, 0, 10 - i)).toISOString(),
+    answers: Object.fromEntries(
+      ids.map((id, j) => [
+        id,
+        j < points ? bank.get(id)!.key : bank.get(id)!.key === "A" ? "B" : "A",
+      ]),
+    ),
+    flags: i === 0 ? [ids[0]] : [],
+  }));
+  const exams = { active: null, history };
+  const result = readiness(exams);
+  assert.equal(result.streak, 3);
+  assert.equal(result.passes, 4);
+  assert.equal(result.average, 29.6);
+  assert.equal(
+    result.areas.reduce((n, a) => n + a.total, 0),
+    175,
+  );
+  assert.equal(result.areas.find((a) => a.flags)?.retry, ids[0]);
+  assert.ok(result.areas[0].miss);
+  const active = { active: history[0], history: [] };
+  assert.equal(readiness(active).average, null);
+  assert.equal(practicePlan({ ...emptyCourse, exams: active }).tried, 0);
+  const now = Date.parse(history[0].submitted);
+  assert.deepEqual(
+    practicePlan({ ...emptyCourse, exams }, now + 600000).due.map((r) => r.id),
+    [ids[0]],
+  );
+});
 test("worked examples and distractors match the curriculum and official keys", () => {
   assert.deepEqual(Object.keys(examples).sort(), [...course.lessons].sort());
   for (const example of Object.values(examples)) {
@@ -25,10 +101,10 @@ test("worked examples and distractors match the curriculum and official keys", (
     assert.ok(example.solution.trim());
     assert.notEqual(example.solution, example.prompt);
   }
-  for (const q of lessons
-    .filter((u) => Number(u.number) <= 5 || ["16", "50"].includes(u.number))
-    .flatMap((u) => u.checks))
-    assert.ok(alternatives[q.id]);
+  assert.deepEqual(
+    Object.keys(alternatives).sort(),
+    questions.map((q) => q.id).sort(),
+  );
   for (const [id, notes] of Object.entries(alternatives)) {
     const q = questions.find((item) => item.id === id)!;
     assert.deepEqual(
@@ -36,7 +112,10 @@ test("worked examples and distractors match the curriculum and official keys", (
       [...letters].filter((l) => l !== q.key),
     );
     assert.equal(new Set(Object.values(notes!)).size, 3);
-    for (const text of Object.values(notes!)) assert.ok(text.trim(), id);
+    for (const text of Object.values(notes!)) {
+      assert.ok(text.trim().length >= 15, id);
+      assert.doesNotMatch(text, /TODO|undefined|placeholder/i, id);
+    }
   }
 });
 test("weekly progress counts a repeated question once and tracks latest confidence", () => {

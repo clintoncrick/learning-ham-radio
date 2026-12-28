@@ -1,0 +1,117 @@
+{
+  "T9A01": {
+    "A": "Beam describes the radiation pattern regardless of material.",
+    "B": "An omnidirectional pattern spreads power around the horizon.",
+    "D": "A beam favors a main direction and need not produce two strong lobes."
+  },
+  "T9A02": {
+    "B": "A resistor dissipates RF energy as heat.",
+    "C": "A mounting spring primarily lets the whip flex.",
+    "D": "Mechanical reinforcement changes physical strength."
+  },
+  "T9A03": {
+    "A": "The resulting field determines polarization even for complex shapes.",
+    "C": "The magnetic field is perpendicular to the electric field used by convention.",
+    "D": "Waves traveling the same direction can have different polarizations."
+  },
+  "T9A04": {
+    "B": "A typical upright whip produces mainly vertical polarization.",
+    "C": "Desensitization occurs when strong signals overwhelm a receiver.",
+    "D": "The antenna responds to RF regardless of the information encoded."
+  },
+  "T9A05": {
+    "A": "More length corresponds to a longer wavelength and lower frequency.",
+    "B": "Series loading coils make the antenna electrically longer.",
+    "D": "End loading lowers resonance by increasing effective electrical length."
+  },
+  "T9A06": {
+    "A": "A vertical spreads power around the horizon while a Yagi favors one bearing.",
+    "B": "An isotropic source is the zero dBi reference.",
+    "C": "A typical upright J pole has broad azimuth coverage."
+  },
+  "T9A07": {
+    "B": "Nearby metal can detune an antenna but the vehicle body directly blocks much of the signal.",
+    "C": "Lower SWR generally means less reflection.",
+    "D": "A weaker signal outside the vehicle does not establish overheating."
+  },
+  "T9A08": {
+    "A": "A simple quarter-wave whip has modest gain.",
+    "B": "Half of two meters is about 39 inches.",
+    "D": "Exposure also depends on power, distance and transmit time."
+  },
+  "T9A09": {
+    "B": "The extra gain is useful near the horizon.",
+    "C": "Either antenna can be matched to the line.",
+    "D": "Lower impedance alone would not direct more energy toward distant stations."
+  },
+  "T9A10": {
+    "A": "A straight dipole has deep nulls along its axis.",
+    "B": "The weakest directions run along the wire.",
+    "C": "The wire orientation sets the main pattern even if the cable takes another route."
+  },
+  "T9A11": {
+    "A": "A passive antenna redistributes the power supplied.",
+    "B": "Gain compares fields for the same input power.",
+    "D": "Feed impedance describes the load presented to the line."
+  },
+  "T9B01": {
+    "A": "Protect the threaded joint and seal the other outdoor connector styles too.",
+    "B": "The bayonet lock secures the plug mechanically. Weather protection applies to the threaded styles too.",
+    "C": "Even with a gasket protect the outdoor cable entry and the other connector types."
+  },
+  "T9B02": {
+    "A": "Eight ohms is a common speaker rating.",
+    "C": "Six hundred ohms is associated with balanced lines.",
+    "D": "Most amateur transmitter outputs expect a higher line impedance."
+  },
+  "T9B03": {
+    "B": "Open wire can have very low loss.",
+    "C": "Power handling varies with cable size, construction and frequency.",
+    "D": "Simple parallel wire can cost less."
+  },
+  "T9B04": {
+    "B": "Receiver tuning selects the station frequency.",
+    "C": "An ordinary antenna already works in both directions.",
+    "D": "A switch selects among antennas. A tuner transforms the load."
+  },
+  "T9B05": {
+    "A": "Geometry and dielectric largely set characteristic impedance.",
+    "B": "Conductor and dielectric losses generally grow at higher frequencies.",
+    "C": "A 50-ohm line stays nominally 50 ohms as attenuation rises."
+  },
+  "T9B06": {
+    "A": "The PL-259 has impedance discontinuities that matter more at high frequencies.",
+    "C": "RG-213 is a cable designation. RS-213 is no standard microwave plug.",
+    "D": "The DB-25 has multiple pins rather than controlled coaxial geometry."
+  },
+  "T9B07": {
+    "A": "Microwave work favors connectors with better controlled impedance.",
+    "B": "Outdoor PL-259 joints need weather sealing.",
+    "D": "The coupling screws on. BNC uses a bayonet."
+  },
+  "T9B08": {
+    "A": "Moisture adds loss alongside reflections in lossy cable and connector losses.",
+    "B": "Reflected waves traverse lossy cable again. Moisture and joints also contribute.",
+    "C": "Each joint can add loss and water or mismatch can add more."
+  },
+  "T9B09": {
+    "A": "Rapid jumps suggest intermittent contact. Stay away from antenna equipment during storms.",
+    "C": "Excessive modulation affects the transmitted spectrum.",
+    "D": "Receiver overload affects reception rather than the physical antenna match."
+  },
+  "T9B10": {
+    "A": "Equal nominal impedance still allows different attenuation.",
+    "B": "Standard RG-58 typically uses a single braid.",
+    "D": "Thicker RG-213 generally handles more power under comparable conditions."
+  },
+  "T9B11": {
+    "A": "Flexible cable generally has more conductor and dielectric loss than air hardline.",
+    "B": "Having several conductors does not minimize RF loss.",
+    "D": "The impedance rating alone says little about attenuation."
+  },
+  "T9B12": {
+    "B": "Output divided by input measures amplifier gain.",
+    "C": "Efficiency compares useful RF output with supplied power.",
+    "D": "A good match can exist even with poor grounding."
+  }
+}

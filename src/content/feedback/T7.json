@@ -1,0 +1,187 @@
+{
+  "T7A07": {
+    "A": "A key input times the individual Morse elements.",
+    "C": "PTT selects transmit without generating audio.",
+    "D": "A preamp boosts incoming signals and needs no PTT tuning tone."
+  },
+  "T7A08": {
+    "A": "Matching helps power transfer between stages.",
+    "B": "An oscillator can generate the carrier before speech is applied.",
+    "D": "A low-pass filter removes higher frequencies."
+  },
+  "T7A09": {
+    "A": "The transceiver generates the modulation before amplification.",
+    "C": "The band setting determines frequency coverage.",
+    "D": "This switch controls transmit amplifier behavior."
+  },
+  "T7A10": {
+    "A": "A potentiometer divides voltage and cannot provide power gain.",
+    "C": "An impedance transformation supplies no extra energy.",
+    "D": "Only the powered RF amplifier can supply additional RF energy."
+  },
+  "T7B01": {
+    "A": "More microphone audio increases FM deviation.",
+    "B": "Cooling does little to reduce excessive microphone level.",
+    "C": "RF power changes signal strength independently of deviation."
+  },
+  "T7B02": {
+    "B": "Excessive gain can distort speech but does not explain reception far outside the intended band.",
+    "C": "Audio overload distorts the transmitted sound without explaining the receiver’s poor selectivity.",
+    "D": "Low deviation makes recovered audio quieter."
+  },
+  "T7B03": {
+    "A": "Even the intended frequency can overload a receiver. Unwanted transmitter outputs can interfere too.",
+    "B": "Multiples of the carrier can cause interference alongside overload and other unwanted signals.",
+    "C": "Spurious signals are one cause. Even a clean strong signal can overload a receiver."
+  },
+  "T7B04": {
+    "A": "Noise figure primarily describes weak signal reception.",
+    "B": "Poor linearity typically shows up as distortion.",
+    "C": "Low SWR indicates a good match so the protection circuit can allow full output."
+  },
+  "T7B05": {
+    "B": "A transmitter filter must pass the wanted amateur signal that overloads the nearby receiver.",
+    "C": "Changing modulation leaves the strong amateur signal present.",
+    "D": "A narrower signal can still overload the receiver input."
+  },
+  "T7B06": {
+    "B": "Check your station for faults before escalating the complaint.",
+    "C": "A doubler generates another frequency and could create more interference.",
+    "D": "Adding a frequency doubler would complicate troubleshooting."
+  },
+  "T7B07": {
+    "A": "A preamp boosts the strong interfering signal too.",
+    "B": "Better shielding cannot exclude signals entering through the antenna.",
+    "C": "Microphone bypassing treats audio cable pickup on transmit."
+  },
+  "T7B08": {
+    "A": "Finding the device helps. Cooperative discussion and checking your own installation also matter.",
+    "B": "Explaining the rules helps most when paired with locating the source and checking your station.",
+    "C": "Check your own station and work with the neighbor to locate the interference."
+  },
+  "T7B09": {
+    "A": "A low-pass filter can block wanted TV channels and leaves cable leaks unresolved.",
+    "B": "A high-pass filter cannot restore a broken shield connection.",
+    "C": "A preamp may amplify the unwanted signal entering through a loose connector."
+  },
+  "T7B10": {
+    "A": "A frequency error can distort audio. Excess deviation and poor coverage can too.",
+    "B": "Excessive speech level is one possibility alongside mistuning and a weak path.",
+    "C": "Location matters but check transmit frequency and microphone distance as well."
+  },
+  "T7B11": {
+    "A": "More cable can hide reflections through loss while RF still enters the microphone.",
+    "B": "Restarting leaves the RF pickup path intact.",
+    "D": "Squelch affects received audio only."
+  },
+  "T7C01": {
+    "B": "Microphone level controls overmodulation even when testing into a load.",
+    "C": "A dummy load replaces the antenna during tests.",
+    "D": "The load dissipates transmitter power without improving receiver sensitivity."
+  },
+  "T7C02": {
+    "A": "A vacuum tube voltmeter reads voltage.",
+    "C": "A Q meter measures circuit quality factor rather than directly sweeping antenna impedance.",
+    "D": "A counter measures the frequency of a signal supplied to it."
+  },
+  "T7C03": {
+    "A": "An AC relay can switch a load but provides no matched RF termination.",
+    "C": "A DC relay still needs a suitable resistor to absorb RF power.",
+    "D": "Pure reactance stores and returns energy instead of dissipating it."
+  },
+  "T7C04": {
+    "A": "Although mathematically equivalent, the meter scale normalizes the second number to one.",
+    "B": "Zero reflected power gives a ratio of one.",
+    "D": "Full scale on the SWR scale indicates severe mismatch."
+  },
+  "T7C05": {
+    "B": "Output protection responds to electrical stress independent of emission limits.",
+    "C": "The transmitter deliberately limits output even with an adequate supply.",
+    "D": "Reducing power leaves the impedance ratio unchanged."
+  },
+  "T7C06": {
+    "A": "SWR compares voltage maxima and minima. It cannot directly give cable loss.",
+    "B": "A good match brings the two numbers close to equal.",
+    "C": "A standing wave provides no amplification."
+  },
+  "T7C07": {
+    "A": "Attenuation can actually mask reflected power at the transmitter.",
+    "B": "Harmonics require nonlinear behavior beyond ordinary line loss.",
+    "D": "Uniform attenuation can preserve waveform shape while reducing power."
+  },
+  "T7C08": {
+    "A": "A single voltage reading cannot separate forward and reflected waves.",
+    "B": "A DC resistance reading misses RF reflections.",
+    "C": "This is a rhythm used in poetry."
+  },
+  "T7C09": {
+    "B": "Flux residue may affect a joint. Water can travel inside the cable and increase loss.",
+    "C": "Variable power is normal for many modes within cable ratings.",
+    "D": "Continuous service is possible within the cable’s continuous power rating."
+  },
+  "T7C10": {
+    "A": "Sunlight reaches the outer plastic first, with the conductor shielded inside.",
+    "B": "The jacket protects the inner dielectric from weather and moisture.",
+    "C": "Ordinary cable jackets do not mix light and radio signals."
+  },
+  "T7C11": {
+    "A": "Foam can be vulnerable to water entering at an unsealed end.",
+    "B": "Air pockets generally reduce dielectric strength.",
+    "D": "Either construction can be designed for 50 ohms by adjusting dimensions."
+  },
+  "T7D01": {
+    "A": "An ammeter measures charge flow.",
+    "C": "A potentiometer is usually used as an adjustable voltage divider.",
+    "D": "An ohmmeter measures resistance using its own test source."
+  },
+  "T7D02": {
+    "A": "A high resistance voltmeter in series would impede current.",
+    "C": "Quadrature describes a 90-degree phase difference.",
+    "D": "Phase alignment describes wave timing rather than probe placement."
+  },
+  "T7D03": {
+    "B": "A low resistance current meter across a source can short it.",
+    "C": "Quadrature describes relative phase between AC signals.",
+    "D": "Phase describes timing and does not route current through the meter."
+  },
+  "T7D04": {
+    "A": "An ohmmeter tests resistance in a de-energized circuit.",
+    "B": "An electrometer specializes in very small charges or signals. Look for the ordinary meter named for amperes.",
+    "C": "A voltmeter measures potential difference across two points."
+  },
+  "T7D05": {
+    "B": "A parallel resistor would create a second path and change the measured resistance.",
+    "C": "Adding an adjustable series resistor alone gives no reading of the unknown value.",
+    "D": "The standard digital meter method here uses a known test current and reads voltage directly."
+  },
+  "T7D06": {
+    "A": "Voltage mode lacks the test current needed to read an unpowered resistor.",
+    "B": "A meter can measure between two points isolated from ground.",
+    "D": "Warm-up may affect precision but normally causes no damage."
+  },
+  "T7D07": {
+    "A": "RF strength and noise require specialized receiver measurements.",
+    "B": "Ordinary resistance mode cannot separate the reactive part of AC impedance.",
+    "D": "A standard multimeter lacks the RF and reactance functions listed."
+  },
+  "T7D08": {
+    "B": "Tin-lead alloys work with suitable electronics flux.",
+    "C": "Rosin flux is commonly intended for electronic joints.",
+    "D": "Tin-copper is a common lead-free electronics alloy."
+  },
+  "T7D09": {
+    "A": "Black residue can indicate scorching or burned flux.",
+    "B": "A smooth shiny tin-lead joint generally indicates good wetting.",
+    "D": "Green discoloration suggests copper corrosion."
+  },
+  "T7D10": {
+    "B": "The charging current falls so apparent resistance rises.",
+    "C": "A large discharged capacitor draws a changing current while charging.",
+    "D": "With steady probe polarity expect a single charging transient."
+  },
+  "T7D11": {
+    "A": "Even normal operating voltage can damage a meter in resistance mode.",
+    "C": "Grounding leaves any supply voltage present.",
+    "D": "Resistance testing uses the meter’s own source with circuit power removed."
+  }
+}

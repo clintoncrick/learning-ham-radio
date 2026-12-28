@@ -1,0 +1,252 @@
+{
+  "T5A01": {
+    "A": "Volts measure potential difference.",
+    "B": "Watts measure energy per second.",
+    "C": "Ohms measure resistance."
+  },
+  "T5A02": {
+    "A": "Volts alone leave the current unknown.",
+    "C": "Watt-hours accumulate energy over time.",
+    "D": "Amperes measure charge flow."
+  },
+  "T5A03": {
+    "A": "Voltage supplies the electrical push.",
+    "B": "Amperes per second measure how quickly current changes.",
+    "C": "Volts per second measure changing potential."
+  },
+  "T5A04": {
+    "A": "Pulse rate counts individual pulses.",
+    "B": "Wave number counts cycles per distance.",
+    "D": "Wavelength measures distance per cycle."
+  },
+  "T5A05": {
+    "B": "Ampere-hours measure available charge.",
+    "C": "Capacitance relates charge to voltage.",
+    "D": "Inductance opposes changes in current."
+  },
+  "T5A06": {
+    "B": "Henry measures inductance.",
+    "C": "Farad measures capacitance.",
+    "D": "The standard unit counts complete cycles each second."
+  },
+  "T5A07": {
+    "A": "Density measures mass per volume.",
+    "C": "Protons remain bound inside nuclei.",
+    "D": "Young’s modulus describes stiffness."
+  },
+  "T5A08": {
+    "A": "Dissolved ions carry charge through seawater.",
+    "C": "Steel still conducts despite higher resistance than copper.",
+    "D": "Graphite has mobile electrons between carbon atoms."
+  },
+  "T5A09": {
+    "A": "Pausing positive flow leaves it unidirectional.",
+    "B": "Pulsing negative current never reverses it.",
+    "D": "Only one choice includes both directions."
+  },
+  "T5A10": {
+    "A": "Resistance limits current.",
+    "B": "Current measures charge passing each second.",
+    "D": "Voltage measures energy per unit charge."
+  },
+  "T5A11": {
+    "A": "Resistance also dissipates heat with alternating current.",
+    "B": "Steady DC also heats a resistor.",
+    "C": "RF is only the high-frequency case."
+  },
+  "T5B01": {
+    "A": "This shifts six places toward smaller numbers instead of three toward larger.",
+    "B": "Dividing by 1000 reverses the conversion.",
+    "D": "That count would be in microamperes."
+  },
+  "T5B02": {
+    "B": "This equals 1.5 billion Hz.",
+    "C": "Fifteen GHz means 15 billion Hz.",
+    "D": "150 kHz gives only 150,000 Hz."
+  },
+  "T5B03": {
+    "A": "One thousandth is a millivolt.",
+    "B": "100 volts equals 0.1 kV.",
+    "D": "A million volts is a megavolt."
+  },
+  "T5B04": {
+    "B": "A capital M denotes mega.",
+    "C": "A thousand kV also gives a million volts.",
+    "D": "A thousandth of a volt is 1000 microvolts."
+  },
+  "T5B05": {
+    "A": "Five watts equals 5000 mW.",
+    "C": "Multiplying by 1000 moves the decimal the wrong way.",
+    "D": "This increases the number by a million despite changing to larger units."
+  },
+  "T5B06": {
+    "A": "This converts back to only 3 mA.",
+    "B": "This equals 300 mA.",
+    "C": "A larger unit requires a smaller number."
+  },
+  "T5B07": {
+    "A": "This is only 3.525 Hz.",
+    "B": "This equals 0.03525 MHz.",
+    "D": "That number is correct in Hz."
+  },
+  "T5B08": {
+    "A": "This equals only 1000 pF.",
+    "C": "1000 microfarads equals a billion pF.",
+    "D": "Microfarads are larger units so the number must shrink."
+  },
+  "T5B09": {
+    "A": "Two dB gives about 7.9 W from 5 W.",
+    "C": "Five dB more than triples power.",
+    "D": "Ten dB gives 50 W from 5 W."
+  },
+  "T5B10": {
+    "A": "One dB of loss leaves about 9.5 W.",
+    "B": "One halving leaves 6 W.",
+    "D": "Three halvings leave 1.5 W."
+  },
+  "T5B11": {
+    "B": "Four doublings would give about 320 W.",
+    "C": "Six doublings would give about 1280 W.",
+    "D": "This implies over 600 times the starting power."
+  },
+  "T5B12": {
+    "A": "Moving the decimal requires changing the prefix too.",
+    "B": "2.8 MHz converts to 2800 kHz.",
+    "C": "284 MHz equals 284,000 kHz."
+  },
+  "T5B13": {
+    "A": "This converts back to 2.425 MHz.",
+    "B": "This equals 24,250 MHz.",
+    "D": "This equals 242,500 MHz."
+  },
+  "T5C01": {
+    "A": "Inductors store magnetic energy.",
+    "B": "Resistance dissipates energy as heat.",
+    "C": "Frequency counts cycles per second."
+  },
+  "T5C02": {
+    "B": "Ohms measure opposition to current.",
+    "C": "Volts measure potential across the capacitor.",
+    "D": "Henries measure inductance."
+  },
+  "T5C03": {
+    "A": "Admittance describes how readily AC flows.",
+    "B": "Capacitors store energy in electric fields.",
+    "C": "An ideal resistor dissipates energy."
+  },
+  "T5C04": {
+    "A": "Coulombs measure charge.",
+    "B": "Farads measure capacitance.",
+    "D": "Ohms measure resistance or impedance."
+  },
+  "T5C05": {
+    "A": "Voltage alone omits the current.",
+    "B": "Current alone omits the voltage.",
+    "C": "Coulombs count charge."
+  },
+  "T5C06": {
+    "B": "Hertz takes a capital H.",
+    "C": "Kilo uses lowercase k.",
+    "D": "Both k and z must be lowercase."
+  },
+  "T5C07": {
+    "A": "Lowercase m means milli.",
+    "B": "The prefix needs uppercase M and the final z is lowercase.",
+    "C": "Hertz always starts with capital H."
+  },
+  "T5C08": {
+    "B": "Volts divided by amperes yields resistance.",
+    "C": "Squared current needs resistance as the other factor.",
+    "D": "Current divided by voltage gives conductance."
+  },
+  "T5C09": {
+    "B": "Dividing 10 by 13.8 gives conductance.",
+    "C": "Adding volts and amperes mixes unlike units.",
+    "D": "Subtracting the current from voltage cannot yield watts."
+  },
+  "T5C10": {
+    "A": "12 divided by 2.5 gives ohms.",
+    "C": "14.5 comes from adding unlike units.",
+    "D": "2.5 divided by 12 gives siemens."
+  },
+  "T5C11": {
+    "A": "This would deliver only 1.2 W.",
+    "C": "Twelve amperes would deliver 144 W.",
+    "D": "Adding watts and volts cannot yield current."
+  },
+  "T5C12": {
+    "B": "The reciprocal of resistance is conductance.",
+    "C": "This omits the resistive component.",
+    "D": "Wattage ratings describe limits on dissipation."
+  },
+  "T5D01": {
+    "A": "This predicts increasing current with increasing resistance.",
+    "C": "Current scales linearly with voltage for fixed resistance.",
+    "D": "Voltage squared over resistance gives power."
+  },
+  "T5D02": {
+    "B": "This incorrectly reduces voltage as resistance rises at fixed current.",
+    "C": "Current squared times resistance gives watts.",
+    "D": "Both the extra current factor and inverted resistance change the units."
+  },
+  "T5D03": {
+    "A": "Volts times amperes gives watts.",
+    "C": "Adding unlike units cannot produce ohms.",
+    "D": "Subtraction cannot give the ratio of voltage to current."
+  },
+  "T5D04": {
+    "A": "Three ohms at 3 A drops only 9 V.",
+    "C": "This reverses the voltage-to-current ratio.",
+    "D": "90 times 3 gives power in watts."
+  },
+  "T5D05": {
+    "A": "12 times 1.5 gives watts.",
+    "B": "1.5 divided by 12 gives conductance.",
+    "D": "13.5 comes from adding the readings."
+  },
+  "T5D06": {
+    "B": "This adds volts and amperes.",
+    "C": "48 is the power in watts.",
+    "D": "This subtracts the current reading from the voltage."
+  },
+  "T5D07": {
+    "A": "This multiplies 120 by 80 instead of dividing.",
+    "B": "200 adds volts to ohms.",
+    "C": "80 divided by 120 inverts the ratio."
+  },
+  "T5D08": {
+    "A": "Multiplication would predict more current through higher resistance.",
+    "B": "This divides resistance by voltage.",
+    "D": "Subtracting 100 ohms from 200 volts mixes units."
+  },
+  "T5D09": {
+    "A": "2400 is the dissipated power in watts.",
+    "B": "This reverses 240 divided by 24.",
+    "D": "5760 multiplies voltage by resistance."
+  },
+  "T5D10": {
+    "B": "Dividing 0.5 by 2 inverts the resistance factor.",
+    "C": "This adds the two readings.",
+    "D": "This subtracts amperes from ohms."
+  },
+  "T5D11": {
+    "A": "One volt across 10 ohms gives only 0.1 A.",
+    "C": "Adding 1 to 10 loses the unit relationship.",
+    "D": "Nine volts would give 0.9 A."
+  },
+  "T5D12": {
+    "A": "Eight volts would drive only 0.8 A.",
+    "B": "This divides 2 by 10.",
+    "C": "Twelve volts would drive 1.2 A."
+  },
+  "T5D13": {
+    "B": "Current splits between parallel paths.",
+    "C": "Resonance can occur in parallel circuits too.",
+    "D": "Branches can draw different currents."
+  },
+  "T5D14": {
+    "A": "Series components divide the supply voltage.",
+    "C": "Resonance concerns reactance cancellation.",
+    "D": "A single branch can contain several series components."
+  }
+}

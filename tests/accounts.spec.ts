@@ -284,6 +284,33 @@ test("reminders need a click and can be paused or revoked", async ({
   expect(netLead).toBe(0);
 });
 
+test("local calendar links align with the reminder controls", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2027-01-01T12:00:00Z"));
+  await page.goto("/#/local");
+  const actions = page.locator(".net-actions");
+  await expect(actions).toHaveCount(4);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1025, 721, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const row of await actions.all()) {
+      const field = (await row.getByRole("combobox").boundingBox())!;
+      const link = (await row.getByRole("link").boundingBox())!;
+      if (width > 720) {
+        expect(link.x).toBeGreaterThan(field.x + field.width);
+        expect(
+          Math.abs(link.y + link.height / 2 - (field.y + field.height / 2)),
+        ).toBeLessThan(1);
+      } else {
+        expect(link.y).toBeGreaterThanOrEqual(field.y + field.height + 8);
+        expect(link.x).toBeCloseTo(field.x);
+        expect(link.width).toBeCloseTo(field.width);
+      }
+    }
+  }
+});
+
 test("local radio links, calendar and offline schedule fit a narrow phone", async ({
   page,
   context,

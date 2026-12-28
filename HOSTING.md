@@ -7,7 +7,7 @@ The pilot uses a single HTTPS address for the Worker and its static assets. No a
 1. Open [Learning Ham Radio](https://learning-ham-radio.clint-crick.workers.dev/) in your regular browser. Choose Cloudflare account sign-in and use the authorized account. The Access session lasts 24 hours. Reconnect and sign in again if prompted.
 2. To install, use **Add to Home Screen** in Safari’s Share menu or **Install app** in Chrome’s menu where available. Open the installed app once online. Leave it open until **Ready offline** appears. The ten-week build includes about 28 MB of narration.
 3. Try **Listen** on a lesson. Close and reopen in airplane mode before relying on it away from home. To bring your laptop history along, follow [Transfer your place](#transfer-your-place).
-4. To pick up a release, open the app online, close all tabs and installed windows for the site, then reopen. Confirm the version in the footer. Export your progress before clearing storage.
+4. Starting with v0.12.0 the app checks on launch, reconnect and return to the foreground. You can also tap **Check for updates** by the version in the footer. When the download finishes, tap **Update now** at the top to reload this window. Other windows can reload when convenient. On earlier versions, open online, wait for the update notice, close all tabs and installed windows for the site, then reopen. Keep site data intact to preserve guest progress.
 
 ## Verified pilot baseline
 

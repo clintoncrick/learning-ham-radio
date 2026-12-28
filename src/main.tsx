@@ -10,6 +10,7 @@ import { PracticeTargets } from "./PracticeTargets";
 import { Readiness } from "./Readiness";
 import { Exam } from "./Exam";
 import { version } from "../package.json";
+import { useUpdates } from "./useUpdates";
 import { createRoot } from "react-dom/client";
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import {
@@ -115,8 +116,8 @@ function Study({ account }: { account: Account }) {
   const [loaded, load] = useState(false),
     [error, fail] = useState(""),
     [notice, notify] = useState("");
-  const [cached, cache] = useState(false),
-    [listen, toggle] = useState(false);
+  const [listen, toggle] = useState(false);
+  const updates = useUpdates(offline);
   useEffect(() => {
     toggle(false);
   }, [s.id]);
@@ -124,7 +125,6 @@ function Study({ account }: { account: Account }) {
     if (tab === "Exam" || tab === "Lab" || tab === "Local") toggle(false);
   }, [tab]);
   const [busy, lock] = useState(false);
-  const [updateReady, showUpdate] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const card = useRef<HTMLElement>(null);
   const [saving, save] = useState(0);
@@ -185,29 +185,6 @@ function Study({ account }: { account: Account }) {
       cancelled = true;
     };
   }, [refresh, busy, saving, error, loaded, sync.opening]);
-  useEffect(() => {
-    if (offline)
-      navigator.serviceWorker
-        .register("/sw.js")
-        .then((registration) => {
-          if (registration.waiting) showUpdate(true);
-          function watch() {
-            const installing = registration.installing;
-            installing?.addEventListener("statechange", () => {
-              if (
-                installing.state === "installed" &&
-                navigator.serviceWorker.controller
-              )
-                showUpdate(true);
-            });
-          }
-          watch();
-          registration.addEventListener("updatefound", watch);
-          return navigator.serviceWorker.ready;
-        })
-        .then(() => cache(true))
-        .catch(() => notify("Offline setup failed. Reload while connected."));
-  }, []);
   type Action = Parameters<typeof event>[0];
   function send(action: Action, id = s.id, before?: Action) {
     if (busy || error) return;
@@ -882,11 +859,16 @@ function Study({ account }: { account: Account }) {
         </div>
       </header>
       <main>
-        {updateReady && (
-          <p className="note" role="status">
-            An update is ready. Once your work is saved, close all Learning Ham
-            Radio tabs and reopen the app.
-          </p>
+        {updates.ready && (
+          <div className="note row" role="status">
+            An update is ready. Reload when you’re ready to pause.
+            <button
+              disabled={!loaded || !!saving || busy || !!error || sync.running}
+              onClick={updates.activate}
+            >
+              Update now
+            </button>
+          </div>
         )}
         {route.invalid && (
           <p className="note" role="status">
@@ -1077,7 +1059,7 @@ function Study({ account }: { account: Account }) {
                 : saving
                   ? "Saving…"
                   : "Saved on this device"}
-              {cached ? " · Ready offline" : ""}
+              {updates.cached ? " · Ready offline" : ""}
               {sync.auto && (
                 <span>
                   {sync.running
@@ -1090,6 +1072,18 @@ function Study({ account }: { account: Account }) {
                 </span>
               )}
               <span>v{version}</span>
+              {updates.cached && !updates.ready && (
+                <button onClick={() => void updates.check()}>
+                  Check for updates
+                </button>
+              )}
+              {updates.ready ? (
+                <button onClick={() => window.scrollTo(0, 0)}>
+                  Update available ↑
+                </button>
+              ) : (
+                <span role="status">{updates.status}</span>
+              )}
             </footer>
           </>
         ) : (

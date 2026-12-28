@@ -1,5 +1,8 @@
 /* global self, caches, ASSET_LIST, Response, fetch, URL */
 const name = "lhr-BUILD_ID";
+self.addEventListener("message", (event) => {
+  if (event.data === "activate-update") event.waitUntil(self.skipWaiting());
+});
 self.addEventListener("install", (event) =>
   event.waitUntil(caches.open(name).then((cache) => cache.addAll(ASSET_LIST))),
 );

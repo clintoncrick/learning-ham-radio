@@ -450,6 +450,41 @@ test("local radio links, calendar and offline schedule fit a narrow phone", asyn
     );
 });
 
+test("status footer fills spare space and follows long content above mobile navigation", async ({
+  page,
+}) => {
+  await page.goto("/#/exam");
+  await expect(page.locator("footer")).toContainText("Ready offline");
+  for (const width of [1280, 390]) {
+    for (const height of [1200, 360]) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() =>
+        window.scrollTo(0, document.documentElement.scrollHeight),
+      );
+      const { gap, space } = await page.evaluate(() => {
+        const footer = document
+          .querySelector("footer")!
+          .getBoundingClientRect();
+        const nav = document.querySelector("nav")!;
+        const bottom =
+          getComputedStyle(nav).position === "fixed"
+            ? nav.getBoundingClientRect().top
+            : innerHeight;
+        return {
+          gap: bottom - footer.bottom,
+          space:
+            footer.top -
+            document.querySelector("article")!.getBoundingClientRect().bottom,
+        };
+      });
+      expect(gap).toBeGreaterThanOrEqual(0);
+      expect(gap).toBeLessThan(12);
+      if (height === 1200) expect(space).toBeGreaterThan(0);
+      else expect(space).toBe(0);
+    }
+  }
+});
+
 test("both header shortcuts fit at phone, tablet and desktop widths", async ({
   page,
 }) => {

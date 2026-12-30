@@ -9,6 +9,10 @@ The pilot uses a single HTTPS address for the Worker and its static assets. No a
 3. Try **Listen** on a lesson. Close and reopen in airplane mode before relying on it away from home. To bring your laptop history along, follow [Transfer your place](#transfer-your-place).
 4. Starting with v0.12.0 the app checks on launch, reconnect and return to the foreground. You can also tap **Check for updates** by the version in the footer. When the download finishes, tap **Update now** at the top to reload this window. Other windows can reload when convenient. On earlier versions, open online, wait for the update notice, close all tabs and installed windows for the site, then reopen. Keep site data intact to preserve guest progress.
 
+## Checking for updates
+
+From v0.12.2 the running page compares its build ID with a fresh request for `/version.json` on launch, return, reconnect, every 15 minutes while visible and on demand. The marker stays outside the offline cache. It changes even for a rebuild with the same version number when the shipped files change. A different build triggers a notice before the offline download finishes. If Access has expired, use the reconnect link and check again. On older versions, open [Reconnect](https://learning-ham-radio.clint-crick.workers.dev/api/reconnect) in the same browser to renew Access once the endpoint has been deployed.
+
 ## Verified pilot baseline
 
 On December 22, 2026, Workers Builds deployed [40c1c82](https://github.com/clintoncrick/learning-ham-radio/commit/40c1c820e0c8f9adc1e15d817b8914dfab5bc6ce) as v0.5.0. The authenticated browser reached the first lesson, reported offline readiness, played audio and returned guest mode at `/api/health`. Signed-out requests for the homepage, audio and health endpoint all redirected to Cloudflare Access. Preview URLs and automatic builds were disabled after setup. This baseline is separate from the current source version.

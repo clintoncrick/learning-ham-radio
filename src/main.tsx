@@ -68,7 +68,7 @@ const tabs = [
   { name: "Exam", Icon: ClipboardCheck },
   { name: "Progress", Icon: ChartNoAxesColumn },
 ];
-const offline = "serviceWorker" in navigator && import.meta.env.PROD;
+const updatesEnabled = import.meta.env.PROD;
 function App() {
   const account = useAccount();
   return account ? (
@@ -117,7 +117,7 @@ function Study({ account }: { account: Account }) {
     [error, fail] = useState(""),
     [notice, notify] = useState("");
   const [listen, toggle] = useState(false);
-  const updates = useUpdates(offline);
+  const updates = useUpdates(updatesEnabled);
   useEffect(() => {
     toggle(false);
   }, [s.id]);
@@ -859,15 +859,24 @@ function Study({ account }: { account: Account }) {
         </div>
       </header>
       <main>
-        {updates.ready && (
+        {(updates.ready || updates.available || updates.reconnect) && (
           <div className="note row" role="status">
-            An update is ready. Reload when you’re ready to pause.
-            <button
-              disabled={!loaded || !!saving || busy || !!error || sync.running}
-              onClick={updates.activate}
-            >
-              Update now
-            </button>
+            {updates.available || (updates.ready && "An update is ready.")}{" "}
+            {updates.ready ? (
+              <button
+                disabled={
+                  !loaded || !!saving || busy || !!error || sync.running
+                }
+                onClick={updates.activate}
+              >
+                Update now
+              </button>
+            ) : (
+              updates.status
+            )}
+            {!updates.ready && updates.reconnect && (
+              <a href="/api/reconnect">Reconnect to check for updates</a>
+            )}
           </div>
         )}
         {route.invalid && (
@@ -1076,17 +1085,25 @@ function Study({ account }: { account: Account }) {
                 )
               )}
               <span>v{version}</span>
-              {updates.cached && !updates.ready && (
-                <button onClick={() => void updates.check()}>
+              {updatesEnabled && !updates.ready && (
+                <button disabled={updates.checking} onClick={updates.check}>
                   Check for updates
                 </button>
               )}
               {updates.ready ? (
-                <button onClick={() => window.scrollTo(0, 0)}>
-                  Update available ↑
+                <button
+                  disabled={
+                    !loaded || !!saving || busy || !!error || sync.running
+                  }
+                  onClick={updates.activate}
+                >
+                  {updates.available || "Update ready."} Reload app
                 </button>
               ) : (
-                <span role="status">{updates.status}</span>
+                <span role="status">
+                  {updates.available} {updates.status}{" "}
+                  {updates.reconnect && <a href="/api/reconnect">Reconnect</a>}
+                </span>
               )}
             </footer>
           </>

@@ -5,6 +5,16 @@ export default {
     await schedule(env);
   },
   fetch(request: Request, env: Env = {}) {
+    // A top-level navigation passes through Access even with a cached app shell.
+    if (
+      request.method === "GET" &&
+      new URL(request.url).pathname === "/api/reconnect"
+    ) {
+      return new Response(null, {
+        status: 302,
+        headers: { Location: "/#/progress", "Cache-Control": "no-store" },
+      });
+    }
     if (
       new URL(request.url).pathname === "/api/health" &&
       request.method === "GET"

@@ -102,11 +102,18 @@ export function useAccount() {
       }
     }
     void check();
+    function resume() {
+      if (!document.hidden) void check();
+    }
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("lhr-check-session", check);
     window.addEventListener("storage", change);
     window.addEventListener("online", check);
     window.addEventListener("focus", check);
     return () => {
       generation++;
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("lhr-check-session", check);
       window.removeEventListener("storage", change);
       window.removeEventListener("online", check);
       window.removeEventListener("focus", check);
@@ -174,6 +181,24 @@ export function useSync(
 ) {
   const session = account.session;
   const key = "lhr-auto-" + session?.learner;
+  const syncKey = "lhr-last-sync-" + session?.learner;
+  const [lastSync, setLastSync] = useState(() => {
+    try {
+      const value = localStorage.getItem(syncKey);
+      return value && Number.isFinite(Date.parse(value)) ? value : null;
+    } catch {
+      return null;
+    }
+  });
+  function synced() {
+    const value = new Date().toISOString();
+    setLastSync(value);
+    try {
+      localStorage.setItem(syncKey, value);
+    } catch {
+      /* Keep the in-memory timestamp. */
+    }
+  }
   const [auto, setAuto] = useState(() => {
     try {
       return !!session && localStorage.getItem(key) === "yes";
@@ -210,6 +235,7 @@ export function useSync(
           await storage.write(extra, local.at(-1)?.id ?? null);
         }
         confirmed.current = remote;
+        if (local.length === shared) synced();
         say(
           local.length > shared
             ? "This device has unsent progress. Use Sync now to upload it."
@@ -221,6 +247,8 @@ export function useSync(
         );
       } catch (e) {
         conflict.current = e instanceof HistoryConflict;
+        if (!conflict.current && !cancelled)
+          window.dispatchEvent(new Event("lhr-check-session"));
         say(
           conflict.current
             ? "Histories or profiles differ. Sync paused. Export backups on both devices before continuing."
@@ -284,6 +312,7 @@ export function useSync(
       }
       conflict.current = false;
       confirmed.current = local.concat(extra);
+      if (start === revision.current) synced();
       say(
         start === revision.current
           ? "Sync finished. Written answers stay on this device."
@@ -291,6 +320,8 @@ export function useSync(
       );
     } catch (e) {
       conflict.current = e instanceof HistoryConflict;
+      if (!conflict.current)
+        window.dispatchEvent(new Event("lhr-check-session"));
       say(
         conflict.current
           ? "Histories or profiles differ. Sync paused. Export backups on both devices before continuing."
@@ -336,6 +367,7 @@ export function useSync(
   }, [auto, ready, account.offline, tick]);
   return {
     opening,
+    lastSync,
     auto,
     toggle,
     message,
@@ -452,6 +484,7 @@ export function AccountPanel({
     try {
       if (remove) {
         localStorage.removeItem("lhr-auto-" + session.learner);
+        localStorage.removeItem("lhr-last-sync-" + session.learner);
         localStorage.removeItem("lhr-separate-" + session.learner);
         const local = await storage.read();
         await storage.write([], local.at(-1)?.id ?? null, true);
@@ -466,6 +499,17 @@ export function AccountPanel({
     }
   }
   const blocked = working || disabled || sync.running;
+  const [online, setOnline] = useState(navigator.onLine);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+  const paused = account.offline || !online;
   return (
     <section className="account">
       <h3>{session ? "Study account" : "Study across devices"}</h3>
@@ -484,9 +528,39 @@ export function AccountPanel({
         </>
       ) : (
         <>
+          {paused ? (
+            <div className="note">
+              <strong role="status">Sync paused</strong>
+              <p>
+                Your saved progress stays on this device.{" "}
+                {online
+                  ? "We couldn’t verify your account. Reconnect to continue. Cloudflare may ask you to sign in."
+                  : "You’re offline. We’ll check your account when you’re back online."}
+              </p>
+              <button
+                className="primary"
+                disabled={blocked || !online}
+                onClick={() => location.assign("/api/reconnect")}
+              >
+                Reconnect
+              </button>
+            </div>
+          ) : (
+            <p>
+              {session.email} · {sync.auto ? "Automatic sync" : "Manual sync"}
+            </p>
+          )}
           <p>
-            {session.email || "Offline profile"} ·{" "}
-            {sync.auto ? "Automatic sync" : "Manual sync"}
+            {sync.lastSync ? (
+              <>
+                Last successful sync on this device ·{" "}
+                <time dateTime={sync.lastSync}>
+                  {new Date(sync.lastSync).toLocaleString()}
+                </time>
+              </>
+            ) : (
+              "No successful sync recorded on this device yet."
+            )}
           </p>
           {preview.length > 0 && (
             <div className="note">
@@ -533,14 +607,19 @@ export function AccountPanel({
             Sync when you open or return to the app, save changes or reconnect.
             Use one device at a time.
           </p>
-          <button
-            className="primary"
-            disabled={blocked || account.offline}
-            onClick={() => run(sync.now)}
-          >
-            Sync now
-          </button>
-          {sync.message && <p role="status">{sync.message}</p>}
+          {!paused && (
+            <button
+              className="primary"
+              disabled={blocked}
+              onClick={() => run(sync.now)}
+            >
+              Sync now
+            </button>
+          )}
+          {sync.message &&
+            (!paused || sync.message.startsWith("Histories")) && (
+              <p role="status">{sync.message}</p>
+            )}
           {account.pushKey && (
             <Reminders
               session={session}
@@ -553,14 +632,20 @@ export function AccountPanel({
             Export a backup before deleting.
           </p>
           <div className="row">
-            <button disabled={blocked} onClick={() => run(() => leave(false))}>
+            <button
+              disabled={blocked || paused}
+              onClick={() => run(() => leave(false))}
+            >
               Sign out
             </button>
-            <button disabled={blocked} onClick={() => confirm(!confirmDelete)}>
+            <button
+              disabled={blocked || paused}
+              onClick={() => confirm(!confirmDelete)}
+            >
               {confirmDelete ? "Cancel deletion" : "Delete study account"}
             </button>
           </div>
-          {confirmDelete && (
+          {confirmDelete && !paused && (
             <>
               <p>
                 Delete the study account, its cloud history and this profile’s
@@ -683,7 +768,9 @@ function Reminders({
   return (
     <section className="reminders">
       <h3>Study reminders</h3>
-      <p>Manage <a href="#/local">local radio alerts</a> separately.</p>
+      <p>
+        Manage <a href="#/local">local radio alerts</a> separately.
+      </p>
       {row && (
         <>
           <p>

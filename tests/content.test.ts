@@ -14,6 +14,14 @@ import {
   progress,
 } from "../src/domain/study";
 import worker from "../worker/index";
+test("reconnection always returns to Progress without caching the redirect", async () => {
+  const res = await worker.fetch(
+    new Request("https://example.org/api/reconnect?next=https://example.net"),
+  );
+  assert.equal(res.status, 302);
+  assert.equal(res.headers.get("Location"), "/#/progress");
+  assert.equal(res.headers.get("Cache-Control"), "no-store");
+});
 import { examples } from "../src/content/examples";
 import { alternatives } from "../src/content/alternatives";
 import { practicePlan } from "../src/domain/practicePlan";

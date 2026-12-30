@@ -36,6 +36,8 @@ Keep preview builds off. Disable builds between releases because dependency inst
 
 ## Transfer your place
 
+If Progress shows **Sync paused**, get online and choose **Reconnect** in that same app or browser. Complete Cloudflare Access if prompted. If Google sign-in is needed, choose the same Google account. Automatic sync resumes after verification. In manual mode, choose **Sync now** when ready to upload. **Last successful sync** records when this device last confirmed matching histories. Newer changes can still be pending. Keep site data intact.
+
 1. On the laptop, open the **original** address where you studied, typically [localhost](http://localhost:4173/). Wait for Saved on this device. Choose Progress → Export JSON.
 2. Transfer the file privately, for example via USB or Quick Share. It contains personal study history and written responses. Keep it out of GitHub.
 3. On the phone, open the stable Cloudflare link in a regular browser, sign in and install the app if desired. Open the installed app before restoring. Wait for Ready offline.

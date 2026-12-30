@@ -1,5 +1,67 @@
 import { test, expect, type Route } from "@playwright/test";
 
+test("a cached account can reconnect through Access or resume without uploading manual changes", async ({
+  page,
+}) => {
+  let available = true,
+    uploads = 0;
+  await page.route("**/api/**", (route) => {
+    const req = route.request();
+    const path = new URL(req.url()).pathname;
+    if (path === "/api/reconnect") {
+      available = true;
+      return route.fulfill({
+        status: 302,
+        headers: { location: "/#/progress" },
+      });
+    }
+    if (!available) return route.abort();
+    if (path === "/api/session")
+      return route.fulfill({
+        json: {
+          enabled: true,
+          session: {
+            learner: "manual",
+            email: "manual@example.org",
+            expires: Date.now() + 120000,
+          },
+        },
+      });
+    if (req.method() === "POST") uploads++;
+    return route.fulfill({ json: { events: [] } });
+  });
+  await page.goto("/#/progress");
+  const last = page.locator(".account time");
+  await expect(last).toBeVisible();
+  const before = await last.getAttribute("datetime");
+  await page.getByRole("button", { name: "Today", exact: true }).click();
+  await page.locator(".options button").first().click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.locator("footer")).toContainText("Saved on this device");
+  available = false;
+  await page.goto("/#/progress");
+  const resume = () =>
+    page.evaluate(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+  await resume();
+  const reconnect = page.getByRole("button", {
+    name: "Reconnect",
+    exact: true,
+  });
+  await expect(reconnect).toBeEnabled();
+  await expect(last).toHaveAttribute("datetime", before!);
+  available = true;
+  await resume();
+  await expect(page.getByText(/manual@example.org/)).toBeVisible();
+  available = false;
+  await page.reload();
+  await reconnect.click();
+  await expect(page.getByText(/unsent progress/)).toBeVisible();
+  await expect(last).toHaveAttribute("datetime", before!);
+  expect(uploads).toBe(0);
+});
+
 test("Header navigation, guest copy, automatic and manual sync, offline resume", async ({
   page,
   context,
@@ -136,6 +198,11 @@ test("Header navigation, guest copy, automatic and manual sync, offline resume",
   await page.reload();
   await expect(page.getByText("Try lowering the squelch.")).toBeVisible();
   await expect(page.locator(".guest")).toHaveText("Account");
+  await click("Progress");
+  await expect(
+    page.getByRole("button", { name: "Reconnect", exact: true }),
+  ).toBeDisabled();
+  await expect(page.getByText(/Last successful sync/)).toBeVisible();
   await page.route("**/api/**", service);
   await context.setOffline(false);
   await click("Progress");

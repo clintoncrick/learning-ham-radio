@@ -1060,16 +1060,20 @@ function Study({ account }: { account: Account }) {
                   ? "Saving…"
                   : "Saved on this device"}
               {updates.cached ? " · Ready offline" : ""}
-              {sync.auto && (
-                <span>
-                  {sync.running
-                    ? "Syncing…"
-                    : account.offline
-                      ? "Sync pending"
+              {account.offline ? (
+                <button onClick={() => open("Progress")}>
+                  Sync paused · View account
+                </button>
+              ) : (
+                sync.auto && (
+                  <span>
+                    {sync.running
+                      ? "Syncing…"
                       : sync.message.startsWith("Sync finished")
                         ? "Synced"
                         : sync.message || "Automatic sync"}
-                </span>
+                  </span>
+                )
               )}
               <span>v{version}</span>
               {updates.cached && !updates.ready && (

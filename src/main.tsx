@@ -8,6 +8,7 @@ import {
 import { Glossary, Definition, Terms, ChoiceTerms } from "./Glossary";
 import { LessonIntro, LessonExplanation } from "./LessonReading";
 import { Lab } from "./Lab";
+import { About } from "./About";
 import { RadioSelect, usePreferredRadio } from "./RadioSelect";
 import { Local } from "./Local";
 import { AccountPanel, useSync, useAccount, type Account } from "./Account";
@@ -826,6 +827,7 @@ function Study({ account }: { account: Account }) {
       ["lesson", "Current lesson"],
       ["account", account.enabled ? "Account settings" : "Preferences"],
       ["backup", "Backup"],
+      ["about", "About & licenses"],
     ];
     return (
       <div className="progress-report">
@@ -1040,6 +1042,7 @@ function Study({ account }: { account: Account }) {
             </div>
           </section>
         </section>
+        <About />
       </div>
     );
   }

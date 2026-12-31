@@ -22,6 +22,12 @@ Playwright uses an installed copy of Google Chrome and starts a preview on port 
 
 Use the [pilot checklist](docs/REVIEW.md) to test narrow and wide layouts, keyboard focus, offline resume and restore. Report simulated and physical testing separately.
 
+## Credits and licenses
+
+When dependencies change, run `npm run notices` after installing from the updated lockfile. Review the changes to `THIRD-PARTY-NOTICES.txt` and commit them with the lockfile. CI runs `npm run notices:check`. If a package has unusual terms or no license file, review it before adding it.
+
+For new media, record the creator, source, license and changes in [the credits](ATTRIBUTION.md). Check that the license covers redistribution and offline use. The app displays these credits under Progress.
+
 ## Where to make changes
 
 - [Course content](src/content) holds lessons, the question pool and explanations. See the [course outline](docs/course.md) for individual files.

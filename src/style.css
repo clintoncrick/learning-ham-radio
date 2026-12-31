@@ -760,6 +760,11 @@ progress {
 .report-group > small {
   margin-bottom: 8px;
 }
+#progress-about pre {
+  white-space: pre-wrap;
+  font: inherit;
+  font-size: 0.9rem;
+}
 .progress-report details {
   margin-block: 20px 0;
 }

@@ -2,6 +2,47 @@ import { control } from "./control";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+test("credits and full license texts are available offline on a phone", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 360, height: 760 });
+  await page.goto("/#/progress");
+  await expect(page.locator("footer")).toContainText("Ready offline");
+  await page.getByRole("link", { name: "About & licenses" }).click();
+  await expect(page).toHaveURL(/progress\?section=about$/);
+  await context.setOffline(true);
+  await page.reload();
+  const about = page.locator("#progress-about");
+  for (const title of [
+    "Teaching materials and sources",
+    "Code license",
+    "Third-party notices",
+  ]) {
+    await about.getByText(title, { exact: true }).click();
+  }
+  await expect(about.getByText(/Microsoft Zira Desktop/)).toBeVisible();
+  await expect(
+    about.getByRole("link", { name: /Technician pool and diagrams/ }),
+  ).toHaveAttribute("href", /ncvec.org/);
+  await expect(about.locator("pre").first()).toContainText(
+    "Learning Ham Radio contributors",
+  );
+  const notices = about.locator("pre").last();
+  for (const name of [
+    "Block65 Pte Ltd",
+    "Sindre Sorhus",
+    "SIL OPEN FONT LICENSE",
+    "Lucide Icons",
+    "Meta Platforms",
+  ]) {
+    await expect(notices).toContainText(name);
+  }
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+});
+
 test("a profile sets the repeater default while shared links override it", async ({
   page,
 }) => {

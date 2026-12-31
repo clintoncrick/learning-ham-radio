@@ -2,6 +2,14 @@
 
 Review these milestones in the current app. You can jump to any lesson under Learn. If you already finished the first lesson, try a new one for the blank-answer check. Keep your original browser profile and export a guest backup before testing a restore.
 
+## v0.13.0 · Lesson introductions, glossary and navigation
+
+- [ ] Start lesson 9. Read Intro before Predict. Check that FM and SSB make sense without looking them up. On Learn, reopen Lesson intro and compare the two bandwidth bars.
+- [ ] Open the SSB definition. Use Back to close it and Forward to reopen it. Confirm the selected prediction stays put.
+- [ ] Open Glossary in a new tab from the main navigation. Search for “ionospheric” and copy the resulting definition URL. Confirm the original tab still shows the lesson.
+- [ ] Copy the address of lesson 7 question T3C05. Open it in a fresh profile. Check that it shows question 2 of 4 with no selection and leaves saved progress intact.
+- [ ] On a phone, long-press the home and account links and check that their addresses end with `#/today` and `#/progress`. Check the version in the footer and reopen the lesson offline.
+
 ## v0.12 · Explanations, spaced review and exam readiness
 
 - [ ] Open T7A07 in the bank. Choose A and check it. Confirm the Morse key explanation appears and compare C and D. Try a correct answer on another question and compare all three alternatives.
@@ -18,7 +26,7 @@ Review these milestones in the current app. You can jump to any lesson under Lea
 ## Feedback fixes · 28379ed
 
 - [ ] On a fresh question, no answer is selected and Check answer is disabled. Pick A and check it.
-- [ ] On the next question, pick B, mark a guess and reload. Only your actual choice should return.
+- [ ] On the next question, pick B, mark a guess and reload the explicit question link. Confirm the question opens blank.
 - [ ] Leave the writing prompts blank and complete a lesson even after a miss.
 
 ## v0.2 · 8f5d390

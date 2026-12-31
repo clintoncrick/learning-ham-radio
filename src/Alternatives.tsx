@@ -1,4 +1,5 @@
 import { alternatives } from "./content/alternatives";
+import { Terms } from "./Glossary";
 import { letters } from "./domain/study";
 
 // Only render after checking an answer or submitting an exam.
@@ -15,7 +16,7 @@ export function Alternatives({
     <>
       {notes[choice] && (
         <p>
-          <strong>Why {choice} misses</strong> · {notes[choice]}
+          <strong>Why {choice} misses</strong> · <Terms>{notes[choice]}</Terms>
         </p>
       )}
       <details key={question.id}>
@@ -27,7 +28,9 @@ export function Alternatives({
               <strong>
                 {letter}. {question.options[letters.indexOf(letter)]}
               </strong>
-              <p>{explanation}</p>
+              <p>
+                <Terms>{explanation}</Terms>
+              </p>
             </div>
           ))}
       </details>

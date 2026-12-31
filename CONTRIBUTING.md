@@ -6,6 +6,12 @@ Licensed operators are especially welcome to check receive-only exercises, equip
 
 Run the checks in the README. Test narrow and wide layouts, keyboard focus, offline resume and restore. Report simulated and physical testing separately. Contributions use the applicable project license. Confirm rights to any new assets and update notices.
 
+## Lesson introductions
+
+Add an entry in `src/content/introductions.ts` for every lesson number. Start with a familiar situation, explain any new terms needed to make a prediction and tell the learner what they will compare or try. Leave the prediction open. Add definitions and alternate spellings in `src/content/glossary.ts`. Introduce a concept in the lesson itself even when a definition is available.
+
+Learn uses the narrated text by default. For a longer written explanation or a comparison chart, add an entry by lesson ID in `src/content/explanations.ts`. Use positive values in the same unit for each bar. The introduction and expanded reading are separate from the audio transcript.
+
 ## Pool maintenance
 
 Download the corrected DOCX linked in [attribution](ATTRIBUTION.md). With Python 3.11 or newer, run `python scripts/import_pool.py path/to/tech.docx` from the root. The script checks SHA-256 before parsing. Compare the generated files with Git and run `npm test`. A new release requires a separate revision, source review, updated import pin and tests. Preserve historical pools and compatible concept IDs. Never overwrite a revision in use.

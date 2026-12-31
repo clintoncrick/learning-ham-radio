@@ -299,6 +299,111 @@ footer {
 .save-status {
   display: inline-grid;
 }
+.lesson-intro {
+  border-bottom: 1px solid #cadbd5;
+  margin-bottom: 1.25rem;
+}
+.lesson-intro p {
+  margin-top: 0.5rem;
+}
+.comparison {
+  background: #f2f7f5;
+  border-radius: 0.75rem;
+  margin-block: 1rem;
+  padding: 1rem;
+}
+.comparison div {
+  margin-top: 0.75rem;
+}
+.comparison span {
+  display: block;
+  background: var(--teal);
+  height: 0.75rem;
+  margin-top: 0.25rem;
+  border-radius: 0.2rem;
+}
+.term {
+  color: var(--teal);
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+.term:hover,
+.term:focus-visible {
+  text-decoration-style: solid;
+}
+.choice-terms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-top: 14px;
+  font-size: 0.9rem;
+  color: #536763;
+}
+.choice-terms a {
+  padding-block: 4px;
+}
+.definition {
+  width: min(24rem, 92vw);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 0;
+  color: inherit;
+  box-shadow: 0 12px 60px #103b3c33;
+}
+.definition::backdrop {
+  background: #08252677;
+}
+.definition > div {
+  padding: 14px 22px 24px;
+}
+.definition .row {
+  justify-content: space-between;
+  margin: 0 0 10px;
+}
+.definition button {
+  padding: 0;
+  width: 46px;
+}
+.definition h2 {
+  margin-bottom: 8px;
+}
+.definition p {
+  margin: 0 0 18px;
+}
+.definition a {
+  color: var(--teal);
+  font-weight: 650;
+}
+body:has(.definition[open]) {
+  overflow: hidden;
+}
+.glossary h1 {
+  margin: 8px 0 20px;
+}
+.glossary input {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #9ab4aa;
+  border-radius: 12px;
+  margin-top: 6px;
+}
+.glossary dl {
+  margin-bottom: 0;
+}
+.glossary dl div {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.glossary dt {
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+.glossary dd {
+  margin: 4px 0 0;
+}
 .save-status::before {
   content: "Saved on this device";
   visibility: hidden;
@@ -940,6 +1045,23 @@ legend {
 }
 .bar nav button {
   padding-inline: 10px;
+}
+@media (min-width: 721px) and (max-width: 860px) {
+  .bar {
+    padding-inline: 10px;
+  }
+  .bar nav button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .bar .brand {
+    font-size: 16px;
+  }
+}
+@media (max-width: 360px) {
+  .bar nav button {
+    font-size: 10px;
+  }
 }
 @media (max-width: 790px) {
   .bar nav button {

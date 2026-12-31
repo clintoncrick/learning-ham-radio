@@ -14,6 +14,24 @@ import {
   progress,
 } from "../src/domain/study";
 import worker from "../worker/index";
+import { introductions } from "../src/content/introductions";
+import { glossary } from "../src/content/glossary";
+test("each lesson has an intro and glossary terms have unique links", () => {
+  assert.deepEqual(
+    Object.keys(introductions).sort(),
+    lessons.map((l) => l.number),
+  );
+  for (const intro of Object.values(introductions)) assert.ok(intro.trim());
+  const names = new Set<string>();
+  for (const [id, item] of Object.entries(glossary)) {
+    assert.match(id, /^[a-z0-9-]+$/);
+    assert.ok(item.definition.trim());
+    for (const name of [item.name, ...(item.aliases ?? [])]) {
+      assert.ok(!names.has(name.toLowerCase()), name);
+      names.add(name.toLowerCase());
+    }
+  }
+});
 test("reconnection always returns to Progress without caching the redirect", async () => {
   const res = await worker.fetch(
     new Request("https://example.org/api/reconnect?next=https://example.net"),

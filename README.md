@@ -12,7 +12,7 @@ The app name returns to **Today**. **Guest** or **Account** opens the profile se
 
 Choose **Copy lesson link** on Today or **Copy question link** beside a question. For example, [lesson 12](https://learning-ham-radio.clint-crick.workers.dev/#/lesson/12) resumes the recipient’s own lesson, while [T4B02](https://learning-ham-radio.clint-crick.workers.dev/#/question/T4B02) opens a fresh practice attempt. Links contain no answers, notes or account information. The pilot still requires Cloudflare Access.
 
-Back, Forward and refresh preserve section navigation, including the question bank. Browser history tracks destinations. Saved lesson steps, exam answers and study activity stay with the profile. Finish an active exam or review before starting independent practice.
+During a lesson check, the address and **Copy question link** follow the question, for example `#/lesson/7/question/T3C05`. Back and Forward revisit questions. Opening a question URL starts with blank choices. When the link points outside the learner’s current unanswered check, it opens practice and **Resume lesson** returns to their saved step. **Copy lesson link** always shares the lesson itself. Finish an active exam or review before starting independent practice.
 
 ### Local development
 
@@ -43,6 +43,8 @@ Regional schedules come from [Schoolcraft](https://www.scararadio.org/), [Delta]
 **Add this date** saves a single 30-minute calendar entry with the selected alert. Your calendar controls whether imported alarms fire. Signed-in users can also enable recurring push for individual events. Neither listening nor reminders change course progress.
 
 ## Independent practice
+
+Open **Glossary** to search radio terms offline. Dotted links in lessons and practice open definitions. Terms in answer choices have separate links below the answers. The URL keeps the current question and open definition together, for example `#/lesson/7/question/T3C05?term=diffraction`. Close the dialog or use Back to keep studying. A glossary search can also be shared, for example `#/glossary?q=ionospheric&term=ionosphere`.
 
 During Learn, open **Try another example** and predict the result before tapping **Show reasoning**. Each session has one optional text exercise outside the narrated lesson. These do not affect your score. All 409 questions explain each wrong choice after checking or submitting an exam. Expand **Compare the other choices** to see the remaining explanations.
 

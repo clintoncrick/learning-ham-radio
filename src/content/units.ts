@@ -253,7 +253,7 @@ export const units = [
     number: "09",
     predictions: ["FM", "They always take equal space", "Single sideband"],
     answer: 2,
-    takeaway: "Single sideband fits a narrower channel.",
+    takeaway: "One sideband carries the whole voice.",
     choices: ["Three", "Four", "Twelve"],
     solution: 1,
     checks: [

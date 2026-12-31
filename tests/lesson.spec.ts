@@ -91,6 +91,9 @@ for (const mobile of [true, false]) {
         )
         .toBeGreaterThan(9);
       await act("Listen");
+      await expect(page.getByRole("checkbox")).not.toBeChecked();
+      await choose(1);
+      await page.getByRole("checkbox").press("Space");
       await act("Check answer");
       await expect(
         page.getByText(/variable frequency oscillator/),

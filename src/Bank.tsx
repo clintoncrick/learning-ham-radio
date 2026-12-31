@@ -1,4 +1,5 @@
 import { ShareLink } from "./routes";
+import { Terms, ChoiceTerms } from "./Glossary";
 import { practicePlan } from "./domain/practicePlan";
 import type { CourseState } from "./domain/study";
 import { useState } from "react";
@@ -10,6 +11,7 @@ import { pendingDrills, type DrillAction, type Drills } from "./domain/drill";
 export function Bank({
   question,
   spaced,
+  lesson,
   course,
   fresh,
   drills,
@@ -18,6 +20,7 @@ export function Bank({
 }: {
   question?: string;
   spaced?: boolean;
+  lesson?: { number: string; checks: readonly { id: string }[] };
   course: CourseState;
   fresh: boolean;
   drills: Drills;
@@ -56,10 +59,18 @@ export function Bank({
     return (
       <>
         <small>
-          {spaced ? "Spaced review" : "Independent practice"} · {q.id}{" "}
-          <ShareLink kind="question" id={q.id} />
+          {lesson
+            ? `Question ${lesson.checks.findIndex((item) => item.id === q.id) + 1} of ${lesson.checks.length}`
+            : spaced
+              ? "Spaced review"
+              : "Independent practice"}{" "}
+          · {q.id}{" "}
+          <ShareLink kind="question" id={q.id} lesson={lesson?.number} />
         </small>
-        <h2>{q.prompt}</h2>
+        {lesson && <p>Practice only. Your place in this lesson stays saved.</p>}
+        <h2>
+          <Terms>{q.prompt}</Terms>
+        </h2>
         <Figure name={q.figure} />
         <div className="options">
           {q.options.map((text, i) => (
@@ -74,6 +85,7 @@ export function Bank({
             </button>
           ))}
         </div>
+        <ChoiceTerms options={q.options} />
         <label className="guess">
           <input
             type="checkbox"
@@ -89,7 +101,11 @@ export function Bank({
               {q.key === d.choice ? "Correct" : "Answer key"} · {q.key}.{" "}
               {q.options[letters.indexOf(q.key)]}
             </strong>
-            {why && <p>{why}</p>}
+            {why && (
+              <p>
+                <Terms>{why}</Terms>
+              </p>
+            )}
             <Alternatives question={q} choice={d.choice} />
             {pending.has(q.id) && <p>Saved for practice review.</p>}
             {scheduled && (
@@ -99,7 +115,7 @@ export function Bank({
               </p>
             )}
             {spaced && !following && <p>All caught up for now.</p>}
-            {related && (
+            {!lesson && related && (
               <button
                 onClick={() => dispatch({ op: "open", question: related })}
               >
@@ -118,7 +134,11 @@ export function Bank({
         )}
         <div className="row">
           <button onClick={() => dispatch({ op: "close" })}>
-            {spaced ? "Back to progress" : "Back to bank"}
+            {lesson
+              ? "Resume lesson"
+              : spaced
+                ? "Back to progress"
+                : "Back to bank"}
           </button>
           {spaced && following && (
             <button
@@ -127,7 +147,7 @@ export function Bank({
               Next due
             </button>
           )}
-          {!spaced && feedback && next && (
+          {!lesson && !spaced && feedback && next && (
             <button onClick={() => dispatch({ op: "open", question: next.id })}>
               Next unseen
             </button>

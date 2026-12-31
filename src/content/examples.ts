@@ -50,9 +50,9 @@ export const examples: Record<string, { prompt: string; solution: string }> = {
   },
   "voice-modes": {
     prompt:
-      "A familiar FM station sounds garbled after a memory change. Its frequency is correct. What should you compare?",
+      "Two radios are tuned to the same local FM repeater. One is set to FM and the other to SSB. Which should give you clear speech, and why?",
     solution:
-      "Check that the memory selects FM. An SSB detector interprets a different signal property. Correct tuning alone cannot fix a mode mismatch.",
+      "The radio set to FM follows the small frequency changes that carry the voice. The SSB receiver expects speech in one sideband instead. Matching the frequency gets you to the right spot. Matching the mode lets you hear the words.",
   },
   filters: {
     prompt:

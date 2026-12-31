@@ -1,5 +1,7 @@
 # Sources and credits
 
+The glossary uses [FCC band nomenclature](https://www.law.cornell.edu/cfr/text/47/2.101) and [NOAA’s introduction to the ionosphere](https://www.swpc.noaa.gov/phenomena/ionosphere) for the frequency ranges and atmospheric terminology.
+
 The answer-choice explanations are original study material. For guidance beyond the exam, see [ARRL station safety](https://www.arrl.org/safety) and [ARRL RF exposure resources](https://www.arrl.org/rf-exposure).
 
 - The NCVEC Question Pool Committee released the [2026–2030 Technician pool and diagrams](https://ncvec.org/index.php/2026-2030-technician-question-pool) into the public domain. The [February 19, 2026 DOCX](https://ncvec.org/downloads/2026-2030%20Technician%20Pool%20and%20Syllabus%20Public%20Release%20Feb%2019%202026.docx) corrects T1C01, T5A05, T7A09 and T0A10. The JSON preserves question wording, including source typos, with presentation whitespace normalized. Diagrams are extracted JPEGs. No questions are listed as withdrawn in this release. Recheck the source for errata before publication.

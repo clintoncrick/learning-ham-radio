@@ -1,4 +1,6 @@
-import { useRoute, ShareLink } from "./routes";
+import { Define, lessonPath, useRoute, ShareLink } from "./routes";
+import { Glossary, Definition, Terms, ChoiceTerms } from "./Glossary";
+import { LessonIntro, LessonExplanation } from "./LessonReading";
 import { Lab } from "./Lab";
 import { Local } from "./Local";
 import { AccountPanel, useSync, useAccount, type Account } from "./Account";
@@ -18,6 +20,7 @@ import {
   ClipboardCheck,
   AudioLines,
   BookOpen,
+  BookA,
   ChartNoAxesColumn,
   Sun,
   Clock3,
@@ -65,6 +68,7 @@ import {
 const tabs = [
   { name: "Today", Icon: Sun },
   { name: "Learn", Icon: BookOpen },
+  { name: "Glossary", Icon: BookA },
   { name: "Lab", Icon: AudioLines },
   { name: "Local", Icon: RadioTower },
   { name: "Exam", Icon: ClipboardCheck },
@@ -92,9 +96,10 @@ function Study({ account }: { account: Account }) {
   );
   const [course, set] = useState(emptyCourse);
   const state = useRef(emptyCourse);
-  const { route, open: navigate } = useRoute();
+  const { route, open: navigate, term, define, closeDefinition } = useRoute();
   const { tab, bank: bankMode, question } = route;
   const [attemptRoute, started] = useState<typeof route>();
+  const [lessonAttempt, resumeCheck] = useState<typeof route>();
   function open(name: string) {
     navigate(name.toLowerCase());
   }
@@ -124,7 +129,13 @@ function Study({ account }: { account: Account }) {
     toggle(false);
   }, [s.id]);
   useEffect(() => {
-    if (tab === "Exam" || tab === "Lab" || tab === "Local") toggle(false);
+    if (
+      tab === "Exam" ||
+      tab === "Lab" ||
+      tab === "Local" ||
+      tab === "Glossary"
+    )
+      toggle(false);
   }, [tab]);
   const [busy, lock] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
@@ -238,8 +249,31 @@ function Study({ account }: { account: Account }) {
     navigate("lesson/" + Number(byId(id).number));
     window.scrollTo(0, 0);
   }
+  const q = current(s),
+    p = progress(s);
+  const liveCheck = s.step === 3 && !s.review;
+  const linkedPractice = !!(
+    route.lesson &&
+    question &&
+    !inRound &&
+    (!liveCheck || question !== q.id || (s.feedback && lessonAttempt !== route))
+  );
+  // A plain lesson link resumes the learner's own position. Explicit question
+  // links from history or another learner must not advance that position.
+  useLayoutEffect(() => {
+    if (loaded && tab === "Today" && liveCheck && !route.invalid && !question)
+      resumeCheck(navigate(lessonPath(lesson.number, q.id), true, true));
+  }, [loaded, route, liveCheck, q.id, lesson.number]);
   useEffect(() => {
-    if (!loaded || tab !== "Today" || s.complete || s.review || busy || error)
+    if (
+      !loaded ||
+      tab !== "Today" ||
+      linkedPractice ||
+      s.complete ||
+      s.review ||
+      busy ||
+      error
+    )
       return;
     const timer = setInterval(() => {
       if (
@@ -250,7 +284,7 @@ function Study({ account }: { account: Account }) {
         edit({ elapsed: state.current.records[s.id].elapsed + 10 });
     }, 10000);
     return () => clearInterval(timer);
-  }, [loaded, tab, s.id, s.complete, s.review, busy, error]);
+  }, [loaded, tab, linkedPractice, s.id, s.complete, s.review, busy, error]);
   function edit(patch: Partial<Draft>) {
     send({ type: "edit", patch });
   }
@@ -266,6 +300,10 @@ function Study({ account }: { account: Account }) {
   });
   function advance() {
     send({ type: "next" });
+    if (liveCheck && !busy && !error)
+      resumeCheck(
+        navigate(lessonPath(lesson.number, lesson.checks[s.index + 1]?.id)),
+      );
     focus();
   }
   function review(question: string) {
@@ -273,8 +311,6 @@ function Study({ account }: { account: Account }) {
     open("Today");
     focus();
   }
-  const q = current(s),
-    p = progress(s);
   function options(
     labels: readonly string[],
     selected: number,
@@ -316,6 +352,13 @@ function Study({ account }: { account: Account }) {
   }
   function quiz() {
     const a = s.attempts.at(-1);
+    const fresh = liveCheck && !!question && lessonAttempt !== route;
+    const choice = fresh ? "" : s.choice;
+    const guess = fresh ? false : s.guess;
+    function answer(patch: Partial<Draft>) {
+      edit({ choice, guess, ...patch });
+      resumeCheck(route);
+    }
     return (
       <>
         <small>
@@ -327,22 +370,30 @@ function Study({ account }: { account: Account }) {
                 (s.index + 1) +
                 " of " +
                 lesson.checks.length}{" "}
-          · {q.id} <ShareLink kind="question" id={q.id} />
+          · {q.id}{" "}
+          <ShareLink
+            kind="question"
+            id={q.id}
+            lesson={liveCheck ? lesson.number : undefined}
+          />
         </small>
-        <h2>{q.prompt}</h2>
+        <h2>
+          <Terms>{q.prompt}</Terms>
+        </h2>
         <Figure name={q.figure} />
         {options(
           q.options,
-          s.choice ? letters.indexOf(s.choice) : -1,
-          (i) => edit({ choice: letters[i] }),
+          choice ? letters.indexOf(choice) : -1,
+          (i) => answer({ choice: letters[i] }),
           s.feedback,
         )}
+        <ChoiceTerms options={q.options} />
         <label className="guess">
           <input
             type="checkbox"
             disabled={s.feedback}
-            checked={s.guess}
-            onChange={(e) => edit({ guess: e.target.checked })}
+            checked={guess}
+            onChange={(e) => answer({ guess: e.target.checked })}
           />{" "}
           I’m guessing
         </label>
@@ -353,7 +404,9 @@ function Study({ account }: { account: Account }) {
                 {correct(a) ? "Correct" : "Try this instead"} · {q.key}.{" "}
                 {q.options[letters.indexOf(q.key)]}
               </strong>
-              <p>{q.why}</p>
+              <p>
+                <Terms>{q.why}</Terms>
+              </p>
               <Alternatives question={q} choice={a.choice} />
               {(a.guess || !correct(a)) && "Saved for review."}
             </div>
@@ -377,13 +430,13 @@ function Study({ account }: { account: Account }) {
         ) : (
           next(
             "Check answer",
-            !!s.choice,
+            !!choice,
             () =>
               send({
                 type: "attempt",
                 mode: s.review ? "review" : "lesson",
-                choice: s.choice,
-                guess: s.guess,
+                choice,
+                guess,
                 question: q.id,
                 revision: pool.revision,
               }),
@@ -423,7 +476,9 @@ function Study({ account }: { account: Account }) {
         </div>
         {s.activity === "radio" && (
           <>
-            <p>{radio}</p>
+            <p>
+              <Terms>{radio}</Terms>
+            </p>
             <h3>{first ? "What happened?" : "What did you notice?"}</h3>
             {options(lesson.observations, s.observation, (i) =>
               edit({ observation: i }),
@@ -432,7 +487,9 @@ function Study({ account }: { account: Account }) {
         )}
         {s.activity === "phone" && !first && (
           <>
-            <p>{phone}</p>
+            <p>
+              <Terms>{phone}</Terms>
+            </p>
             {options(
               lesson.choices,
               s.high === "" ? -1 : Number(s.high),
@@ -446,7 +503,7 @@ function Study({ account }: { account: Account }) {
                     ? "Exactly."
                     : "Compare your prediction."}
                 </strong>{" "}
-                {check}
+                <Terms>{check}</Terms>
               </div>
             ) : (
               next("Reveal result", s.high !== "", () =>
@@ -457,7 +514,9 @@ function Study({ account }: { account: Account }) {
         )}
         {first && s.activity === "phone" && (
           <>
-            <p>{phone}</p>
+            <p>
+              <Terms>{phone}</Terms>
+            </p>
             <div className="meters" aria-hidden="true">
               {[2, 5, 2, 5].map((level, i) => (
                 <div key={i} style={{ height: level * 14 }}>
@@ -515,7 +574,9 @@ function Study({ account }: { account: Account }) {
                 {item.id} · {item.concept} · {correct(a) ? "Correct" : "Missed"}
                 {a.guess ? " · Guessed" : ""}
               </summary>
-              <p>{item.prompt}</p>
+              <p>
+                <Terms>{item.prompt}</Terms>
+              </p>
               <Figure name={item.figure} />
               <p>
                 Your answer was {a.choice}.{" "}
@@ -524,7 +585,9 @@ function Study({ account }: { account: Account }) {
               <strong>
                 {item.key}. {item.options[letters.indexOf(item.key)]}
               </strong>
-              <p>{item.why}</p>
+              <p>
+                <Terms>{item.why}</Terms>
+              </p>
               <Alternatives question={item} choice={a.choice} />
               {s.step === 4 && !s.review && (
                 <button onClick={() => review(a.question)}>
@@ -552,11 +615,14 @@ function Study({ account }: { account: Account }) {
       case 0:
         return (
           <>
+            <LessonIntro number={lesson.number} />
             <small>
               <Lightbulb size={18} />
               Make a prediction
             </small>
-            <h2>{predict}</h2>
+            <h2>
+              <Terms>{predict}</Terms>
+            </h2>
             {options(lesson.predictions, s.prediction, (i) =>
               edit({ prediction: i }),
             )}
@@ -571,12 +637,16 @@ function Study({ account }: { account: Account }) {
                 ? "You got it"
                 : "Your prediction"}
             </small>
-            <h2>{lesson.takeaway}</h2>
-            <p>{learn}</p>
+            <h2>
+              <Terms>{lesson.takeaway}</Terms>
+            </h2>
+            <LessonExplanation id={lesson.id} transcript={learn} />
             {lessonFigures}
             {first && (
               <>
-                <div className="note">{check}</div>
+                <div className="note">
+                  <Terms>{check}</Terms>
+                </div>
                 <details>
                   <summary>Go deeper · Why leave a little noise?</summary>
                   <p>
@@ -589,10 +659,14 @@ function Study({ account }: { account: Account }) {
             )}
             <details>
               <summary>Try another example</summary>
-              <p>{example.prompt}</p>
+              <p>
+                <Terms>{example.prompt}</Terms>
+              </p>
               <details>
                 <summary>Show reasoning</summary>
-                <p>{example.solution}</p>
+                <p>
+                  <Terms>{example.solution}</Terms>
+                </p>
               </details>
             </details>
             {next("Try it out")}
@@ -808,7 +882,8 @@ function Study({ account }: { account: Account }) {
     );
   }
   return (
-    <>
+    <Define.Provider value={define}>
+      {term && <Definition id={term} close={closeDefinition} />}
       <header>
         <div className="bar">
           <button
@@ -895,80 +970,94 @@ function Study({ account }: { account: Account }) {
         {notice && <p role="status">{notice}</p>}
         {loaded ? (
           <>
-            {tab !== "Lab" && tab !== "Exam" && tab !== "Local" && (
-              <section className="hero">
-                <small>
-                  US Technician <span>/</span> Lesson {lesson.number}
-                  {tab === "Today" && !inRound && (
-                    <ShareLink
-                      kind="lesson"
-                      id={String(Number(lesson.number))}
-                    />
-                  )}
-                </small>
-                <h1>{heading}</h1>
-                <div className="meta">
-                  <Clock3 size={17} /> {lesson.minutes} min{" "}
-                  <button
-                    aria-expanded={listen}
-                    onClick={() => {
-                      if (listen) audio.current?.pause();
-                      toggle(!listen);
+            {tab !== "Lab" &&
+              tab !== "Exam" &&
+              tab !== "Local" &&
+              tab !== "Glossary" && (
+                <section className="hero">
+                  <small>
+                    US Technician <span>/</span> Lesson {lesson.number}
+                    {tab === "Today" && !inRound && (
+                      <ShareLink
+                        kind="lesson"
+                        id={String(Number(lesson.number))}
+                      />
+                    )}
+                  </small>
+                  <h1>{heading}</h1>
+                  <div className="meta">
+                    <Clock3 size={17} /> {lesson.minutes} min{" "}
+                    <button
+                      aria-expanded={listen}
+                      onClick={() => {
+                        if (listen) audio.current?.pause();
+                        toggle(!listen);
+                      }}
+                    >
+                      <Headphones size={18} />
+                      Listen
+                    </button>
+                  </div>
+                </section>
+              )}
+            {listen &&
+              tab !== "Lab" &&
+              tab !== "Exam" &&
+              tab !== "Local" &&
+              tab !== "Glossary" && (
+                <section className="player">
+                  <p>
+                    If driving, start before leaving. Wait until parked to
+                    interact.
+                  </p>
+                  <audio
+                    controls
+                    ref={audio}
+                    key={s.id}
+                    src={
+                      first
+                        ? "/lesson.mp3"
+                        : "/lesson-" + lesson.number + ".mp3"
+                    }
+                    onLoadedMetadata={(e) => {
+                      e.currentTarget.currentTime = s.seconds;
                     }}
-                  >
-                    <Headphones size={18} />
-                    Listen
-                  </button>
-                </div>
-              </section>
-            )}
-            {listen && tab !== "Lab" && tab !== "Exam" && tab !== "Local" && (
-              <section className="player">
-                <p>
-                  If driving, start before leaving. Wait until parked to
-                  interact.
-                </p>
-                <audio
-                  controls
-                  ref={audio}
-                  key={s.id}
-                  src={
-                    first ? "/lesson.mp3" : "/lesson-" + lesson.number + ".mp3"
-                  }
-                  onLoadedMetadata={(e) => {
-                    e.currentTarget.currentTime = s.seconds;
-                  }}
-                  onTimeUpdate={(e) => {
-                    const seconds = e.currentTarget.currentTime;
-                    if (Math.abs(seconds - s.seconds) >= 1) edit({ seconds });
-                  }}
-                  onPause={(e) => {
-                    if (!busy) edit({ seconds: e.currentTarget.currentTime });
-                  }}
-                />
-                <details>
-                  <summary>Transcript</summary>
-                  <h3>{heading}</h3>
-                  {[predict, learn, phone, radio, check, finish].map((t) => (
-                    <p key={t}>{t}</p>
-                  ))}
-                </details>
-              </section>
-            )}
+                    onTimeUpdate={(e) => {
+                      const seconds = e.currentTarget.currentTime;
+                      if (Math.abs(seconds - s.seconds) >= 1) edit({ seconds });
+                    }}
+                    onPause={(e) => {
+                      if (!busy) edit({ seconds: e.currentTarget.currentTime });
+                    }}
+                  />
+                  <details>
+                    <summary>Transcript</summary>
+                    <h3>{heading}</h3>
+                    {[predict, learn, phone, radio, check, finish].map((t) => (
+                      <p key={t}>
+                        <Terms>{t}</Terms>
+                      </p>
+                    ))}
+                  </details>
+                </section>
+              )}
             {tab === "Today" && (
               <ol>
-                {lesson.steps.map((name, i) => (
-                  <li
-                    key={name}
-                    aria-current={i === s.step ? "step" : undefined}
-                    className={s.complete || i < s.step ? "done" : ""}
-                  >
-                    <b>
-                      {s.complete || i < s.step ? <Check size={15} /> : i + 1}
-                    </b>
-                    {name}
-                  </li>
-                ))}
+                {lesson.steps.map((name, i) => {
+                  const done = !linkedPractice && (s.complete || i < s.step);
+                  return (
+                    <li
+                      key={name}
+                      aria-current={
+                        i === (linkedPractice ? 3 : s.step) ? "step" : undefined
+                      }
+                      className={done ? "done" : ""}
+                    >
+                      <b>{done ? <Check size={15} /> : i + 1}</b>
+                      {name}
+                    </li>
+                  );
+                })}
               </ol>
             )}
             <article
@@ -980,7 +1069,23 @@ function Study({ account }: { account: Account }) {
                   : tab + s.id + s.step + s.index + s.review
               }
             >
-              {tab === "Local" ? (
+              {tab === "Today" &&
+                !s.review &&
+                (s.step > 0 || linkedPractice) && (
+                  <LessonIntro number={lesson.number} recap />
+                )}
+              {tab === "Glossary" ? (
+                <Glossary
+                  search={route.search ?? ""}
+                  onSearch={(value) =>
+                    navigate(
+                      "glossary" +
+                        (value ? "?" + new URLSearchParams({ q: value }) : ""),
+                      true,
+                    )
+                  }
+                />
+              ) : tab === "Local" ? (
                 <Local account={account} />
               ) : tab === "Lab" ? (
                 <Lab />
@@ -990,7 +1095,7 @@ function Study({ account }: { account: Account }) {
                   dispatch={(action) => send({ type: "exam", action })}
                   focus={focus}
                 />
-              ) : tab === "Today" ? (
+              ) : tab === "Today" && !linkedPractice ? (
                 today()
               ) : tab === "Progress" ? (
                 report()
@@ -1004,8 +1109,9 @@ function Study({ account }: { account: Account }) {
                     Leave review
                   </button>
                 </>
-              ) : bankMode && !course.exams.active ? (
+              ) : (bankMode || linkedPractice) && !course.exams.active ? (
                 <Bank
+                  lesson={linkedPractice ? lesson : undefined}
                   spaced={route.spaced}
                   course={course}
                   question={question}
@@ -1024,7 +1130,13 @@ function Study({ account }: { account: Account }) {
                       return;
                     }
                     if (action.op === "close") {
-                      navigate(route.spaced ? "progress" : "bank");
+                      navigate(
+                        linkedPractice
+                          ? lessonPath(lesson.number)
+                          : route.spaced
+                            ? "progress"
+                            : "bank",
+                      );
                       focus();
                       return;
                     }
@@ -1034,7 +1146,7 @@ function Study({ account }: { account: Account }) {
                       course.drills.draft?.question !== question;
                     send(
                       { type: "drill", action },
-                      s.id,
+                      course.active,
                       fresh
                         ? { type: "drill", action: { op: "open", question } }
                         : undefined,
@@ -1122,7 +1234,7 @@ function Study({ account }: { account: Account }) {
           (sync.opening ? "Checking for saved progress…" : "Opening lesson…")
         )}
       </main>
-    </>
+    </Define.Provider>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);

@@ -8,6 +8,7 @@ import {
   readRemote,
 } from "./domain/sync";
 
+import { radioPreferenceKey } from "./RadioSelect";
 export type Session = { learner: string; email: string; expires: number };
 export type Account = {
   enabled: boolean;
@@ -493,6 +494,7 @@ export function AccountPanel({
     remember();
     try {
       if (remove) {
+        localStorage.removeItem(radioPreferenceKey(session.learner));
         localStorage.removeItem("lhr-auto-" + session.learner);
         localStorage.removeItem("lhr-last-sync-" + session.learner);
         localStorage.removeItem("lhr-separate-" + session.learner);

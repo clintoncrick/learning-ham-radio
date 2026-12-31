@@ -2,36 +2,41 @@ import { useRef, useState, useLayoutEffect } from "react";
 import { RadioTower, Radio, ArrowRight, RotateCcw } from "lucide-react";
 import { net } from "./content/net";
 
-const examples = [
-  { output: 146940, offset: -600, tone: "100.0" },
-  { output: 147120, offset: 600, tone: "88.5" },
-  { output: 444500, offset: 5000, tone: "123.0" },
-];
-const mhz = (khz: number) => (khz / 1000).toFixed(3);
+import { examples, mhz, type Listing } from "./content/repeaters";
+import { radioById } from "./domain/radios";
+import { RadioSelect } from "./RadioSelect";
+import { RadioTrainer } from "./RadioTrainer";
+import { useFilters } from "./routes";
 
-export function Repeater() {
-  const [index, select] = useState(0);
-  const [input, pick] = useState<number | null>(null);
-  const [tone, setTone] = useState("");
+export function Repeater({ preferredRadio }: { preferredRadio: string }) {
+  const { read, change } = useFilters();
+  const index = Math.max(
+    0,
+    examples.findIndex((e) => mhz(e.output) === read("listing")),
+  );
   const entry = examples[index];
-  const split = Math.abs(entry.offset);
-  const right = input === entry.output + entry.offset;
-  const relayed = right && tone === entry.tone;
+  const requested = read("radio");
+  const profile = radioById(requested || preferredRadio);
+  useLayoutEffect(() => {
+    if (!requested && preferredRadio) change({ radio: preferredRadio }, true);
+  }, [requested, preferredRadio, change]);
   return (
     <>
       <h1 className="exam-title">Trace a repeater call</h1>
       <p>
-        Read a fictional listing, then match the caller’s frequency and access
-        tone. This simulation has no connection to a radio.
+        Pick a fictional listing. Trace the caller’s frequency and access tone,
+        or choose a radio profile to practice on its keypad. This simulation has
+        no connection to a radio.
       </p>
       <label>
         Practice listing
         <select
           value={index}
           onChange={(e) => {
-            select(Number(e.target.value));
-            pick(null);
-            setTone("");
+            change({
+              listing: mhz(examples[Number(e.target.value)].output),
+              step: "",
+            });
           }}
         >
           {examples.map((x, i) => (
@@ -42,6 +47,31 @@ export function Repeater() {
           ))}
         </select>
       </label>
+      <RadioSelect
+        label="Radio profile"
+        value={profile?.id ?? ""}
+        onChange={(id) => change({ radio: id || "generic", step: "" })}
+      />
+      {profile ? (
+        <RadioTrainer
+          key={profile.id + entry.output}
+          profile={profile}
+          entry={entry}
+        />
+      ) : (
+        <Trace key={entry.output} entry={entry} />
+      )}
+    </>
+  );
+}
+function Trace({ entry }: { entry: Listing }) {
+  const [input, pick] = useState<number | null>(null);
+  const [tone, setTone] = useState("");
+  const split = Math.abs(entry.offset);
+  const right = input === entry.output + entry.offset;
+  const relayed = right && tone === entry.tone;
+  return (
+    <>
       <div className="pathway">
         <div>
           <Radio />

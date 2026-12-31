@@ -1,7 +1,7 @@
 import { useContext, useLayoutEffect, useRef } from "react";
 import { BookOpen, X } from "lucide-react";
 import { glossary } from "./content/glossary";
-import { Define, definitionLink } from "./routes";
+import { Navigation, definitionLink } from "./routes";
 
 const terms = Object.entries(glossary);
 const names = new Map(
@@ -22,7 +22,7 @@ const pattern = new RegExp(
 );
 
 function TermLink({ id, children }: { id: string; children: string }) {
-  const define = useContext(Define);
+  const { define } = useContext(Navigation);
   return (
     <a
       className="term"

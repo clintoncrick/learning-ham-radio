@@ -16,6 +16,46 @@ import {
 import worker from "../worker/index";
 import { introductions } from "../src/content/introductions";
 import { glossary } from "../src/content/glossary";
+import { examples as listings } from "../src/content/repeaters";
+import { radioProfiles } from "../src/domain/radios";
+test("all radio exercises are playable and use the listed frequencies and tones", () => {
+  assert.equal(
+    new Set(radioProfiles.map((p) => p.id)).size,
+    radioProfiles.length,
+  );
+  for (const profile of radioProfiles) {
+    assert.match(profile.id, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+    assert.notEqual(profile.id, "generic");
+    const keys = profile.keypad.flat();
+    assert.equal(new Set(keys).size, keys.length);
+    for (const key of Object.keys(profile.keyNames ?? {}))
+      assert.ok(keys.includes(key));
+    for (const listing of listings) {
+      const steps = profile.steps(listing);
+      assert.ok(steps.length);
+      for (const step of steps) {
+        assert.ok(
+          step.keys.length && step.keys.every((key) => keys.includes(key)),
+          step.title,
+        );
+      }
+    }
+  }
+  const baofeng = radioProfiles.find((p) => p.id === "uv-5r8w")!;
+  assert.deepEqual(
+    listings.map((l) =>
+      baofeng
+        .steps(l)
+        .map((s) => s.keys.join(""))
+        .filter((_, i) => [2, 4, 6, 8].includes(i)),
+    ),
+    [
+      ["146940", "▼MENUEXIT", "00600MENUEXIT", "1000MENUEXIT"],
+      ["147120", "▲MENUEXIT", "00600MENUEXIT", "0885MENUEXIT"],
+      ["444500", "▲MENUEXIT", "05000MENUEXIT", "1230MENUEXIT"],
+    ],
+  );
+});
 test("each lesson has an intro and glossary terms have unique links", () => {
   assert.deepEqual(
     Object.keys(introductions).sort(),

@@ -1,4 +1,4 @@
-import { ShareLink } from "./routes";
+import { ShareLink, useFilters } from "./routes";
 import { Terms, ChoiceTerms } from "./Glossary";
 import { practicePlan } from "./domain/practicePlan";
 import type { CourseState } from "./domain/study";
@@ -27,10 +27,11 @@ export function Bank({
   dispatch: (action: DrillAction) => void;
   back: () => void;
 }) {
-  const [group, filter] = useState(""),
-    [query, search] = useState(""),
-    [review, toggle] = useState(false),
-    [limit, show] = useState(12);
+  const { read, change } = useFilters();
+  const group = read("group", pool.groups),
+    query = read("q"),
+    review = read("review") === "1";
+  const [limit, show] = useState(12);
   const { history } = drills;
   const d = question
     ? fresh
@@ -172,7 +173,7 @@ export function Bank({
           placeholder="ID or words in the question"
           value={query}
           onChange={(e) => {
-            search(e.target.value);
+            change({ q: e.target.value }, true);
             show(12);
           }}
         />
@@ -182,7 +183,7 @@ export function Bank({
         <select
           value={group}
           onChange={(e) => {
-            filter(e.target.value);
+            change({ group: e.target.value });
             show(12);
           }}
         >
@@ -196,7 +197,7 @@ export function Bank({
         <input
           type="checkbox"
           checked={review}
-          onChange={() => toggle(!review)}
+          onChange={() => change({ review: review ? "" : "1" })}
         />
         Only mistakes and guesses
       </label>
@@ -225,9 +226,7 @@ export function Bank({
       {!matches.length && (
         <button
           onClick={() => {
-            toggle(false);
-            search("");
-            filter("");
+            change({ q: "", group: "", review: "" });
           }}
         >
           Clear filters

@@ -1,7 +1,14 @@
-import { Define, lessonPath, useRoute, ShareLink } from "./routes";
+import {
+  Navigation,
+  lessonPath,
+  useRoute,
+  ShareLink,
+  followLink,
+} from "./routes";
 import { Glossary, Definition, Terms, ChoiceTerms } from "./Glossary";
 import { LessonIntro, LessonExplanation } from "./LessonReading";
 import { Lab } from "./Lab";
+import { RadioSelect, usePreferredRadio } from "./RadioSelect";
 import { Local } from "./Local";
 import { AccountPanel, useSync, useAccount, type Account } from "./Account";
 import { Alternatives } from "./Alternatives";
@@ -65,23 +72,6 @@ import {
   StaleProgress,
 } from "./storage";
 
-function followLink(
-  e: React.MouseEvent<HTMLAnchorElement>,
-  follow: () => void,
-) {
-  if (
-    e.button !== 0 ||
-    e.ctrlKey ||
-    e.metaKey ||
-    e.shiftKey ||
-    e.altKey ||
-    e.defaultPrevented
-  )
-    return;
-  e.preventDefault();
-  follow();
-}
-
 const tabs = [
   { name: "Today", Icon: Sun },
   { name: "Learn", Icon: BookOpen },
@@ -101,6 +91,7 @@ function App() {
   );
 }
 function Study({ account }: { account: Account }) {
+  const preference = usePreferredRadio(account.session?.learner);
   const [storage] = useState(() =>
     account.session ? profileStorage(account.session.learner) : guest,
   );
@@ -113,7 +104,13 @@ function Study({ account }: { account: Account }) {
   );
   const [course, set] = useState(emptyCourse);
   const state = useRef(emptyCourse);
-  const { route, open: navigate, term, define, closeDefinition } = useRoute();
+  const {
+    route,
+    open: navigate,
+    term,
+    closeDefinition,
+    navigation,
+  } = useRoute();
   const { tab, bank: bankMode, question } = route;
   const [attemptRoute, started] = useState<typeof route>();
   const [lessonAttempt, resumeCheck] = useState<typeof route>();
@@ -269,6 +266,9 @@ function Study({ account }: { account: Account }) {
   const q = current(s),
     p = progress(s);
   const liveCheck = s.step === 3 && !s.review;
+  const mode = route.experiment ?? s.activity;
+  const previewExperiment =
+    !!route.experiment && !inRound && !s.review && s.step !== 2;
   const linkedPractice = !!(
     route.lesson &&
     question &&
@@ -278,14 +278,54 @@ function Study({ account }: { account: Account }) {
   // A plain lesson link resumes the learner's own position. Explicit question
   // links from history or another learner must not advance that position.
   useLayoutEffect(() => {
-    if (loaded && tab === "Today" && liveCheck && !route.invalid && !question)
+    if (
+      tab === "Lab" &&
+      location.hash.split("?")[0].toLowerCase() === "#/lab"
+    ) {
+      navigate("lab/signals", true, true);
+      return;
+    }
+    if (
+      loaded &&
+      tab === "Today" &&
+      s.step === 2 &&
+      s.activity &&
+      !route.experiment &&
+      !question &&
+      !route.invalid &&
+      !inRound
+    )
+      navigate(
+        lessonPath(lesson.number) + "?experiment=" + s.activity,
+        true,
+        true,
+      );
+    if (
+      loaded &&
+      tab === "Today" &&
+      liveCheck &&
+      !route.invalid &&
+      !question &&
+      !previewExperiment
+    )
       resumeCheck(navigate(lessonPath(lesson.number, q.id), true, true));
-  }, [loaded, route, liveCheck, q.id, lesson.number]);
+  }, [
+    loaded,
+    route,
+    liveCheck,
+    q.id,
+    lesson.number,
+    previewExperiment,
+    s.step,
+    s.activity,
+    inRound,
+  ]);
   useEffect(() => {
     if (
       !loaded ||
       tab !== "Today" ||
       linkedPractice ||
+      previewExperiment ||
       s.complete ||
       s.review ||
       busy ||
@@ -301,7 +341,17 @@ function Study({ account }: { account: Account }) {
         edit({ elapsed: state.current.records[s.id].elapsed + 10 });
     }, 10000);
     return () => clearInterval(timer);
-  }, [loaded, tab, linkedPractice, s.id, s.complete, s.review, busy, error]);
+  }, [
+    loaded,
+    tab,
+    linkedPractice,
+    previewExperiment,
+    s.id,
+    s.complete,
+    s.review,
+    busy,
+    error,
+  ]);
   function edit(patch: Partial<Draft>) {
     send({ type: "edit", patch });
   }
@@ -322,7 +372,15 @@ function Study({ account }: { account: Account }) {
     card.current?.scrollIntoView({ block: "start" });
   });
   function advance() {
-    send({ type: "next" });
+    send(
+      { type: "next" },
+      s.id,
+      s.step === 2 && mode !== s.activity
+        ? { type: "edit", patch: { activity: mode } }
+        : undefined,
+    );
+    if (s.step === 2 && !busy && !error)
+      resumeCheck(navigate(lessonPath(lesson.number, lesson.checks[0].id)));
     if (liveCheck && !busy && !error)
       resumeCheck(
         navigate(lessonPath(lesson.number, lesson.checks[s.index + 1]?.id)),
@@ -473,31 +531,49 @@ function Study({ account }: { account: Account }) {
     );
   }
   function experiment() {
+    const experimentLink = (value: "phone" | "radio") => {
+      const path = lessonPath(lesson.number) + "?experiment=" + value;
+      return {
+        href: "#/" + path,
+        "aria-current": mode === value ? ("page" as const) : undefined,
+        onClick: (e: React.MouseEvent<HTMLAnchorElement>) =>
+          followLink(e, () => {
+            if (!previewExperiment && value !== s.activity)
+              edit({ activity: value });
+            navigate(path, !route.experiment);
+          }),
+      };
+    };
     return (
       <>
         <h2>Choose one experiment</h2>
         {lessonFigures}
-        <div className="row">
-          <button
-            aria-pressed={s.activity === "phone"}
-            onClick={() => edit({ activity: "phone" })}
-          >
+        <div className="row experiment-tabs">
+          <a {...experimentLink("phone")}>
             <Smartphone />
             Phone only
-          </button>
-          <button
-            aria-pressed={s.activity === "radio"}
-            onClick={() => edit({ activity: "radio" })}
-          >
+          </a>
+          <a {...experimentLink("radio")}>
             <RadioTower />
             {first
               ? "Two radios"
               : lesson.paper
                 ? "Radio or paper"
                 : "With a radio"}
-          </button>
+          </a>
         </div>
-        {s.activity === "radio" && (
+        {previewExperiment && (
+          <>
+            <p>
+              <Terms>{mode === "radio" ? radio : phone}</Terms>
+            </p>
+            <p>Experiment preview · Your lesson position is saved.</p>
+            <button onClick={() => navigate(lessonPath(lesson.number))}>
+              Resume lesson
+            </button>
+          </>
+        )}
+        {!previewExperiment && mode === "radio" && (
           <>
             <p>
               <Terms>{radio}</Terms>
@@ -508,7 +584,7 @@ function Study({ account }: { account: Account }) {
             )}
           </>
         )}
-        {s.activity === "phone" && !first && (
+        {!previewExperiment && mode === "phone" && !first && (
           <>
             <p>
               <Terms>{phone}</Terms>
@@ -535,7 +611,7 @@ function Study({ account }: { account: Account }) {
             )}
           </>
         )}
-        {first && s.activity === "phone" && (
+        {!previewExperiment && first && mode === "phone" && (
           <>
             <p>
               <Terms>{phone}</Terms>
@@ -577,8 +653,9 @@ function Study({ account }: { account: Account }) {
             )}
           </>
         )}
-        {(s.activity === "radio" || (s.revealed && s.activity === "phone")) &&
-          next("Start check")}
+        {!previewExperiment &&
+          (mode === "radio" || (s.revealed && mode === "phone")) &&
+          next("Start check", ready({ ...s, activity: mode }))}
       </>
     );
   }
@@ -633,6 +710,7 @@ function Study({ account }: { account: Account }) {
     );
   }
   function today() {
+    if (previewExperiment) return experiment();
     if (s.review || s.step === 3) return quiz();
     switch (s.step) {
       case 0:
@@ -746,7 +824,7 @@ function Study({ account }: { account: Account }) {
     const sections = [
       ["review", "Review & practice"],
       ["lesson", "Current lesson"],
-      ...(account.enabled ? [["account", "Account settings"]] : []),
+      ["account", account.enabled ? "Account settings" : "Preferences"],
       ["backup", "Backup"],
     ];
     return (
@@ -885,7 +963,9 @@ function Study({ account }: { account: Account }) {
           ))}
         </section>
         <section id="progress-account" tabIndex={-1} className="report-group">
-          <h2>{account.enabled ? "Account & settings" : "Your data"}</h2>
+          <h2>
+            {account.enabled ? "Account & settings" : "Preferences & backup"}
+          </h2>
           {account.enabled && (
             <AccountPanel
               sync={sync}
@@ -896,6 +976,19 @@ function Study({ account }: { account: Account }) {
             />
           )}
 
+          <section>
+            <h3>Repeater lab</h3>
+            <RadioSelect
+              label="Preferred radio"
+              value={preference.id}
+              onChange={preference.save}
+            />
+            <p role="status">
+              {preference.temporary
+                ? "Couldn't save your choice. It applies until you reload."
+                : "Saved for this profile on this device. You can try another radio in the lab without changing your preference."}
+            </p>
+          </section>
           <section id="progress-backup" tabIndex={-1}>
             <h3>{account.session ? "Device backup" : "Guest backup"}</h3>
             <p>
@@ -951,7 +1044,7 @@ function Study({ account }: { account: Account }) {
     );
   }
   return (
-    <Define.Provider value={define}>
+    <Navigation.Provider value={navigation}>
       {term && <Definition id={term} close={closeDefinition} />}
       <header>
         <div className="bar">
@@ -1042,7 +1135,8 @@ function Study({ account }: { account: Account }) {
         )}
         {route.invalid && (
           <p className="note" role="status">
-            That link is unavailable. Showing Today.
+            That link is unavailable. Showing{" "}
+            {tab === "Lab" ? "Signals" : "Today"}.
           </p>
         )}
         {route.lesson && inRound && (
@@ -1117,14 +1211,20 @@ function Study({ account }: { account: Account }) {
               </section>
             )}
             {tab === "Today" && (
-              <ol>
+              <ol className="lesson-steps">
                 {lesson.steps.map((name, i) => {
-                  const done = !linkedPractice && (s.complete || i < s.step);
+                  const done =
+                    !linkedPractice &&
+                    !previewExperiment &&
+                    (s.complete || i < s.step);
                   return (
                     <li
                       key={name}
                       aria-current={
-                        i === (linkedPractice ? 3 : s.step) ? "step" : undefined
+                        i ===
+                        (linkedPractice ? 3 : previewExperiment ? 2 : s.step)
+                          ? "step"
+                          : undefined
                       }
                       className={done ? "done" : ""}
                     >
@@ -1163,7 +1263,7 @@ function Study({ account }: { account: Account }) {
               ) : tab === "Local" ? (
                 <Local account={account} />
               ) : tab === "Lab" ? (
-                <Lab />
+                <Lab topic={route.topic} preferredRadio={preference.id} />
               ) : tab === "Exam" ? (
                 <Exam
                   exams={course.exams}
@@ -1309,7 +1409,7 @@ function Study({ account }: { account: Account }) {
           (sync.opening ? "Checking for saved progress…" : "Opening lesson…")
         )}
       </main>
-    </Define.Provider>
+    </Navigation.Provider>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);

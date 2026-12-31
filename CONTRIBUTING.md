@@ -12,6 +12,12 @@ Add an entry in `src/content/introductions.ts` for every lesson number. Start wi
 
 Learn uses the narrated text by default. For a longer written explanation or a comparison chart, add an entry by lesson ID in `src/content/explanations.ts`. Use positive values in the same unit for each bar. The introduction and expanded reading are separate from the audio transcript.
 
+## Navigation and radio profiles
+
+Give each new tab a stable link and derive its selected state from the route. Check direct entry, reload, Back, Forward and offline use. Keep answers, private records and unfinished key sequences out of URLs.
+
+Follow [Add a radio to the repeater lab](docs/radio-profiles.md) to register a model and test its key sequences.
+
 ## Pool maintenance
 
 Download the corrected DOCX linked in [attribution](ATTRIBUTION.md). With Python 3.11 or newer, run `python scripts/import_pool.py path/to/tech.docx` from the root. The script checks SHA-256 before parsing. Compare the generated files with Git and run `npm test`. A new release requires a separate revision, source review, updated import pin and tests. Preserve historical pools and compatible concept IDs. Never overwrite a revision in use.

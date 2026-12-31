@@ -1,5 +1,7 @@
 # Sources and credits
 
+The UV-5R8W keypad exercise uses the [UV-5R front-panel programming guide](https://miro.cmivolunteers.org/wp-content/uploads/2023/05/Front-Panel-Programming-BaoFeng-UV-5R.pdf) and [Miklor UV-5R menu definitions](https://www.miklor.com/UV5R/UV5R-MenuDef.php). It models a five-digit offset field, a four-digit tone field and an initial shift of OFF. These assumptions are specific to the exercise. Hardware revisions can differ.
+
 The glossary uses [FCC band nomenclature](https://www.law.cornell.edu/cfr/text/47/2.101) and [NOAA’s introduction to the ionosphere](https://www.swpc.noaa.gov/phenomena/ionosphere) for the frequency ranges and atmospheric terminology.
 
 The answer-choice explanations are original study material. For guidance beyond the exam, see [ARRL station safety](https://www.arrl.org/safety) and [ARRL RF exposure resources](https://www.arrl.org/rf-exposure).

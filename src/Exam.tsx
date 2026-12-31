@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Flag, ArrowRight } from "lucide-react";
 import { pool, letters, selectPool, questions } from "./domain/study";
+import { useFilters } from "./routes";
 import {
   bank,
   score,
@@ -68,9 +69,16 @@ export function Exam({
 }) {
   const [date, setDate] = useState(today);
   const [paused, pause] = useState(false);
-  const [view, setView] = useState(0);
+  const { read, change } = useFilters();
   const available = selectPool(date, "US", 2);
   const { active: p, history } = exams;
+  const paper = Number(
+    read(
+      "result",
+      history.map((_, i) => String(i + 1)),
+    ),
+  );
+  const view = paper ? history.length - paper : 0;
   function go(index: number) {
     dispatch({ op: "go", index });
     focus();
@@ -109,7 +117,7 @@ export function Exam({
               revision: pool.revision,
               ids: sample(history[0]?.ids),
             });
-            setView(0);
+            if (paper) change({ result: "" }, true);
             focus();
           }}
         >
@@ -125,7 +133,11 @@ export function Exam({
             Review exam
             <select
               value={view}
-              onChange={(e) => setView(Number(e.target.value))}
+              onChange={(e) =>
+                change({
+                  result: String(history.length - Number(e.target.value)),
+                })
+              }
             >
               {history.map((paper, i) => (
                 <option key={paper.id} value={i}>

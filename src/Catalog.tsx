@@ -1,5 +1,5 @@
 import { ChevronRight, Check } from "lucide-react";
-import { useState } from "react";
+import { useFilters } from "./routes";
 import { lessons, weekTitles } from "./content/course";
 import { progress, type CourseState } from "./domain/study";
 const files = import.meta.glob("./content/*.md", {
@@ -41,7 +41,13 @@ export function Catalog({
   choose: (id: string) => void;
 }) {
   const { done } = summary(course);
-  const [week, setWeek] = useState(0);
+  const { read, change } = useFilters();
+  const week = Number(
+    read(
+      "week",
+      weekTitles.map((_, i) => String(i + 1)),
+    ),
+  );
   return (
     <>
       <small>US Technician · {weekTitles.length} weeks</small>
@@ -55,7 +61,12 @@ export function Catalog({
       />
       <label>
         Study week
-        <select value={week} onChange={(e) => setWeek(Number(e.target.value))}>
+        <select
+          value={week}
+          onChange={(e) =>
+            change({ week: e.target.value === "0" ? "" : e.target.value })
+          }
+        >
           <option value={0}>All weeks</option>
           {weekTitles.map((title, i) => (
             <option key={title} value={i + 1}>

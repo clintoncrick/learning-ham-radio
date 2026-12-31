@@ -1,5 +1,38 @@
 import { control } from "./control";
 import { expect, test } from "@playwright/test";
+test("shared experiments preview the right tab without advancing a new learner", async ({
+  page,
+}) => {
+  await page.goto("/#/lesson/7?experiment=radio");
+  await expect(control(page, "With a radio")).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await control(page, "Phone only").click();
+  await expect(page).toHaveURL(/experiment=phone$/);
+  await control(page, "Resume lesson").click();
+  await expect(page.getByText("Make a prediction")).toBeVisible();
+});
+
+test("week and event filters survive shared links and browser history", async ({
+  page,
+}) => {
+  await page.goto("/#/learn");
+  const week = page.getByLabel("Study week");
+  await week.selectOption("4");
+  await expect(page).toHaveURL(/learn\?week=4$/);
+  await page.reload();
+  await expect(week).toHaveValue("4");
+  await control(page, "Local").click();
+  await page.getByLabel("How to join").selectOption("FM");
+  await expect(page).toHaveURL(/local\?kind=FM$/);
+  await page.reload();
+  await expect(page.getByLabel("How to join")).toHaveValue("FM");
+  await control(page, "Clear filters").click();
+  await page.goBack();
+  await expect(page.getByLabel("How to join")).toHaveValue("FM");
+});
+
 test("header links expose real destinations and open independently", async ({
   page,
   context,
@@ -123,6 +156,19 @@ test("lesson checks track question IDs, history and offline refresh", async ({
   await click("Continue");
   await click("Try it out");
   await click("With a radio");
+  await expect(page).toHaveURL(/lesson\/7\?experiment=radio$/);
+  await click("Phone only");
+  await expect(page).toHaveURL(/experiment=phone$/);
+  await page.goBack();
+  await expect(control(page, "With a radio")).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await page.reload();
+  await expect(control(page, "With a radio")).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
   await choose();
   await click("Start check");
   await expect(page).toHaveURL(/#\/lesson\/7\/question\/T3C11$/);

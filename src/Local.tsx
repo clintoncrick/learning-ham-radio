@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useFilters } from "./routes";
 import { ArrowUpRight, Bell, CalendarPlus, RadioTower } from "lucide-react";
 import { api, notificationStep, type Account } from "./Account";
 import {
@@ -38,8 +39,15 @@ export function Local({ account }: { account: Account }) {
   const [alerts, setAlerts] = useState<Alert[]>();
   const [failed, fail] = useState(false);
   const [retry, reload] = useState(0);
-  const [area, setArea] = useState("");
-  const [kind, setKind] = useState("");
+  const { read, change } = useFilters();
+  const area = read(
+    "area",
+    nets.map((n) => n.area),
+  );
+  const kind = read(
+    "kind",
+    nets.map((n) => n.kind),
+  );
   const session = account.session;
   useEffect(() => {
     function update() {
@@ -155,7 +163,10 @@ export function Local({ account }: { account: Account }) {
       <div className="net-filters">
         <label>
           Area
-          <select value={area} onChange={(e) => setArea(e.target.value)}>
+          <select
+            value={area}
+            onChange={(e) => change({ area: e.target.value })}
+          >
             <option value="">All areas</option>
             {Array.from(new Set(nets.map((net) => net.area))).map((region) => (
               <option key={region} value={region}>
@@ -166,7 +177,10 @@ export function Local({ account }: { account: Account }) {
         </label>
         <label>
           How to join
-          <select value={kind} onChange={(e) => setKind(e.target.value)}>
+          <select
+            value={kind}
+            onChange={(e) => change({ kind: e.target.value })}
+          >
             <option value="">All events</option>
             <option value="FM">FM handheld</option>
             <option value="HF">HF / online SDR</option>
@@ -183,8 +197,7 @@ export function Local({ account }: { account: Account }) {
         {(kind || area) && (
           <button
             onClick={() => {
-              setKind("");
-              setArea("");
+              change({ kind: "", area: "" });
             }}
           >
             Clear filters

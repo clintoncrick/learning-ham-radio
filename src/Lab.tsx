@@ -1,27 +1,33 @@
 import { useEffect, useRef, useState } from "react";
 import { Play, Square, RotateCcw } from "lucide-react";
 import { Net, Repeater } from "./OperatingLab";
+import { labTopics, type LabTopic } from "./routes";
 const levels = [2, 5, 2, 5];
-export function Lab() {
-  const [topic, select] = useState("Signals");
+export function Lab({
+  topic = "signals",
+  preferredRadio,
+}: {
+  preferredRadio: string;
+  topic?: LabTopic;
+}) {
   return (
     <>
       <small>Radio Lab · Independent practice</small>
       <div role="group" aria-label="Lab exercises" className="lab-topics">
-        {["Signals", "Repeater", "Net check-in"].map((name) => (
-          <button
-            key={name}
-            aria-pressed={topic === name}
-            onClick={() => select(name)}
+        {Object.entries(labTopics).map(([id, name]) => (
+          <a
+            key={id}
+            aria-current={topic === id ? "page" : undefined}
+            href={"#/lab/" + id}
           >
             {name}
-          </button>
+          </a>
         ))}
       </div>
-      {topic === "Signals" ? (
+      {topic === "signals" ? (
         <Signals />
-      ) : topic === "Repeater" ? (
-        <Repeater />
+      ) : topic === "repeater" ? (
+        <Repeater preferredRadio={preferredRadio} />
       ) : (
         <Net />
       )}

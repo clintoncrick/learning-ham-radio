@@ -1,7 +1,7 @@
+import { control } from "./control";
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-const button = (page: Page, name: string) =>
-  page.getByRole("button", { name, exact: true });
+const button = (page: Page, name: string) => control(page, name);
 async function audit(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual(

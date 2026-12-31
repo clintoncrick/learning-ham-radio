@@ -1,3 +1,4 @@
+import { control } from "./control";
 import { test, expect, type Route } from "@playwright/test";
 
 test("sync changes leave the footer controls in place", async ({ page }) => {
@@ -102,7 +103,7 @@ test("a cached account can reconnect through Access or resume without uploading 
   const last = page.locator(".account time");
   await expect(last).toBeVisible();
   const before = await last.getAttribute("datetime");
-  await page.getByRole("button", { name: "Today", exact: true }).click();
+  await page.getByRole("link", { name: "Today", exact: true }).click();
   await page.locator(".options button").first().click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page.locator("footer")).toContainText("Saved on this device");
@@ -197,8 +198,7 @@ test("Header navigation, guest copy, automatic and manual sync, offline resume",
     return route.fulfill({ status: 404 });
   };
   await page.route("**/api/**", service);
-  const click = (name: string) =>
-    page.getByRole("button", { name, exact: true }).click();
+  const click = (name: string) => control(page, name).click();
   const signin = async () => {
     await click("Guest");
     await click("Connect Google");
@@ -233,28 +233,24 @@ test("Header navigation, guest copy, automatic and manual sync, offline resume",
     await expect(
       other.getByLabel("Sync automatically on this device"),
     ).not.toBeChecked();
-    await other.getByRole("button", { name: "Today", exact: true }).click();
+    await other.getByRole("link", { name: "Today", exact: true }).click();
     await expect(other.getByText("Try lowering the squelch.")).toBeVisible();
-    await other.getByRole("button", { name: "Account", exact: true }).click();
+    await other.getByRole("link", { name: "Account", exact: true }).click();
     await other.getByLabel("Sync automatically on this device").check();
     await expect(other.getByText(/Sync finished/)).toBeVisible();
-    await other
-      .getByRole("button", { name: "Learning Ham Radio home" })
-      .click();
+    await other.getByRole("link", { name: "Learning Ham Radio home" }).click();
     await other.reload();
-    await other.getByRole("button", { name: "Account", exact: true }).click();
+    await other.getByRole("link", { name: "Account", exact: true }).click();
     await expect(
       other.getByLabel("Sync automatically on this device"),
     ).toBeChecked();
     await expect(other.getByText(/Sync finished/)).toBeVisible();
-    await other
-      .getByRole("button", { name: "Learning Ham Radio home" })
-      .click();
+    await other.getByRole("link", { name: "Learning Ham Radio home" }).click();
     await expect(other.getByText("Try lowering the squelch.")).toBeVisible();
     const before = cloud.alice.length;
     await other.getByRole("button", { name: "Try it out" }).click();
     await expect.poll(() => cloud.alice.length).toBeGreaterThan(before);
-    await other.getByRole("button", { name: "Account", exact: true }).click();
+    await other.getByRole("link", { name: "Account", exact: true }).click();
     await expect(other.getByText(/Sync finished/)).toBeVisible();
   } finally {
     await phone.close();
@@ -307,8 +303,7 @@ test("changing account clears the old lesson view and sign-out returns to the un
     });
   });
   await page.goto("/");
-  const click = (name: string) =>
-    page.getByRole("button", { name, exact: true }).click();
+  const click = (name: string) => control(page, name).click();
   await expect(page.getByText(/account-a@example.org/)).toBeVisible();
   await click("Today");
   await page.locator(".options button").first().click();
@@ -387,8 +382,7 @@ test("reminders need a click and can be paused or revoked", async ({
   });
   await page.goto("/");
   await expect(page.locator("footer")).toContainText("Ready offline");
-  const click = (name: string) =>
-    page.getByRole("button", { name, exact: true }).click();
+  const click = (name: string) => control(page, name).click();
   await expect(page.getByText("Enable and send test")).toBeVisible();
   expect(uploads).toBe(0);
   await click("Enable and send test");
@@ -557,8 +551,8 @@ test("both header shortcuts fit at phone, tablet and desktop widths", async ({
   page,
 }) => {
   await page.goto("/");
-  const home = page.getByRole("button", { name: "Learning Ham Radio home" });
-  const badge = page.getByRole("button", { name: "Guest", exact: true });
+  const home = page.getByRole("link", { name: "Learning Ham Radio home" });
+  const badge = page.getByRole("link", { name: "Guest", exact: true });
   for (const width of [320, 375, 721, 870, 960, 1061, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await expect(home).toBeInViewport({ ratio: 1 });
@@ -575,6 +569,6 @@ test("both header shortcuts fit at phone, tablet and desktop widths", async ({
   ).toBeInViewport();
   await home.click();
   await expect(
-    page.getByRole("button", { name: "Today", exact: true }),
+    page.getByRole("link", { name: "Today", exact: true }),
   ).toHaveAttribute("aria-current", "page");
 });

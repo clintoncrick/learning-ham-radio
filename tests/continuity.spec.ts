@@ -1,3 +1,4 @@
+import { control } from "./control";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -17,7 +18,7 @@ test("two offline tabs follow progress and an equal-length restore", async ({
     "true",
   );
   const pending = other.waitForEvent("download");
-  await other.getByRole("button", { name: "Progress" }).click();
+  await other.getByRole("link", { name: "Progress" }).click();
   await other.getByRole("button", { name: "Export JSON" }).click();
   const backup = await (await pending).path();
   const file = JSON.parse(
@@ -36,7 +37,7 @@ test("two offline tabs follow progress and an equal-length restore", async ({
     "true",
   );
   await page.getByRole("button", { name: "Continue" }).click();
-  await other.getByRole("button", { name: "Today" }).click();
+  await other.getByRole("link", { name: "Today" }).click();
   await expect(other.getByText("Try lowering the squelch.")).toBeVisible();
   await other.getByRole("button", { name: "Try it out" }).click();
   await expect(page.getByText("Choose one experiment")).toBeVisible();
@@ -52,8 +53,7 @@ test("repeater and net simulations stay independent offline", async ({
   await page.goto("/");
   await expect(page.locator("footer")).toContainText("Ready offline");
   await context.setOffline(true);
-  const click = async (name: string) =>
-    page.getByRole("button", { name, exact: true }).click();
+  const click = async (name: string) => control(page, name).click();
   await click("Lab");
   await click("Repeater");
   await click("147.540");

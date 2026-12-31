@@ -1,4 +1,42 @@
+import { control } from "./control";
 import { expect, test } from "@playwright/test";
+test("header links expose real destinations and open independently", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/#/lesson/9");
+  const header = page.getByRole("banner");
+  for (const name of [
+    "Today",
+    "Learn",
+    "Glossary",
+    "Lab",
+    "Local",
+    "Exam",
+    "Progress",
+    "Learning Ham Radio home",
+    "Guest",
+  ]) {
+    const path =
+      name === "Guest"
+        ? "progress"
+        : name === "Learning Ham Radio home"
+          ? "today"
+          : name.toLowerCase();
+    await expect(
+      header.getByRole("link", { name, exact: true }),
+    ).toHaveAttribute("href", "#/" + path);
+  }
+  const popup = context.waitForEvent("page");
+  await header
+    .getByRole("link", { name: "Glossary" })
+    .click({ modifiers: ["ControlOrMeta"] });
+  const tab = await popup;
+  await expect(tab).toHaveURL(/#\/glossary$/);
+  await expect(tab.getByRole("searchbox")).toBeVisible();
+  await expect(page).toHaveURL(/#\/lesson\/9$/);
+  await tab.close();
+});
 test("lesson 9 introduces both modes before Predict and compares their widths", async ({
   page,
 }) => {
@@ -58,7 +96,7 @@ test("a definition travels with the lesson question and never changes the answer
   await expect(dialog).toHaveCount(0);
   await expect(page).toHaveURL(/lesson\/7\/question\/T3C05$/);
   await expect(page.locator(".options [aria-pressed=true]")).toHaveCount(0);
-  await page.getByRole("button", { name: "Glossary" }).click();
+  await page.getByRole("link", { name: "Glossary" }).click();
   const search = page.getByRole("searchbox");
   await search.fill("ionospheric");
   await page.getByRole("link", { name: "Ionosphere", exact: true }).click();
@@ -76,8 +114,7 @@ test("lesson checks track question IDs, history and offline refresh", async ({
   page,
   context,
 }) => {
-  const click = (name: string) =>
-    page.getByRole("button", { name, exact: true }).click();
+  const click = (name: string) => control(page, name).click();
   const choose = () => page.locator(".options button").first().click();
   await page.goto("/#/lesson/7");
   await expect(page.locator("footer")).toContainText("Ready offline");
@@ -144,8 +181,7 @@ test("offline lesson and question links restore navigation without sharing answe
   page,
   context,
 }) => {
-  const button = (name: string) =>
-    page.getByRole("button", { name, exact: true });
+  const button = (name: string) => control(page, name);
   await page.goto("/#/lesson/12");
   await expect(page.locator("footer")).toContainText("Ready offline");
   const lesson = page.locator(".hero small");

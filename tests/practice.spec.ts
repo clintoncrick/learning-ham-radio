@@ -1,3 +1,4 @@
+import { control } from "./control";
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { pool } from "../src/domain/study";
@@ -12,8 +13,7 @@ test("scheduled review works offline and returns to Progress after the last due 
     timeout: 20000,
   });
   await context.setOffline(true);
-  const click = (name: string) =>
-    page.getByRole("button", { name, exact: true }).click();
+  const click = (name: string) => control(page, name).click();
   const answer = async (index: number) => {
     await expect(page.locator(".options [aria-pressed=true]")).toHaveCount(0);
     await page.locator(".options button").nth(index).click();
@@ -52,8 +52,7 @@ test("offline topic practice explains a miss, opens blank and clears after a con
     timeout: 20000,
   });
   await context.setOffline(true);
-  const click = (name: string) =>
-    page.getByRole("button", { name, exact: true }).click();
+  const click = (name: string) => control(page, name).click();
   await page.locator(".options button").nth(1).click();
   await expect(page.getByText(/These encoders/)).toHaveCount(0);
   await click("Check answer");
@@ -88,8 +87,7 @@ test("radio lab and question bank work offline without course activity", async (
   await page.goto("/");
   await expect(page.locator("footer")).toContainText("Ready offline");
   await context.setOffline(true);
-  const click = async (name: string) =>
-    page.getByRole("button", { name, exact: true }).click();
+  const click = async (name: string) => control(page, name).click();
   await click("Lab");
   await expect(page.getByText(/2 of 4 pass/)).toBeVisible();
   await page.getByRole("slider", { name: "Volume" }).press("End");

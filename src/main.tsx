@@ -65,6 +65,23 @@ import {
   StaleProgress,
 } from "./storage";
 
+function followLink(
+  e: React.MouseEvent<HTMLAnchorElement>,
+  follow: () => void,
+) {
+  if (
+    e.button !== 0 ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.shiftKey ||
+    e.altKey ||
+    e.defaultPrevented
+  )
+    return;
+  e.preventDefault();
+  follow();
+}
+
 const tabs = [
   { name: "Today", Icon: Sun },
   { name: "Learn", Icon: BookOpen },
@@ -886,53 +903,67 @@ function Study({ account }: { account: Account }) {
       {term && <Definition id={term} close={closeDefinition} />}
       <header>
         <div className="bar">
-          <button
+          <a
+            href="#/today"
             className="brand"
             aria-label="Learning Ham Radio home"
-            onClick={() => {
-              open("Today");
-              window.scrollTo(0, 0);
-            }}
+            onClick={(e) =>
+              followLink(e, () => {
+                open("Today");
+                window.scrollTo(0, 0);
+              })
+            }
           >
             <i>
               <Radio size={25} />
             </i>
             Learning Ham Radio
-          </button>
+          </a>
           <nav aria-label="Main">
             {tabs.map(({ name, Icon }) => (
-              <button
+              <a
+                href={"#/" + name.toLowerCase()}
                 key={name}
                 aria-current={tab === name ? "page" : undefined}
-                onClick={() => {
-                  if (name === "Exam" || name === "Lab" || name === "Local") {
-                    audio.current?.pause();
-                    toggle(false);
-                  }
-                  open(name);
-                  window.scrollTo(0, 0);
-                }}
+                onClick={(e) =>
+                  followLink(e, () => {
+                    if (
+                      name === "Exam" ||
+                      name === "Lab" ||
+                      name === "Local" ||
+                      name === "Glossary"
+                    ) {
+                      audio.current?.pause();
+                      toggle(false);
+                    }
+                    open(name);
+                    window.scrollTo(0, 0);
+                  })
+                }
               >
                 <Icon size={19} />
                 {name}
-              </button>
+              </a>
             ))}
           </nav>
-          <button
+          <a
+            href="#/progress"
             className="guest"
-            onClick={() => {
-              if (tab === "Progress") {
-                card.current?.focus();
-                card.current?.scrollIntoView({ block: "start" });
-              } else {
-                open("Progress");
-                focus();
-              }
-            }}
+            onClick={(e) =>
+              followLink(e, () => {
+                if (tab === "Progress") {
+                  card.current?.focus();
+                  card.current?.scrollIntoView({ block: "start" });
+                } else {
+                  open("Progress");
+                  focus();
+                }
+              })
+            }
           >
             <UserRound size={17} />
             {account.session ? "Account" : "Guest"}
-          </button>
+          </a>
         </div>
       </header>
       <main>

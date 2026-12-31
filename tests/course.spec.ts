@@ -1,5 +1,7 @@
+import { control } from "./control";
 import { test, expect } from "@playwright/test";
 import { lessons, pools } from "../src/content/course";
+import { introductions } from "../src/content/introductions";
 test("ten weeks offline, independent positions and five-item review", async ({
   page,
   context,
@@ -7,14 +9,22 @@ test("ten weeks offline, independent positions and five-item review", async ({
   test.setTimeout(480000);
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/");
-  const click = async (name: string) =>
-    page.getByRole("button", { name, exact: true }).click();
+  const click = async (name: string) => control(page, name).click();
   const choose = async () => {
     await expect(page.locator(".options [aria-pressed=true]")).toHaveCount(0);
     await page.locator(".options button").first().click();
   };
   await expect(page.locator("footer")).toContainText("Ready offline");
   await context.setOffline(true);
+  const checkIntro = async (number: string) => {
+    const intro = page.getByRole("region", { name: "Intro", exact: true });
+    await expect(intro).toBeVisible();
+    await expect(intro.locator("p")).toHaveText(introductions[number]);
+    await expect(
+      page.locator("article .lesson-intro ~ .options"),
+    ).toBeVisible();
+  };
+  await checkIntro(lessons[0].number);
   await choose();
   await click("Learn");
   const week = page.getByLabel("Study week");
@@ -27,6 +37,7 @@ test("ten weeks offline, independent positions and five-item review", async ({
   await week.selectOption("0");
   await page.locator(".unit").nth(1).click();
   for (const l of lessons.slice(1)) {
+    await checkIntro(l.number);
     await expect(page.locator(".hero small")).toContainText(l.number);
     await expect(page.locator(".hero h1")).not.toBeEmpty();
     await click("Listen");

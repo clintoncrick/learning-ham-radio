@@ -140,7 +140,7 @@ test("a waiting update reloads only on request and keeps offline progress", asyn
     );
     await check.click();
     await expect(footer).toContainText("Offline.");
-    await page.getByRole("button", { name: "Progress", exact: true }).click();
+    await page.getByRole("link", { name: "Progress", exact: true }).click();
     await expect(page.getByText(/Practice · Missed · T7A07/)).toBeVisible();
   } finally {
     server.close();

@@ -1,3 +1,4 @@
+import { control } from "./control";
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { pool } from "../src/domain/study";
@@ -9,7 +10,7 @@ test("complete a fresh exam offline without advancing a lesson", async ({
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/");
   await expect(page.locator("footer")).toContainText("Ready offline");
-  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  const btn = (name: string) => control(page, name);
   const click = async (name: string) => btn(name).click();
   await click("Exam");
   await page.locator("input[type=date]").fill("2030-07-01");

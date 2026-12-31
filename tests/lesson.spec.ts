@@ -152,7 +152,7 @@ for (const mobile of [true, false]) {
       await expect(
         fresh.getByRole("heading", { name: "Lesson complete" }),
       ).toBeVisible();
-      await fresh.locator("summary").first().click();
+      await fresh.locator("summary").filter({ hasText: "T4B02" }).click();
       await expect(
         fresh.getByText(/variable frequency oscillator/),
       ).toBeVisible();

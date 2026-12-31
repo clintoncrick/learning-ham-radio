@@ -713,11 +713,80 @@ progress {
   margin-left: auto;
   flex: none;
 }
-.account {
+.progress-report {
+  --section-space: clamp(24px, 4vw, 36px);
   overflow-wrap: anywhere;
-  margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--line);
+}
+.progress-report h1 {
+  font-size: clamp(28px, 4vw, 36px);
+  max-width: none;
+  margin: 0 0 16px;
+}
+.progress-links {
+  display: flex;
+  gap: 4px 20px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.progress-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--teal);
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+.report-group,
+#progress-backup {
+  scroll-margin-top: 20px;
+}
+.report-group {
+  margin-top: var(--section-space);
+  padding-top: var(--section-space);
+  border-top: 1px solid var(--line);
+}
+.report-group > h2 {
+  margin: 0 0 20px;
+  font-size: clamp(22px, 3vw, 24px);
+}
+.progress-report a {
+  color: var(--teal);
+  text-underline-offset: 4px;
+}
+.report-group > small {
+  margin-bottom: 8px;
+}
+.progress-report details {
+  margin-block: 20px 0;
+}
+.progress-report details + details {
+  margin-top: 8px;
+}
+.progress-report summary {
+  padding-block: 16px 8px;
+}
+.progress-report .unit + button:not(.unit) {
+  margin-top: 12px;
+}
+.progress-report :is(section, details) > :last-child {
+  margin-bottom: 0;
+}
+.progress-report .row button {
+  white-space: normal;
+}
+.progress-report .totals {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 660px) {
+  .progress-report .totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .progress-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+    font-size: 0.9rem;
+  }
 }
 .account .row {
   flex-wrap: wrap;
@@ -1041,10 +1110,43 @@ legend {
     gap: 3px;
   }
 }
-.reminders {
-  border-block: 1px solid var(--line);
-  margin-block: 20px;
-  padding-block: 18px;
+.reminders,
+.account + #progress-backup {
+  border-top: 1px solid var(--line);
+  margin-top: var(--section-space);
+  padding-top: var(--section-space);
+}
+.reminder-schedule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "label ." "time action" "zone .";
+  gap: 8px 16px;
+  margin-top: 20px;
+}
+.reminder-schedule label {
+  grid-area: label;
+  margin: 0;
+}
+.reminder-schedule select {
+  grid-area: time;
+  margin: 0;
+}
+.reminder-schedule button {
+  grid-area: action;
+}
+#study-zone {
+  grid-area: zone;
+  color: #536763;
+  font-size: 0.9rem;
+}
+@media (max-width: 660px) {
+  .reminder-schedule {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "label" "time" "zone" "action";
+  }
+  .reminder-schedule button {
+    margin-top: 8px;
+  }
 }
 .bar nav {
   gap: 0;
@@ -1215,7 +1317,8 @@ legend {
     justify-content: center;
   }
 }
-.reminders h3 {
+.reminders h3,
+#progress-backup h3 {
   margin: 0;
 }
 

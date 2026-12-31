@@ -630,13 +630,6 @@ export function AccountPanel({
             (!paused || sync.message.startsWith("Histories")) && (
               <p role="status">{sync.message}</p>
             )}
-          {account.pushKey && (
-            <Reminders
-              session={session}
-              publicKey={account.pushKey}
-              disabled={blocked || !!account.offline}
-            />
-          )}
           <p>
             Signing out keeps a local copy for this profile on this device.
             Export a backup before deleting.
@@ -671,6 +664,13 @@ export function AccountPanel({
       )}
       {(working || message) && (
         <p role="status">{working ? "Working…" : message}</p>
+      )}
+      {session && account.pushKey && (
+        <Reminders
+          session={session}
+          publicKey={account.pushKey}
+          disabled={blocked || !!account.offline}
+        />
       )}
     </section>
   );
@@ -775,6 +775,19 @@ function Reminders({
     }
   }
   const time = (h: number) => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
+  function zoneLabel(id: string) {
+    try {
+      const name = new Intl.DateTimeFormat("en-US", {
+        timeZone: id,
+        timeZoneName: "longGeneric",
+      })
+        .formatToParts()
+        .find((p) => p.type === "timeZoneName")?.value;
+      return name || id;
+    } catch {
+      return id;
+    }
+  }
   return (
     <section className="reminders">
       <h3>Study reminders</h3>
@@ -784,7 +797,7 @@ function Reminders({
       {row && (
         <>
           <p>
-            Daily at {time(row.hour)} ({row.zone}).{" "}
+            Daily at {time(row.hour)} ({zoneLabel(row.zone)}).{" "}
             {row.snooze > Date.now()
               ? "Paused until " + new Date(row.snooze).toLocaleString() + "."
               : ""}
@@ -809,21 +822,23 @@ function Reminders({
             synced activity. Reminders continue after sign-out until you turn
             them off.
           </p>
-          <div className="row">
-            <label>
-              Daily at{" "}
-              <select
-                value={hour}
-                onChange={(e) => setHour(Number(e.target.value))}
-              >
-                {Array.from({ length: 13 }, (_, i) => (
-                  <option key={i} value={i + 8}>
-                    {time(i + 8)}
-                  </option>
-                ))}
-              </select>{" "}
-              ({zone})
-            </label>
+          <div className="reminder-schedule">
+            <label htmlFor="study-hour">Daily at</label>
+            <select
+              id="study-hour"
+              aria-describedby="study-zone"
+              value={hour}
+              onChange={(e) => setHour(Number(e.target.value))}
+            >
+              {Array.from({ length: 13 }, (_, i) => (
+                <option key={i} value={i + 8}>
+                  {time(i + 8)}
+                </option>
+              ))}
+            </select>
+            <span id="study-zone" title={zone}>
+              Time zone · {zoneLabel(zone)}
+            </span>
             <button
               disabled={busy || disabled || row === undefined}
               onClick={() => update("enable")}

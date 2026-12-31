@@ -20,6 +20,7 @@ type Route = {
   spaced?: boolean;
   invalid?: boolean;
   search?: string;
+  section?: string;
 };
 export const Define = createContext<(id: string) => void>(() => {});
 function params(hash: string) {
@@ -42,6 +43,8 @@ export function parseRoute(hash: string): Route {
   if (!path) return { tab: "Today" };
   const tab = sections.find((t) => t.toLowerCase() === path);
   if (tab === "Glossary") return { tab, search: params(hash).get("q") ?? "" };
+  if (tab === "Progress")
+    return { tab, section: params(hash).get("section") ?? "" };
   if (tab) return { tab };
   if (path === "bank") return { tab: "Learn", bank: true };
   const [, n, check] =

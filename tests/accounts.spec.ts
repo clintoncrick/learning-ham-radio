@@ -384,6 +384,40 @@ test("reminders need a click and can be paused or revoked", async ({
   await expect(page.locator("footer")).toContainText("Ready offline");
   const click = (name: string) => control(page, name).click();
   await expect(page.getByText("Enable and send test")).toBeVisible();
+  const controls = page.locator(".reminder-schedule");
+  const hour = controls.getByRole("combobox", {
+    name: "Daily at",
+    exact: true,
+  });
+  const enable = controls.getByRole("button");
+  const zone = controls.locator("#study-zone");
+  await expect(zone).toContainText(/Time zone · .+/);
+  for (const width of [320, 720, 1100]) {
+    await page.setViewportSize({ width, height: 800 });
+    const field = (await hour.boundingBox())!;
+    const action = (await enable.boundingBox())!;
+    const hint = (await zone.boundingBox())!;
+    expect(hint.y - field.y - field.height).toBeGreaterThanOrEqual(7);
+    if (width === 320) {
+      expect(action.y - hint.y - hint.height).toBeGreaterThanOrEqual(12);
+      expect(action.width).toBeCloseTo(field.width);
+    } else {
+      expect(action.y).toBeCloseTo(field.y);
+      expect(action.height).toBeCloseTo(field.height);
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  await page.getByRole("link", { name: "Current lesson" }).click();
+  await expect(page.locator("#progress-lesson")).toBeFocused();
+  await click("Account");
+  await expect(page.locator("#progress-account")).toBeFocused();
+  await expect(page).toHaveURL(/progress\?section=account$/);
+  await page.reload();
+  await expect(page.locator("#progress-account")).toBeFocused();
+  await page.getByRole("link", { name: "Account settings" }).click();
+  await expect(page.locator("#progress-account")).toBeFocused();
   expect(uploads).toBe(0);
   await click("Enable and send test");
   await expect(page.getByText(/Test notification sent/)).toBeVisible();

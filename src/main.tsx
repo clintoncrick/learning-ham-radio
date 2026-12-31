@@ -310,6 +310,12 @@ function Study({ account }: { account: Account }) {
     pendingFocus.current = true;
   }
   useLayoutEffect(() => {
+    if (!loaded || tab !== "Progress" || !route.section) return;
+    const target = document.getElementById("progress-" + route.section);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "start" });
+  }, [loaded, route, tab]);
+  useLayoutEffect(() => {
     if (!pendingFocus.current) return;
     pendingFocus.current = false;
     card.current?.focus({ preventScroll: true });
@@ -737,23 +743,34 @@ function Study({ account }: { account: Account }) {
     }
   }
   function report() {
+    const sections = [
+      ["review", "Review & practice"],
+      ["lesson", "Current lesson"],
+      ...(account.enabled ? [["account", "Account settings"]] : []),
+      ["backup", "Backup"],
+    ];
     return (
-      <>
-        <h2>Your progress</h2>
-        {account.enabled && (
-          <AccountPanel
-            sync={sync}
-            account={account}
-            storage={storage}
-            disabled={busy || !!saving}
-            refresh={() => requestRefresh((n) => n + 1)}
-          />
-        )}
+      <div className="progress-report">
+        <h1>Your progress</h1>
+        <div className="progress-links">
+          {sections.map(([id, label]) => {
+            const path = "progress?section=" + id;
+            return (
+              <a
+                key={id}
+                href={"#/" + path}
+                onClick={(e) => followLink(e, () => navigate(path))}
+              >
+                {label}
+              </a>
+            );
+          })}
+        </div>
         <div className="totals">
           {[
             [totals.done + "/" + lessons.length, "Lessons"],
-            [totals.count, "Unique items"],
-            [totals.minutes, "Study min"],
+            [totals.count, "Questions tried"],
+            [totals.minutes, "Minutes studied"],
             [totals.pending.length, "To review"],
           ].map(([value, label]) => (
             <div key={label}>
@@ -762,42 +779,7 @@ function Study({ account }: { account: Account }) {
             </div>
           ))}
         </div>
-        {!inRound && queue.length > 0 && (
-          <button
-            className="primary"
-            onClick={() => roundAction("round-start")}
-          >
-            Quick review · {queue.length}
-          </button>
-        )}
-        {!inRound && totals.pending.length > 0 && (
-          <p>
-            Up to five misses and guesses from finished checks. Return to your
-            lesson when you are done.
-          </p>
-        )}
-        <Readiness
-          exams={course.exams}
-          practice={
-            inRound
-              ? undefined
-              : (id) => {
-                  navigate("question/" + id);
-                  focus();
-                }
-          }
-        />
-        <PracticeTargets
-          review={(id) => {
-            navigate("review/" + id);
-            focus();
-          }}
-          course={course}
-          open={(id) => {
-            navigate("question/" + id);
-            focus();
-          }}
-        />
+
         <details>
           <summary>Progress by week</summary>
           <p>
@@ -822,80 +804,150 @@ function Study({ account }: { account: Account }) {
             </div>
           ))}
         </details>
-        <h3>
-          {lesson.number} · {heading}
-        </h3>
-        <p>
-          {account.session ? "Account" : "Guest"} · {s.goal} goal ·{" "}
-          {s.complete ? "Complete" : lesson.steps[s.step]}
-        </p>
-        <p>
-          Experiment ·{" "}
-          {p.skill === "radio"
-            ? lesson.observations[s.observation]
-            : p.skill === "phone"
-              ? "Phone simulation completed"
-              : "Pending"}
-        </p>
-        <h3>Lesson answers</h3>
-        {recap()}
-        <h3>Latest confident answers</h3>
-        {p.mastery.map((m) => (
-          <p key={m.concept}>
-            {m.concept} ·{" "}
-            {m.total ? m.confident + " of " + m.total : "No scored items"}
+
+        <section id="progress-review" tabIndex={-1} className="report-group">
+          <h2>Review & practice</h2>
+          {!inRound && queue.length > 0 && (
+            <button
+              className="primary"
+              onClick={() => roundAction("round-start")}
+            >
+              Quick review · {queue.length}
+            </button>
+          )}
+          {!inRound && totals.pending.length > 0 && (
+            <p>
+              Up to five misses and guesses from finished checks. Return to your
+              lesson when you are done.
+            </p>
+          )}
+
+          {inRound && (
+            <p>
+              <a href="#/today">Resume your review</a> on Today.
+            </p>
+          )}
+          {course.exams.active && (
+            <p>
+              <a href="#/exam">Resume your practice exam</a> to see your
+              results.
+            </p>
+          )}
+          <PracticeTargets
+            review={(id) => {
+              navigate("review/" + id);
+              focus();
+            }}
+            course={course}
+            open={(id) => {
+              navigate("question/" + id);
+              focus();
+            }}
+          />
+
+          <Readiness
+            exams={course.exams}
+            practice={
+              inRound
+                ? undefined
+                : (id) => {
+                    navigate("question/" + id);
+                    focus();
+                  }
+            }
+          />
+        </section>
+        <section id="progress-lesson" tabIndex={-1} className="report-group">
+          <small>Current lesson</small>
+          <h2>
+            {lesson.number} · {heading}
+          </h2>
+          <p>
+            {account.session ? "Account" : "Guest"} · {s.goal} goal ·{" "}
+            {s.complete ? "Complete" : lesson.steps[s.step]}
           </p>
-        ))}
-        <hr />
-        <h3>{account.session ? "Device backup" : "Guest backup"}</h3>
-        <p>
-          Export before clearing site data. Backups include your written
-          answers.
-        </p>
-        <div className="row">
-          <button
-            disabled={busy || !!saving}
-            onClick={() => download().catch(() => notify("Export failed."))}
-          >
-            <Download />
-            Export JSON
-          </button>
-          <label className="file">
-            <Upload />
-            Restore JSON
-            <input
-              type="file"
-              accept=".json"
+          <p>
+            Experiment ·{" "}
+            {p.skill === "radio"
+              ? lesson.observations[s.observation]
+              : p.skill === "phone"
+                ? "Phone simulation completed"
+                : "Pending"}
+          </p>
+          <h3>Lesson answers</h3>
+          {recap()}
+          <h3>Latest confident answers</h3>
+          {p.mastery.map((m) => (
+            <p key={m.concept}>
+              {m.concept} ·{" "}
+              {m.total ? m.confident + " of " + m.total : "No scored items"}
+            </p>
+          ))}
+        </section>
+        <section id="progress-account" tabIndex={-1} className="report-group">
+          <h2>{account.enabled ? "Account & settings" : "Your data"}</h2>
+          {account.enabled && (
+            <AccountPanel
+              sync={sync}
+              account={account}
+              storage={storage}
               disabled={busy || !!saving}
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                e.target.value = "";
-                if (
-                  !file ||
-                  !confirm(
-                    "Replace this profile’s local progress with this backup?",
-                  )
-                )
-                  return;
-                audio.current?.pause();
-                toggle(false);
-                lock(true);
-                try {
-                  const restored = await importFile(file, tail.current);
-                  sync.changed();
-                  tail.current = restored.tail;
-                  set((state.current = restored.state));
-                  notify("Progress restored.");
-                } catch {
-                  notify("Restore failed. Existing progress kept.");
-                } finally {
-                  lock(false);
-                }
-              }}
+              refresh={() => requestRefresh((n) => n + 1)}
             />
-          </label>
-        </div>
-      </>
+          )}
+
+          <section id="progress-backup" tabIndex={-1}>
+            <h3>{account.session ? "Device backup" : "Guest backup"}</h3>
+            <p>
+              Export before clearing site data. Backups include your written
+              answers.
+            </p>
+            <div className="row">
+              <button
+                disabled={busy || !!saving}
+                onClick={() => download().catch(() => notify("Export failed."))}
+              >
+                <Download />
+                Export JSON
+              </button>
+              <label className="file">
+                <Upload />
+                Restore JSON
+                <input
+                  type="file"
+                  accept=".json"
+                  disabled={busy || !!saving}
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (
+                      !file ||
+                      !confirm(
+                        "Replace this profile’s local progress with this backup?",
+                      )
+                    )
+                      return;
+                    audio.current?.pause();
+                    toggle(false);
+                    lock(true);
+                    try {
+                      const restored = await importFile(file, tail.current);
+                      sync.changed();
+                      tail.current = restored.tail;
+                      set((state.current = restored.state));
+                      notify("Progress restored.");
+                    } catch {
+                      notify("Restore failed. Existing progress kept.");
+                    } finally {
+                      lock(false);
+                    }
+                  }}
+                />
+              </label>
+            </div>
+          </section>
+        </section>
+      </div>
     );
   }
   return (
@@ -931,6 +983,7 @@ function Study({ account }: { account: Account }) {
                       name === "Exam" ||
                       name === "Lab" ||
                       name === "Local" ||
+                      name === "Progress" ||
                       name === "Glossary"
                     ) {
                       audio.current?.pause();
@@ -947,14 +1000,14 @@ function Study({ account }: { account: Account }) {
             ))}
           </nav>
           <a
-            href="#/progress"
+            href={account.enabled ? "#/progress?section=account" : "#/progress"}
             className="guest"
             onClick={(e) =>
               followLink(e, () => {
-                if (tab === "Progress") {
-                  card.current?.focus();
-                  card.current?.scrollIntoView({ block: "start" });
-                } else {
+                audio.current?.pause();
+                toggle(false);
+                if (account.enabled) navigate("progress?section=account");
+                else {
                   open("Progress");
                   focus();
                 }
@@ -1001,77 +1054,68 @@ function Study({ account }: { account: Account }) {
         {notice && <p role="status">{notice}</p>}
         {loaded ? (
           <>
-            {tab !== "Lab" &&
-              tab !== "Exam" &&
-              tab !== "Local" &&
-              tab !== "Glossary" && (
-                <section className="hero">
-                  <small>
-                    US Technician <span>/</span> Lesson {lesson.number}
-                    {tab === "Today" && !inRound && (
-                      <ShareLink
-                        kind="lesson"
-                        id={String(Number(lesson.number))}
-                      />
-                    )}
-                  </small>
-                  <h1>{heading}</h1>
-                  <div className="meta">
-                    <Clock3 size={17} /> {lesson.minutes} min{" "}
-                    <button
-                      aria-expanded={listen}
-                      onClick={() => {
-                        if (listen) audio.current?.pause();
-                        toggle(!listen);
-                      }}
-                    >
-                      <Headphones size={18} />
-                      Listen
-                    </button>
-                  </div>
-                </section>
-              )}
-            {listen &&
-              tab !== "Lab" &&
-              tab !== "Exam" &&
-              tab !== "Local" &&
-              tab !== "Glossary" && (
-                <section className="player">
-                  <p>
-                    If driving, start before leaving. Wait until parked to
-                    interact.
-                  </p>
-                  <audio
-                    controls
-                    ref={audio}
-                    key={s.id}
-                    src={
-                      first
-                        ? "/lesson.mp3"
-                        : "/lesson-" + lesson.number + ".mp3"
-                    }
-                    onLoadedMetadata={(e) => {
-                      e.currentTarget.currentTime = s.seconds;
+            {(tab === "Today" || tab === "Learn") && (
+              <section className="hero">
+                <small>
+                  US Technician <span>/</span> Lesson {lesson.number}
+                  {tab === "Today" && !inRound && (
+                    <ShareLink
+                      kind="lesson"
+                      id={String(Number(lesson.number))}
+                    />
+                  )}
+                </small>
+                <h1>{heading}</h1>
+                <div className="meta">
+                  <Clock3 size={17} /> {lesson.minutes} min{" "}
+                  <button
+                    aria-expanded={listen}
+                    onClick={() => {
+                      if (listen) audio.current?.pause();
+                      toggle(!listen);
                     }}
-                    onTimeUpdate={(e) => {
-                      const seconds = e.currentTarget.currentTime;
-                      if (Math.abs(seconds - s.seconds) >= 1) edit({ seconds });
-                    }}
-                    onPause={(e) => {
-                      if (!busy) edit({ seconds: e.currentTarget.currentTime });
-                    }}
-                  />
-                  <details>
-                    <summary>Transcript</summary>
-                    <h3>{heading}</h3>
-                    {[predict, learn, phone, radio, check, finish].map((t) => (
-                      <p key={t}>
-                        <Terms>{t}</Terms>
-                      </p>
-                    ))}
-                  </details>
-                </section>
-              )}
+                  >
+                    <Headphones size={18} />
+                    Listen
+                  </button>
+                </div>
+              </section>
+            )}
+            {listen && (tab === "Today" || tab === "Learn") && (
+              <section className="player">
+                <p>
+                  If driving, start before leaving. Wait until parked to
+                  interact.
+                </p>
+                <audio
+                  controls
+                  ref={audio}
+                  key={s.id}
+                  src={
+                    first ? "/lesson.mp3" : "/lesson-" + lesson.number + ".mp3"
+                  }
+                  onLoadedMetadata={(e) => {
+                    e.currentTarget.currentTime = s.seconds;
+                  }}
+                  onTimeUpdate={(e) => {
+                    const seconds = e.currentTarget.currentTime;
+                    if (Math.abs(seconds - s.seconds) >= 1) edit({ seconds });
+                  }}
+                  onPause={(e) => {
+                    if (!busy) edit({ seconds: e.currentTarget.currentTime });
+                  }}
+                />
+                <details>
+                  <summary>Transcript</summary>
+                  <h3>{heading}</h3>
+                  {[predict, learn, phone, radio, check, finish].map((t) => (
+                    <p key={t}>
+                      <Terms>{t}</Terms>
+                    </p>
+                  ))}
+                </details>
+              </section>
+            )}
             {tab === "Today" && (
               <ol>
                 {lesson.steps.map((name, i) => {

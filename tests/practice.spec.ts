@@ -30,6 +30,13 @@ test("scheduled review works offline and returns to Progress after the last due 
   await expect(page.getByText(/All caught up/)).toBeVisible();
   await page.clock.setFixedTime(new Date("2027-01-01T12:11:00Z"));
   await page.reload();
+  const dueButton = page.getByRole("button", {
+    name: "Review due questions · 2",
+  });
+  await expect(dueButton).toBeVisible();
+  const box = (await dueButton.boundingBox())!;
+  const line = (await page.locator(".study-due details").boundingBox())!;
+  expect(line.y - box.y - box.height).toBeGreaterThanOrEqual(16);
   await click("Review due questions · 2");
   await expect(page).toHaveURL(/review\/T4B02$/);
   await answer(0);

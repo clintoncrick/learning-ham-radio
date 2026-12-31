@@ -296,6 +296,28 @@ footer {
   gap: 6px;
   padding: 18px;
 }
+.save-status {
+  display: inline-grid;
+}
+.save-status::before {
+  content: "Saved on this device";
+  visibility: hidden;
+  height: 0;
+}
+.sync-status {
+  flex: 0 0 8em;
+  justify-content: flex-start;
+  padding: 0 10px;
+  gap: 6px;
+  color: var(--teal);
+  background: #e2f2e9;
+  border-color: transparent;
+}
+.sync-status[data-state="Paused"],
+.sync-status[data-state="Pending"] {
+  color: #764508;
+  background: #fff0cf;
+}
 .row {
   gap: 12px;
   flex-wrap: wrap;

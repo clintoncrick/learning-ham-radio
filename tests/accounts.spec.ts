@@ -1,5 +1,73 @@
 import { test, expect, type Route } from "@playwright/test";
 
+test("sync changes leave the footer controls in place", async ({ page }) => {
+  let hold = false,
+    pause = false;
+  let finish!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  await page.route("**/api/**", async (route) => {
+    if (route.request().url().endsWith("/session")) {
+      if (pause) return route.abort();
+      return route.fulfill({
+        json: {
+          enabled: true,
+          session: {
+            learner: "footer",
+            email: "footer@example.org",
+            expires: Date.now() + 120000,
+          },
+        },
+      });
+    }
+    if (hold) await gate;
+    return route.fulfill({ json: { events: [] } });
+  });
+  await page.goto("/#/progress");
+  const footer = page.locator("footer");
+  await expect(footer).toContainText("Ready offline");
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  hold = true;
+  await page.getByLabel("Sync automatically on this device").check();
+  const badge = footer.locator(".sync-status");
+  const measure = async () => {
+    const positions = [];
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      positions.push(
+        await footer.evaluate((node) => {
+          const bounds = node.getBoundingClientRect();
+          return [
+            bounds.height,
+            ...Array.from(node.children, (child) => {
+              const rect = child.getBoundingClientRect();
+              return [
+                rect.left,
+                rect.top - bounds.top,
+                rect.width,
+                rect.height,
+              ];
+            }),
+          ];
+        }),
+      );
+    }
+    return positions;
+  };
+  await expect(badge).toHaveText("Pending");
+  const baseline = await measure();
+  await expect(badge).toHaveText("Syncing");
+  expect(await measure()).toEqual(baseline);
+  finish();
+  await expect(badge).toHaveText("Synced");
+  expect(await measure()).toEqual(baseline);
+  pause = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(badge).toHaveText("Paused");
+  expect(await measure()).toEqual(baseline);
+});
+
 test("a cached account can reconnect through Access or resume without uploading manual changes", async ({
   page,
 }) => {

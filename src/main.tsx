@@ -25,6 +25,8 @@ import {
   ArrowRight,
   Check,
   CloudCheck,
+  CloudOff,
+  RefreshCw,
   UserRound,
   Lightbulb,
   Smartphone,
@@ -1062,27 +1064,35 @@ function Study({ account }: { account: Account }) {
               )}
             </article>
             <footer>
-              <CloudCheck size={16} />
-              {error
-                ? "Storage unavailable"
-                : saving
-                  ? "Saving…"
-                  : "Saved on this device"}
-              {updates.cached ? " · Ready offline" : ""}
-              {account.offline ? (
-                <button onClick={() => open("Progress")}>
-                  Sync paused · View account
+              <span className="save-status">
+                {error
+                  ? "Storage unavailable"
+                  : saving
+                    ? "Saving…"
+                    : "Saved on this device"}
+              </span>
+              {updates.cached && <span>Ready offline</span>}
+              {(account.offline || sync.auto) && (
+                <button
+                  className="sync-status"
+                  data-state={sync.status}
+                  aria-label={`Account sync: ${sync.status}. View account`}
+                  onClick={() => {
+                    open("Progress");
+                    focus();
+                  }}
+                >
+                  {sync.status === "Synced" ? (
+                    <CloudCheck size={16} />
+                  ) : sync.status === "Paused" ? (
+                    <CloudOff size={16} />
+                  ) : sync.status === "Syncing" ? (
+                    <RefreshCw size={16} />
+                  ) : (
+                    <Clock3 size={16} />
+                  )}
+                  <span role="status">{sync.status}</span>
                 </button>
-              ) : (
-                sync.auto && (
-                  <span>
-                    {sync.running
-                      ? "Syncing…"
-                      : sync.message.startsWith("Sync finished")
-                        ? "Synced"
-                        : sync.message || "Automatic sync"}
-                  </span>
-                )
               )}
               <span>v{version}</span>
               {updatesEnabled && !updates.ready && (

@@ -207,6 +207,9 @@ export function useSync(
     }
   });
   const [message, say] = useState("");
+  const [status, setStatus] = useState<"Synced" | "Pending" | "Paused">(
+    "Pending",
+  );
   const [running, run] = useState(false);
   const active = useRef(false);
   const pending = useRef(false);
@@ -235,6 +238,7 @@ export function useSync(
           await storage.write(extra, local.at(-1)?.id ?? null);
         }
         confirmed.current = remote;
+        setStatus(local.length === shared ? "Synced" : "Pending");
         if (local.length === shared) synced();
         say(
           local.length > shared
@@ -247,6 +251,7 @@ export function useSync(
         );
       } catch (e) {
         conflict.current = e instanceof HistoryConflict;
+        setStatus(conflict.current ? "Paused" : "Pending");
         if (!conflict.current && !cancelled)
           window.dispatchEvent(new Event("lhr-check-session"));
         say(
@@ -267,6 +272,7 @@ export function useSync(
     try {
       localStorage.setItem(key, value ? "yes" : "no");
       setAuto(value);
+      setStatus("Pending");
       say("");
       conflict.current = false;
     } catch {
@@ -312,6 +318,7 @@ export function useSync(
       }
       conflict.current = false;
       confirmed.current = local.concat(extra);
+      setStatus(start === revision.current ? "Synced" : "Pending");
       if (start === revision.current) synced();
       say(
         start === revision.current
@@ -320,6 +327,7 @@ export function useSync(
       );
     } catch (e) {
       conflict.current = e instanceof HistoryConflict;
+      setStatus(conflict.current ? "Paused" : "Pending");
       if (!conflict.current)
         window.dispatchEvent(new Event("lhr-check-session"));
       say(
@@ -367,6 +375,7 @@ export function useSync(
   }, [auto, ready, account.offline, tick]);
   return {
     opening,
+    status: account.offline ? "Paused" : running ? "Syncing" : status,
     lastSync,
     auto,
     toggle,
@@ -375,6 +384,7 @@ export function useSync(
     now,
     changed: () => {
       revision.current++;
+      if (!conflict.current) setStatus("Pending");
       if (!conflict.current)
         say(
           auto

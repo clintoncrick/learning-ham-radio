@@ -1,4 +1,8 @@
-# Private phone pilot
+# Host a private pilot on Cloudflare
+
+The project pilot runs at `https://learning-ham-radio.clint-crick.workers.dev/`. Your Worker gets its own address, such as `https://learning-ham-radio.example.workers.dev/`.
+
+Before deploying a fork, edit [wrangler.jsonc](../wrangler.jsonc). For guest study, remove `d1_databases`, `vars` and `triggers`. For accounts and reminders, [configure your own bindings](ACCOUNTS-AND-REMINDERS.md). Keep access private while [narration rights](../ATTRIBUTION.md) remain unresolved.
 
 The pilot uses a single HTTPS address for the Worker and its static assets. No app account, database or paid domain is required by the code. Access controls who can fetch the app. Guest progress stays in each browser.
 
@@ -48,6 +52,6 @@ If Progress shows **Sync paused**, get online and choose **Reconnect** in that s
 4. Choose Progress → Restore JSON and select the file. Restore replaces the destination history. Export any existing work there first. Check Today, then close and reopen in airplane mode.
 5. For guest study, repeat the transfer in reverse when switching back. Two devices with separate edits cannot merge backups automatically.
 
-For optional [Google account sync](docs/ACCOUNTS-AND-REMINDERS.md#using-v09-with-a-configured-worker) on v0.9, export a backup first. Enable automatic sync on each device or select **Sync now** manually. Wait for sync to finish before switching devices and before studying on the next one. Written responses stay local.
+For [account sync](ACCOUNTS-AND-REMINDERS.md#studying-across-devices), export a backup first. Enable automatic sync on each device or select **Sync now** manually. Wait for sync to finish before switching devices and before studying on the next one. Written responses and radio preferences stay local.
 
 An Access policy controls network requests. Downloaded lessons and guest data can remain accessible offline on the device after sign-out. Use a private device. Export before clearing site data or uninstalling.

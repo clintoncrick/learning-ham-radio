@@ -2,7 +2,7 @@
 
 Implementation status and roadmap · December 22, 2026 · LHR-06 and LHR-07
 
-Cloudflare Access protects the private pilot. Guest study and [private transfer](../HOSTING.md#transfer-your-place) remain available. The v0.9 Worker configuration binds `DB` to `learning-ham-radio-prod` and uses the public web client ID from the Learning Ham Radio Google Cloud project. OAuth is in testing. The authorized JavaScript origins are `https://learning-ham-radio.clint-crick.workers.dev` and `http://localhost:8789`. No client secret is needed. Push reminders require separate provisioning and device consent.
+Cloudflare Access protects the private pilot. Guest study and [private transfer](HOSTING.md#transfer-your-place) remain available. The v0.9 Worker configuration binds `DB` to `learning-ham-radio-prod` and uses the public web client ID from the Learning Ham Radio Google Cloud project. OAuth is in testing. The authorized JavaScript origins are `https://learning-ham-radio.clint-crick.workers.dev` and `http://localhost:8789`. No client secret is needed. Push reminders require separate provisioning and device consent.
 
 The initial production schema was applied through the D1 console and recorded as `0001_accounts.sql` in `d1_migrations`. Use a separate database and OAuth client for independent deployments.
 
@@ -50,7 +50,7 @@ npx wrangler@4 dev --local --config .local/accounts.jsonc --ip 127.0.0.1 --port 
 
 Register the exact local browser origin, including the port, as an authorized JavaScript origin for the test web client. Use localhost in the browser. The Google callback sends an ID token to the same-origin Worker. Do not paste an OAuth client secret into this file. Check `/api/session` for enabled status and `/api/health` for accounts mode. These indicate configuration only. Verify real sign-in with a test identity before trusting any data to the hosted pilot.
 
-Production requires an owner-managed Google web client for the HTTPS pilot origin, a separate D1 database and [versioned migrations](https://developers.cloudflare.com/d1/reference/migrations/). Bind that database as `DB` and configure `GOOGLE_CLIENT_ID` for the production Worker. Retain both bindings in its deployment configuration. Follow the [gated release procedure](../HOSTING.md#private-pilot-releases) and verify Access on the new API routes. Verify one device before expanding reminder delivery.
+Production requires an owner-managed Google web client for the HTTPS pilot origin, a separate D1 database and [versioned migrations](https://developers.cloudflare.com/d1/reference/migrations/). Bind that database as `DB` and configure `GOOGLE_CLIENT_ID` for the production Worker. Retain both bindings in its deployment configuration. Follow the [gated release procedure](HOSTING.md#private-pilot-releases) and verify Access on the new API routes. Verify one device before expanding reminder delivery.
 
 ## Remaining work
 
@@ -67,7 +67,7 @@ The broader design below includes future work. Version 0.9 retains seven-day ses
 
 Keep the existing private Access policy in front of the Worker and all files. Passing that gate alone grants no learner identity. The app login uses Google Identity Services with an explicit sign-in button. Do not enable silent sign-in or request Gmail, Drive, calendar or offline Google API access.
 
-- Create a Google web client for the pilot using the exact HTTPS origin in [HOSTING.md](../HOSTING.md). Use a separate local client and test identity for development. Configure branding, support contact and test audience. Test with the Access session both valid and expired. See [Google client setup](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid).
+- Create a Google web client for the pilot using the exact HTTPS origin in [HOSTING.md](HOSTING.md). Use a separate local client and test identity for development. Configure branding, support contact and test audience. Test with the Access session both valid and expired. See [Google client setup](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid).
 - Load the Google library only after a user chooses to connect. Pass a short-lived server challenge as the nonce. Send the credential to `POST /api/auth/google` over the same origin. Validate origin and the login CSRF challenge, verify the token signature, issuer, audience, expiry and single-use nonce with a maintained Workers-compatible verifier. Follow [Google’s verification guidance](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token). Identify the account by canonical issuer and subject. Never use a client-supplied learner ID or email as the authorization key.
 - Rotate to an opaque session in a Secure, HttpOnly, SameSite cookie scoped to the host. Store its digest and expiry in D1. Derive ownership for every request from that session. Require CSRF protection on mutations. Use `GET /api/session`, `POST /api/logout` and `DELETE /api/account`. Return private, no-store responses. Keep the service worker’s existing API exclusion.
 - Make `GOOGLE_CLIENT_ID` and the D1 binding `DB` optional. Without either, hide sign-in and leave the current guest workflow intact. Keep secrets in Worker secrets or ignored local configuration. Never include credentials, learner exports, tokens, subscription URLs or signed responses in build logs or caches.

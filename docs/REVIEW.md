@@ -1,4 +1,4 @@
-# Pilot review
+# Pilot test checklist
 
 Review these milestones in the current app. You can jump to any lesson under Learn. If you already finished the first lesson, try a new one for the blank-answer check. Keep your original browser profile and export a guest backup before testing a restore.
 
@@ -73,7 +73,7 @@ Review these milestones in the current app. You can jump to any lesson under Lea
 
 ## v0.8 · Optional account pilot
 
-- [ ] Confirm ordinary preview still starts in guest mode. Use [a configured local Worker](docs/ACCOUNTS-AND-REMINDERS.md#local-setup-and-verification) for account testing.
+- [ ] Confirm ordinary preview still starts in guest mode. Use [a configured local Worker](ACCOUNTS-AND-REMINDERS.md#local-setup-and-verification) for account testing.
 - [ ] With a synthetic guest history, connect a test Google account, copy guest work and sync. On a second browser profile sync before studying. Verify the same lesson step and blank personal notes.
 - [ ] Advance on the second device, sync, then sync again on the first. Compare weekly progress. Make separate edits on both and confirm a conflict leaves both local copies intact.
 - [ ] Verify sign-out returns to guest history. Check another account cannot see the first profile. Test deletion only on disposable data.

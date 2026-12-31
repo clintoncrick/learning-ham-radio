@@ -4,7 +4,30 @@ Follow the [quick start](README.md) and work on a topic branch. Keep pull reques
 
 Licensed operators are especially welcome to check receive-only exercises, equipment assumptions and answer explanations. Include a dated primary source and a phone-only alternative. Preserve stable IDs and earlier revisions referenced by attempts. Keep the lesson Markdown headings in order and update narration whenever its transcript changes. Use original explanations. Never change official wording to fix a typo.
 
-Run the checks in the README. Test narrow and wide layouts, keyboard focus, offline resume and restore. Report simulated and physical testing separately. Contributions use the applicable project license. Confirm rights to any new assets and update notices.
+Contributions use the applicable project license. Confirm rights to any new assets and update notices.
+
+## Preview and test
+
+Run these commands from the repository root after the [local setup](README.md#run-locally).
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+```
+
+Playwright uses an installed copy of Google Chrome and starts a preview on port 4193. For manual testing, run `npm run preview` after the build. Open the printed URL and wait for "Ready offline" before disconnecting. Development and preview use different ports, so each has its own progress. Export a backup under Progress to transfer study history.
+
+Use the [pilot checklist](docs/REVIEW.md) to test narrow and wide layouts, keyboard focus, offline resume and restore. Report simulated and physical testing separately.
+
+## Where to make changes
+
+- [Course content](src/content) holds lessons, the question pool and explanations. See the [course outline](docs/course.md) for individual files.
+- [Study logic](src/domain) handles progress and practice. [Browser storage](src/storage.ts) saves the event history in IndexedDB. Keep version 1 backups readable.
+- [The app](src/main.tsx) renders the screens. [Routes](src/routes.tsx) handle navigation.
+- [Worker code](worker) handles offline caching and optional account services. [Migrations](migrations) define the D1 schema.
 
 ## Lesson introductions
 

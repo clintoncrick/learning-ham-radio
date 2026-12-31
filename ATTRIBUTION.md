@@ -12,4 +12,8 @@ The answer-choice explanations are original study material. For guidance beyond 
 - Offline narration is a synthetic reading of our lessons with Microsoft Zira Desktop. No voice model is included. Review redistribution terms or replace the recording before public distribution.
 - Manrope and Public Sans are bundled through Fontsource. Lucide provides interface icons. See [third-party notices](THIRD-PARTY-NOTICES.txt) for fonts, icons and React.
 
+## Local radio schedules
+
+The regional listings draw on [HARA](https://www.qsl.net/k8lod/), [Schoolcraft](https://www.scararadio.org/), [Delta](https://k8pl.org/call-nets/), [Copper Country](https://ccraa.net/) and [Keweenaw](https://kcra-mi.net/). For the Upper Peninsula HF net, the app uses the [Michigan ARPSC schedule](https://mi-arpsc.org/net/UPN/). Delta lists a different Sunday time.
+
 An independent educational project. No endorsement by NCVEC, the FCC or any manufacturer is implied.
